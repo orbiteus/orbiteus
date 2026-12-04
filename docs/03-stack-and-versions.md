@@ -1,0 +1,136 @@
+# 03 — Stack and versions
+
+**Policy.** UI is the CalTraining SPA **architecture** (Vite, React Router,
+Tailwind, shadcn, TanStack Query) at **current production-stable** versions
+([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)). Never pin
+CalTraining's lockfile. Kernel substrate is Axum + SeaORM (ADR-0034).
+No canary, nightly, or beta tags.
+
+**Verified on 2026-11-29** (web/kernel) and **2026-12-04** (SeaORM 2 / CalTraining Vite)
+against crates.io, npm, and the Rust stable
+channel. Use these as the **minimum** versions in `Cargo.toml` and
+`package.json`. At the `v2.0.0-alpha` cut, record the
+exact resolved versions in "Locked at freeze" below.
+
+Anything not listed here needs an ADR before it is added.
+
+## Kernel — Rust
+
+| Crate | Version | Use |
+|-------|---------|-----|
+| Rust toolchain | **1.100.1** stable, edition **2024** | `rust-toolchain.toml` → `channel = "stable"` |
+| `tokio` | 1.54 | runtime (`full` features in bin, minimal in libs) |
+| `axum` | 0.8.9 | HTTP router |
+| `axum-extra` | 0.12 | cookies (`CookieJar`), typed headers |
+| `tower` | 0.5 | middleware |
+| `tower-http` | 0.7 | trace, request-id, CORS, compression, timeouts |
+| `sea-orm` | **2.0** | ORM (SQLAlchemy analogue; Postgres). Entities, relations, ActiveModel. [ADR-0034](./adr/0034-axum-seaorm-substrate.md) |
+| `sea-orm-migration` | **2.0** | Alembic analogue; used by `orbiteusd migrate` |
+| `sqlx` | 0.9 | Driver under SeaORM; raw SQL / `COPY` / bulk upsert only |
+| `redis` | 1.8 | async + `connection-manager` |
+| `serde` / `serde_json` | 1.0 | JSON |
+| `toml` | 1.2 | module files |
+| `uuid` | 1.29 | features `v7`, `serde` |
+| `time` | 0.3 | timestamps (`serde`, `formatting`, `parsing`) |
+| `thiserror` | 2.0 | library errors |
+| `anyhow` | 1.0 | `orbiteusd` main only |
+| `tracing` / `tracing-subscriber` | 0.1 / 0.3 | logs (`json`, `env-filter`) |
+| `jsonwebtoken` | 12 | JWT HS256 |
+| `argon2` | 0.6 | password + recovery code hashing |
+| `bcrypt` | 0.19 | **verify only** legacy 1.x hashes |
+| `totp-rs` | 6 | TOTP |
+| `aes-gcm` | 0.11 | secrets at rest |
+| `sha2` / `hmac` | 0.11 / 0.13 | token and file hashes; HMAC reserved for 2.1 webhooks |
+| `rand` | 0.10 | token generation (OS RNG) |
+| `base64` | 0.23 | token encoding |
+| `secrecy` | 0.10 | secret wrappers |
+| `jsonschema` | 0.63 | validate action input/output |
+| `schemars` | 1.2 | schemas for static types (optional) |
+| `utoipa` / `utoipa-axum` | 6.0 / 0.3 | OpenAPI static part |
+| `rmcp` | 3.12 | MCP server (`server`, `transport-streamable-http-server`) |
+| `reqwest` | 0.13 | worker client, connectors (`rustls-tls`, `json`) |
+| `async-trait` | 0.1 | `Connector` trait objects |
+| `dashmap` | 6.2 | role cache |
+| `lettre` | 0.11 | SMTP (`tokio1-rustls-tls`, `builder`) |
+| `prometheus` | 0.14 | `/metrics` |
+| `opentelemetry` (+ `-otlp`, `tracing-opentelemetry`) | 0.33 | optional tracing export |
+| `clap` | 4.6 | CLI (`derive`) |
+| `dotenvy` | 0.15 | `.env` in development only |
+| `futures` | 0.3 | stream utilities |
+| `pgvector` | 0.4 | `vector` type for sqlx (knowledge layer) |
+| `pdf-extract` | 0.12 | PDF text extraction (knowledge layer) |
+| `html2text` | 0.17 | HTML → text (knowledge layer) |
+| `openidconnect` | 4.1 | OIDC single sign-on |
+| `croner` | 5.0 | cron expressions for schedules and scheduled agents |
+
+Compatibility check at freeze: `rmcp`, `utoipa-axum`, and `axum-extra` must
+resolve to the **same** `axum` major/minor as `orbiteusd`. If they do not,
+pin `axum` to the highest version all three support and record it below.
+
+## Web — CalTraining Vite SPA
+
+Host is **Vite + React Router**, not Next.js
+([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
+CalTraining lockfile versions are **not** used.
+
+| Package | CalTraining 1.0.173 (do **not** pin) | 2.0 version |
+|---------|--------------------------------------|-------------|
+| `vite` | 5.4 | **8.4** |
+| `@vitejs/plugin-react` | 4.3 | **6.3** |
+| `react` / `react-dom` | 18.3 | **19.3** |
+| `react-router` | `react-router-dom` 6.26 | **8.5** (`react-router` package) |
+| `tailwindcss` + `@tailwindcss/vite` | 3.4 | **4.3** |
+| `shadcn` (CLI) | — | **4.23** |
+| Radix (via shadcn) | 1.x | whatever shadcn 4.23 installs |
+| `lucide-react` | 0.451 | **1.84** |
+| `@tanstack/react-query` | 5.59 | **5.108** |
+| `@tanstack/react-table` | — | **9.3** |
+| `@tanstack/react-virtual` | — | **3.14** (long lists, kanban columns) |
+| `@dnd-kit/core` / `@dnd-kit/sortable` | — | **6.3 / 10.0** (kanban drag and drop) |
+| `cmdk` | 1.0 (CalTraining) | **1.1** (⌘K via shadcn `command`) |
+| `recharts` | — | **3.11** (chart blocks in chat, dashboards) |
+| Node.js | — | active LTS (runs `scripts/scaffold.ts` with native type stripping) |
+| `react-hook-form` | 7.53 | **7.92** |
+| `@hookform/resolvers` | 3.9 | **7.0** |
+| `zod` | 3.23 | **4.6** |
+| `openapi-fetch` | 0.12 | **0.17** |
+| `openapi-typescript` | 7.4 | **7.13** |
+| `i18next` / `react-i18next` | 23 / 15 | **27.2 / 18.0** |
+| `sonner` | 1.5 | **2.0** |
+| `typescript` | 5.6 | **7.0** |
+| `vitest` | 2.1 | **5.1** |
+| `@testing-library/react` | 16.0 | **16.3** |
+| `jsdom` | 25 | **31.0** |
+| `@playwright/test` | — | **1.65** |
+| `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` | 9 / 8 / 5 | **10.16 / 8.74 / 7.1** |
+| `pnpm` | 9.0 | **12.23** |
+
+**Not used on 2.0:** Python, FastAPI, Next.js, `@mantine/*`,
+`@tabler/icons-react`, `axios`, JSON views, generic ORM forms.
+`zustand` only if a CalTraining-style auth/nav store is needed (ADR).
+`workbox`/PWA is 2.1. FullCalendar only when a calendar screen is specified.
+
+## Data and infrastructure
+
+| Component | Version |
+|-----------|---------|
+| PostgreSQL | **16**, image `pgvector/pgvector:pg16` |
+| Redis | **7.2** (BSD-3) image `redis:7.2-alpine`, or Valkey — [42](./42-licenses.md). Do not float `redis:7` onto 7.4+ RSALv2 without a legal decision. |
+| nginx | `nginx:stable-alpine` |
+| Base image `orbiteusd` | `gcr.io/distroless/cc-debian12` (non-root) |
+| Base image `orbiteus-web` | nginx serving Vite `dist/` |
+| Docker Compose | v2 |
+
+## Licenses
+
+MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0; MPL-2.0 only file-level.
+No GPL/AGPL/LGPL. Inventory and “sell as ours” rules:
+[42-licenses.md](./42-licenses.md). Enforce with `cargo deny check licenses`
+and the Node license script. Pin Redis **7.2** or Valkey at T24 unless
+legal accepts RSALv2 on `redis:7`.
+
+## Locked at freeze
+
+| Artifact | Version | Date |
+|----------|---------|------|
+| *fill at v2.0.0-alpha* | | |

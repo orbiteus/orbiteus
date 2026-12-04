@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph Actors
+    U[Employee]
+    A[AI assistant]
+  end
+  subgraph Orbiteus2["Orbiteus 2.0"]
+    WEB["orbiteus-web\nVite · React · shadcn"]
+    K["orbiteusd\nRust · Axum · SeaORM"]
+  end
+  PG[(PostgreSQL 16\npgvector)]
+  RD[(Redis 7)]
+  ERP[ERP / WMS / CRM]
+
+  U -->|HTTPS| WEB
+  A -->|MCP + OAuth| K
+  WEB -->|REST + SSE\ncookie| K
+  K --> PG
+  K --> RD
+  K --> ERP

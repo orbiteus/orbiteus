@@ -1,0 +1,11 @@
+# Full rust/web jobs land in tracker T00.6. Docs check is a placeholder until scripts exist.
+
+stages: [docs]
+
+docs:
+  stage: docs
+  image: python:3.13-alpine
+  script:
+    - python3 -c "print('docs job: add scripts/check_docs.py in T00.6')"
+  rules:
+    - if: $CI_PIPELINE_SOURCE

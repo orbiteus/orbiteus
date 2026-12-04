@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph HTTP["orbiteusd"]
+    GW[Axum HTTP + MCP]
+    AUTH[Session / JWT / OAuth]
+    RBAC[RBAC + tenant]
+    OBJ[SeaORM canonical store]
+    ACT[Action dispatcher]
+    AUD[Audit]
+    OB[Outbox]
+    CON[Connector ports]
+  end
+  GW --> AUTH --> RBAC
+  RBAC --> OBJ
+  RBAC --> ACT
+  ACT --> AUD
+  ACT --> OB
+  ACT --> CON
+  OBJ --> AUD

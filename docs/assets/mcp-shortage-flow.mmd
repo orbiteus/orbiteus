@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Asst as Assistant
+    participant MCP as orbiteusd MCP
+    participant Ont as Ontology
+    participant H as module handler
+    participant ERP as ERP connector
+    participant Mail as Mail action
+
+    User->>Asst: Count inbound shortages; email report; propose returns
+    Asst->>MCP: tools/call query_shortages
+    MCP->>Ont: authorized read
+    Ont-->>MCP: rows
+    MCP-->>Asst: data
+    Asst->>MCP: tools/call draft_return_proposals
+    MCP->>H: module:inbound.draft_return_proposals
+    H-->>MCP: proposals JSON
+    Asst->>MCP: tools/call send_mail
+    MCP->>Mail: builtin:mail_send
+    Asst->>MCP: tools/call create_return_in_erp
+    MCP->>ERP: write-back
+    MCP-->>Asst: audit ids
+    Asst-->>User: report + links

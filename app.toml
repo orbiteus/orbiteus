@@ -1,0 +1,8 @@
+name = "Orbiteus"
+slug = "orbiteus"
+support_email = "hello@example.com"
+logo = "orbiteus-web/public/branding/logo.svg"
+logo_mark = "orbiteus-web/public/branding/mark.svg"
+favicon = "orbiteus-web/public/branding/favicon.ico"
+accent = "zinc"
+show_engine_badge = true

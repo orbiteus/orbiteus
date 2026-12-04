@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor Caller as SPA or MCP client
+    participant K as orbiteusd
+    participant RBAC as RBAC
+    participant AUD as Audit
+    participant SoR as ERP connector
+
+    Caller->>K: Action X + payload + auth
+    K->>RBAC: allow(principal, action, record)?
+    alt deny
+        K-->>Caller: 403
+    else allow
+        K->>AUD: begin
+        K->>SoR: SeaORM / connector
+        K->>AUD: commit + outbox
+        K-->>Caller: 200 result
+    end

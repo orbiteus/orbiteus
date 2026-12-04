@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph host
+    NGX[nginx TLS]
+    WEB[orbiteus-web Vite SPA]
+    KD[orbiteusd]
+    KW[orbiteusd worker]
+    PG[(Postgres 16)]
+    RD[(Redis 7)]
+  end
+  Client --> NGX
+  NGX --> WEB
+  NGX -->|/api /mcp /realtime| KD
+  KD --> PG
+  KD --> RD
+  KW --> PG
+  KW --> RD

@@ -1,0 +1,262 @@
+# 44 — Implementation tracker (100% of 2.0.0)
+
+**This is the board.** Specs stay in 00–43 and ADRs 0025–0039. Cards stay
+in [32](./32-implementation-plan.md). **Here** we mark work **done**.
+
+How to tick:
+
+1. Implement on GitLab **`orbiteus-2-0`** (private). One atomic ID ≈ one
+   MR unless the ID says otherwise.
+2. Change `- [ ]` → `- [x]` in the **same MR** as the code. Add `!N` (MR
+   iid) after the item.
+3. Do not tick without the card’s **acceptance** in [32](./32-implementation-plan.md)
+   and tests in [30](./30-testing.md).
+4. Order: dependencies in 32. Do not start a card whose `Depends on` is
+   open.
+5. **Docker is how we run it.** No “install Postgres on the laptop” as
+   the happy path. Compose first; images later (T24).
+
+Greenfield ([41](./41-build-methodology.md)): do not copy `backend/` or
+`admin-ui/`. Core workplace ([43](./43-core-ship-set.md)) is required at
+GA.
+
+Legend: **D** = Docker/stitch · **K** = kernel core · **W** = SPA ·
+**M** = module · **G** = git/CI/docs.
+
+Progress: count `[x]` / total `[ ]` in this file before a release cut.
+
+---
+
+## D0 — Repo and Docker (day 0)
+
+- [ ] **D0.1** GitLab project `orbiteus-2-0` private; default branch `main`
+- [ ] **D0.2** `README.md` + `AGENTS.md` → `docs/pre-prompt.md`
+- [ ] **D0.3** `docker-compose.yml`: `db` (`pgvector/pgvector:pg16`) + `redis` (`redis:7.2-alpine`), healthchecks, named volume `pgdata`
+- [ ] **D0.4** `docker-compose.test.yml`: Postgres **5433**, Redis **6380** (CI / `cargo test`)
+- [ ] **D0.5** `.env.example` (`ORB_*` keys from [16](./16-config-and-env.md), fake secrets)
+- [ ] **D0.6** `app.toml` demo identity (`name = "Orbiteus"`, `show_engine_badge = true`)
+- [ ] **D0.7** `.gitignore` (`.env`, `target/`, `node_modules/`, volumes)
+- [ ] **D0.8** `docker compose up -d` brings db+redis healthy on a clean machine
+
+---
+
+## T00 — Workspace and CI  · spec 14, 15, 30, 42
+
+- [ ] **T00.1** `rust-toolchain.toml` channel `stable` (min 1.100)
+- [ ] **T00.2** Cargo workspace + `[workspace.dependencies]` from [03](./03-stack-and-versions.md)
+- [ ] **T00.3** Empty crates from 14 (`lib.rs`, `#![forbid(unsafe_code)]`)
+- [ ] **T00.4** `crates/test-support`
+- [ ] **T00.5** `deny.toml` licenses = [42](./42-licenses.md)
+- [ ] **T00.6** `.gitlab-ci.yml`: `rust-fmt-clippy`, `rust-test` (compose test services), `rust-deny`, `docs`
+- [ ] **T00.7** `cargo build --workspace` and `cargo clippy -D warnings` in CI
+- [ ] **T00.8** `cargo tree -d -e normal` → one `axum` version
+
+---
+
+## T01 — `orbiteus-core`  · spec 13, 16, 29, 40
+
+- [ ] **T01.1** `Config::from_env` all `ORB_*`
+- [ ] **T01.2** Load `app.toml` + env overrides (`ORB_APP_NAME`, slug, badge)
+- [ ] **T01.3** Production refuses start without identity
+- [ ] **T01.4** UUIDv7, `Principal`, RFC 3339, RFC 9457 `Problem`
+- [ ] **T01.5** Unit tests: missing env, bad `ORB_SECRETS_KEY`, identity override
+
+---
+
+## T02 — Store, migrate, kernel DDL  · spec 17, 22
+
+- [ ] **T02.1** SeaORM pool from `ORB_DATABASE_URL` (compose `db`)
+- [ ] **T02.2** Migration runner: checksum, advisory lock, one tx per file
+- [ ] **T02.3** `0001_kernel.sql` exact [17](./17-data-model.md)
+- [ ] **T02.4** Audit + outbox + idempotency repos
+- [ ] **T02.5** Integration tests on compose-test Postgres
+
+---
+
+## T03 — `orbiteusd` binary  · spec 04, 19, 29, 40
+
+- [ ] **T03.1** CLI: `init`, `serve`, `migrate`, `check`, `create-tenant`, `list-tenants`, `create-admin`
+- [ ] **T03.2** `init --name` writes `app.toml`; second run needs `--force`
+- [ ] **T03.3** Axum: request-id, `/health/live`, `/health/ready`, `/metrics`
+- [ ] **T03.4** `/api/v2/system/status` engine tiles (no Python, no Next.js)
+- [ ] **T03.5** Bootstrap tenant/admin from `ORB_BOOTSTRAP_*`
+- [ ] **T03.6** Compose one-shot `migrate` service (depends_on db healthy)
+- [ ] **T03.7** Ready 503 if Redis down; 404 problem+json
+
+---
+
+## T04–T07 — Auth  · spec 20, 23
+
+- [ ] **T04.1** Login password argon2id; bcrypt verify + rehash
+- [ ] **T04.2** Cookies `orb_at` / `orb_rt` / `orb_csrf` httpOnly
+- [ ] **T04.3** `/auth/me`, logout, change password
+- [ ] **T04.4** CSRF on cookie mutations
+- [ ] **T04.5** Login rate limit
+- [ ] **T05.1** Refresh rotate
+- [ ] **T05.2** Refresh reuse ⇒ revoke family + audit
+- [ ] **T06.1** TOTP enroll/confirm/disable
+- [ ] **T06.2** Login second step; recovery code once
+- [ ] **T07.1** PAT CRUD; shown once; cannot manage tokens via PAT
+
+---
+
+## T08–T12 — Modules, RBAC, objects  · spec 18, 19, 21, 17, 22, 23
+
+- [ ] **T08.1** Parse `module.toml`, `model/*.toml`, `access.toml`, `actions.toml`
+- [ ] **T08.2** Registry topological order + validations 1–6
+- [ ] **T08.3** `orbiteusd check`
+- [ ] **T09.1** `PolicySet`, `can`, `row_filter` SQL
+- [ ] **T09.2** Role cache + Redis invalidation
+- [ ] **T09.3** `kernel.admin`; deactivate user revokes sessions/PATs
+- [ ] **T10.1** Generic CRUD `/api/v2/objects/{m}/{o}`
+- [ ] **T10.2** All query operators from 19
+- [ ] **T10.3** ETag / If-Match 412
+- [ ] **T10.4** Tenant isolation 404; audit per mutation
+- [ ] **T10.5** `/schema/objects`
+- [ ] **T10.6** Ten RBAC tests from 21 green
+- [ ] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name
+- [ ] **T12.1** Idempotency-Key
+- [ ] **T12.2** Rate limits; Redis down fail-open
+
+---
+
+## T13–T16 — Actions, outbox, connectors  · spec 24, 22, 27
+
+- [ ] **T13.1** Action registry + jsonschema
+- [ ] **T13.2** Built-ins search/get/create/update
+- [ ] **T13.3** Confirmation flow
+- [ ] **T13.4** `/api/v2/actions` + action-runs
+- [ ] **T14.1** Outbox drain `SKIP LOCKED` (compose worker process)
+- [ ] **T14.2** `mail.send` lettre; empty SMTP ⇒ log
+- [ ] **T14.3** Audit prune CLI + daily job
+- [ ] **T15.1** `module:` Rust handlers; no Python
+- [ ] **T16.1** `http_json` connector + secrets AES-GCM
+- [ ] **T16.2** Sync scheduler Redis lock
+- [ ] **T16.3** `/admin/connectors*` API
+- [ ] **T16.4** `rotate-secrets`
+
+---
+
+## T17–T19 — MCP and SSE  · spec 25, 10, 23
+
+- [ ] **T17.1** `/mcp` Streamable HTTP, PAT
+- [ ] **T17.2** Action tools + `orbiteus__*` read tools
+- [ ] **T17.3** `serverInfo.name` = instance slug
+- [ ] **T17.4** MCP tests 1–6 from 25
+- [ ] **T18.1** OAuth 2.1 + PKCE + consent
+- [ ] **T18.2** Connected apps revoke
+- [ ] **T19.1** SSE `/api/v2/realtime/sse`
+- [ ] **T19.2** RBAC on topics; keep-alive 20s
+
+---
+
+## T20–T23 — SPA + inbound  · spec 06, 28, 40, 43, 31
+
+- [ ] **T20.1** Vite + React Router + Tailwind + shadcn (CalTraining layout)
+- [ ] **T20.2** Dev: Vite in Docker **or** host with proxy to `orbiteusd`; documented in README
+- [ ] **T20.3** `openapi-fetch` + `gen:api` CI drift
+- [ ] **T20.4** Branding query → title/logo/favicon
+- [ ] **T20.5** i18n en/pl (de/fr files in T40)
+- [ ] **T21.1** Login + TOTP
+- [ ] **T21.2** AppShell + **SYSTEM** nav (AI / Settings / Technical) per [43](./43-core-ship-set.md)
+- [ ] **T21.3** Logout, silent refresh, language switch
+- [ ] **T22.1** Dashboard: Companies, Users, Modules tiles + AI strip + quick links
+- [ ] **T22.2** `/admin/companies` list+form
+- [ ] **T22.3** `/admin/users`
+- [ ] **T22.4** `/admin/modules` catalog shell (Base, Locales, Authentication cards)
+- [ ] **T22.5** `/admin/tokens`, `/admin/connectors`, `/admin/audit`, `/admin/system`
+- [ ] **T23.1** `modules/inbound` TOML + handler + `/inbound` page
+- [ ] **T23.2** Recipe 31 tests + MCP scenario
+
+---
+
+## T27–T28 — Knowledge and OIDC  · spec 35, 20
+
+- [ ] **T27.1** `modules/knowledge` + files volume in compose
+- [ ] **T27.2** Ingest txt/md/csv/json/html/pdf
+- [ ] **T27.3** Search full-text without embeddings provider
+- [ ] **T27.4** Vector search when provider set
+- [ ] **T27.5** SPA `/knowledge`
+- [ ] **T28.1** OIDC login + JIT
+- [ ] **T28.2** SPA SSO button
+
+---
+
+## T29–T39 — Parity engine/product  · spec 38, 39
+
+- [ ] **T29.1** `orbiteusd make-migration`
+- [ ] **T30.1** `?expand=`
+- [ ] **T30.2** `…/aggregate` + MCP aggregate tool
+- [ ] **T31.1** Sequences
+- [ ] **T31.2** Seeds + `orbiteusd seed [--demo]`
+- [ ] **T32.1** Attachments API + `/admin/attachments`
+- [ ] **T32.2** `to-knowledge`
+- [ ] **T33.1** Webhooks HMAC + `/admin/webhooks`
+- [ ] **T34.1** Schedules + `/admin/schedules`
+- [ ] **T35.1** Per-tenant module enable (core cannot disable)
+- [ ] **T35.2** `/admin/mail` test connection / send test
+- [ ] **T35.3** Public branding + tenant overlay `/admin/branding`
+- [ ] **T36.1** Password forgot/reset + SPA
+- [ ] **T37.1** BYOK `/admin/ai`
+- [ ] **T37.2** Agents + runs + kernel LLM loop (mock in CI)
+- [ ] **T38.1** Share links + portal `/s/:token` `/portal`
+- [ ] **T39.1** `ai_visible` + record embeddings search
+
+---
+
+## T40 — Remaining 43 screens + scaffold  · spec 43, 39 F18–F20
+
+- [ ] **T40.1** `/admin/ai` (AI Integration)
+- [ ] **T40.2** `/assistant` (Agent Console)
+- [ ] **T40.3** `/admin/agents`
+- [ ] **T40.4** `/admin/agent-runs`
+- [ ] **T40.5** `/admin/roles`
+- [ ] **T40.6** `/admin/access`
+- [ ] **T40.7** `/admin/mail`
+- [ ] **T40.8** `/admin/webhooks` UI
+- [ ] **T40.9** `/admin/objects` (Models)
+- [ ] **T40.10** `/admin/rules`
+- [ ] **T40.11** `/admin/parameters`
+- [ ] **T40.12** `/admin/attachments` UI
+- [ ] **T40.13** `/settings/languages` (en/pl/de/fr)
+- [ ] **T40.14** `/admin/system` UI
+- [ ] **T40.15** `/welcome`
+- [ ] **T40.16** `/admin/sequences` UI
+- [ ] **T40.17** ⌘K + action dialogs
+- [ ] **T40.18** `pnpm scaffold` list/form/kanban + golden files
+- [ ] **T40.19** Playwright: every 43 sidebar href renders; catalog three core cards
+
+---
+
+## T24 — Full Docker stack (copy anywhere)  · spec 11, 16, 36, 42
+
+This is how customers and we **run Orbiteus**. Same compose on a laptop
+and on a server.
+
+- [ ] **T24.1** `crates/orbiteusd/Dockerfile` multi-stage, distroless, non-root
+- [ ] **T24.2** `orbiteus-web/Dockerfile` nginx + Vite `dist/`
+- [ ] **T24.3** `docker-compose.yml` (or `docker-compose.v2.yml`): `nginx`, `orbiteusd`, `orbiteusd-worker`, `web`, `db`, `redis` — **no Python**
+- [ ] **T24.4** `deploy/nginx.conf` SPA fallback, `/api` `/mcp` `/health`, SSE no buffer
+- [ ] **T24.5** Mount `app.toml` + `files` volume
+- [ ] **T24.6** `docker compose up --build` → login works
+- [ ] **T24.7** `docker compose top` has no python
+- [ ] **T24.8** E2E job against this compose
+- [ ] **T24.9** Backup/restore drill of Postgres **and** files volume (36)
+
+---
+
+## T25–T26 — Import and GA  · spec 12, 33
+
+- [ ] **T25.1** `orbiteusd import-v1` tenants/users/roles
+- [ ] **T25.2** Idempotent rerun; old bcrypt login
+- [ ] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
+- [ ] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
+- [ ] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha`
+- [ ] **T26.4** This tracker: all items `[x]`
+
+---
+
+## Out of 2.0.0 (do not tick here)
+
+2.1 backlog in [34](./34-scope-and-backlog.md): SAML, SCIM, PWA, S3, OCR, …
+CRM/HR product modules (not 1.x core in this repo).

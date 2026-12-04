@@ -1,0 +1,13 @@
+flowchart LR
+  NGX[nginx]
+  WEB[orbiteus-web Vite SPA]
+  K[orbiteusd Rust]
+  KW[orbiteusd worker]
+  PG[(PostgreSQL 16)]
+  RD[(Redis 7)]
+  NGX --> WEB
+  NGX --> K
+  K --> PG
+  K --> RD
+  KW --> PG
+  KW --> RD

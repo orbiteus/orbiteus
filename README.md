@@ -1,0 +1,37 @@
+<!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
+**Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.**
+
+Rust kernel (`orbiteusd`) + Vite SPA. **One product.** Python 1.x stays in git history of the old tree; this repository is Orbiteus.
+
+## Run (Docker)
+
+This is the default. Copy the project, copy env, compose up.
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+Day 0: Postgres 16 + pgvector and Redis 7.2. Kernel and web images land in tracker **T24**. Until then:
+
+```bash
+docker compose ps
+docker compose logs -f db redis
+```
+
+Tests against isolated ports:
+
+```bash
+docker compose -f docker-compose.test.yml up -d
+```
+
+## Docs and board
+
+| Start | File |
+|-------|------|
+| Agents | [`docs/pre-prompt.md`](docs/pre-prompt.md) |
+| **Tick work here** | [`docs/44-implementation-tracker.md`](docs/44-implementation-tracker.md) |
+| Task cards | [`docs/32-implementation-plan.md`](docs/32-implementation-plan.md) |
+| Core workplace | [`docs/43-core-ship-set.md`](docs/43-core-ship-set.md) |
+
+Greenfield: do not port 1.x Python/Mantine source.

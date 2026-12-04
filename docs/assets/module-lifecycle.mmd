@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Dev as Developer
+    participant FS as modules/foo
+    participant K as orbiteusd boot
+    participant SPA as orbiteus-web
+
+    Dev->>FS: spec.md + module.toml + model/*.toml + access.toml + actions.toml
+    Note over SPA: Dev adds routes only if a screen is wanted
+    K->>FS: load manifests, compile RBAC + actions
+    K-->>K: MCP tools/list includes foo actions
+    SPA-->>K: never asks which menus modules registered

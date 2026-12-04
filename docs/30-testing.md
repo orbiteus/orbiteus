@@ -1,0 +1,89 @@
+# 30 — Testing
+
+Every task card in [32-implementation-plan.md](./32-implementation-plan.md)
+lists required tests. A PR without them is not done.
+
+## Test infrastructure
+
+```bash
+docker compose -f docker-compose.v2.test.yml up -d   # postgres:5433, redis:6380
+export ORB_DATABASE_URL=postgres://orbiteus:orbiteus@localhost:5433/orbiteus_test
+export ORB_REDIS_URL=redis://localhost:6380/0
+```
+
+## Rust
+
+| Kind | Where | Tool |
+|------|-------|------|
+| Unit | `#[cfg(test)] mod tests` in the same file | `cargo test` |
+| Integration (DB) | `crates/<crate>/tests/*.rs` | `#[sqlx::test]` — fresh database per test |
+| HTTP | `crates/orbiteus-http/tests/*.rs` | build `Router`, call with `tower::ServiceExt::oneshot` |
+| MCP | `crates/orbiteus-mcp/tests/*.rs` | rmcp client against an in-process server |
+
+Integration test skeleton:
+
+```rust
+#[sqlx::test(migrations = false)]
+async fn clerk_sees_only_own_deliveries(pool: PgPool) -> anyhow::Result<()> {
+    let app = test_support::app_with_modules(pool, &["inbound"]).await?; // runs kernel+module migrations
+    let t = app.tenant("acme").await?;
+    let anna = app.user(&t, "anna@acme.test", &["inbound.clerk"]).await?;
+    let ben  = app.user(&t, "ben@acme.test",  &["inbound.clerk"]).await?;
+    app.as_user(&anna).post_json("/api/v2/objects/inbound/delivery", json!({"number":"A-1","supplier_id": app.supplier(&t).await?})).await?.assert_status(201);
+    let list = app.as_user(&ben).get("/api/v2/objects/inbound/delivery").await?;
+    list.assert_status(200);
+    assert_eq!(list.json()["total"], 0);
+    Ok(())
+}
+```
+
+`crates/test-support/` (dev-dependency only) provides `app_with_modules`,
+`tenant`, `user`, `as_user`, request helpers, mock embeddings, and a mock
+LLM server. `anyhow` is allowed in tests.
+
+## Mandatory test themes (kernel)
+
+| Theme | Minimum cases |
+|-------|---------------|
+| Tenant isolation | read/update/delete by id from another tenant ⇒ 404 |
+| RBAC | the 10 cases in [21-rbac-engine.md](./21-rbac-engine.md) |
+| Audit | every mutation path writes exactly one audit row with correct `actor` |
+| Auth | login, wrong password, TOTP step, refresh rotation, reuse detection, CSRF |
+| Idempotency | replay, conflict, in-progress |
+| Actions | the 6 cases in [24-actions-runtime.md](./24-actions-runtime.md) |
+| MCP | the 6 cases in [25-mcp-server.md](./25-mcp-server.md) |
+| SQL safety | field name with quote/semicolon in query ⇒ 400, no SQL executed |
+| Concurrency | stale `If-Match` ⇒ 412, row unchanged |
+| Knowledge | the 8 cases in [35-knowledge-layer.md](./35-knowledge-layer.md) |
+| SSO | the cases in task T28 ([32-implementation-plan.md](./32-implementation-plan.md)) — mock OIDC provider in `test-support` |
+| Operations | `init`, `create-tenant`, `rotate-secrets`, `audit prune` CLI integration tests |
+| White-label | `app.toml` / `ORB_APP_NAME` on OpenAPI title, public `/branding`, MCP `serverInfo.name`; production without identity ⇒ startup error ([40](./40-white-label.md)) |
+| Parity (1.x) | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files; agents use a mock LLM server in `test-support` |
+
+## Frontend
+
+```bash
+pnpm --dir orbiteus-web lint
+pnpm --dir orbiteus-web typecheck
+pnpm --dir orbiteus-web test        # vitest + jsdom
+pnpm --dir orbiteus-web build
+```
+
+- Unit: utilities, problem parsing, hooks with a mocked `api`.
+- Component: forms (validation messages from 422), confirm dialog flow.
+- E2E (Playwright, `tests/e2e`): login (+TOTP), list + create in the
+  example module, invoke action with confirmation, logout. Login heading
+  matches instance `name` from `app.toml`. Runs against
+  `docker-compose.v2.yml` with seeded data.
+
+## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
+
+| Job | Commands | Blocks merge |
+|-----|----------|--------------|
+| `rust-fmt-clippy` | `cargo fmt --check`; `cargo clippy --workspace --all-targets -- -D warnings` | yes |
+| `rust-test` | services postgres+redis; `cargo test --workspace` | yes |
+| `rust-deny` | `cargo deny check` (licenses, advisories) | yes |
+| `modules-check` | `cargo run -p orbiteusd -- migrate && cargo run -p orbiteusd -- check` | yes |
+| `web` | lint, typecheck, test, build, `gen:api` drift check | yes |
+| `e2e` | compose up, Playwright | yes on `orbiteus-2.0` and tags |
+| `docs` | `python3 scripts/check_docs.py` | yes |

@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor U as User (SPA) or connector sync
+    participant K as orbiteusd
+    participant FS as File volume
+    participant DB as Postgres
+    participant OB as Outbox drain
+    participant EP as Embeddings provider
+
+    U->>K: upload file / inline text
+    K->>FS: stream + sha256
+    K->>DB: document status=pending + outbox knowledge.ingest (one tx)
+    K-->>U: 201 document
+    OB->>DB: claim job (SKIP LOCKED)
+    OB->>FS: read file
+    OB->>OB: extract → normalize → chunk
+    OB->>EP: POST /embeddings (batches of 64)
+    EP-->>OB: vectors[1024]
+    OB->>DB: replace chunks + status=ready + audit (one tx)
+    OB-->>U: SSE record:knowledge.document:<id>

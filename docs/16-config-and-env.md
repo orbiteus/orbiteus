@@ -1,0 +1,75 @@
+# 16 — Configuration and environment
+
+All configuration is environment variables. `orbiteusd` loads `.env` in
+development only (`dotenvy`, when `ORB_ENV=development`). Missing required
+variables abort startup with a clear message.
+
+## `orbiteusd`
+
+| Variable | Required | Default | Purpose |
+|----------|----------|---------|---------|
+| `ORB_ENV` | no | `development` | `development` \| `production` \| `test` |
+| `ORB_BIND` | no | `0.0.0.0:8080` | HTTP listen address |
+| `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `https://app.example.com` (cookies, OAuth) |
+| `ORB_APP_TOML` | no | `./app.toml` | Application identity file ([40](./40-white-label.md)) |
+| `ORB_APP_NAME` | prod: if no toml | — | Overrides `app.toml` `name` (Laravel-style `APP_NAME`) |
+| `ORB_APP_SLUG` | no | from toml | Overrides `app.toml` `slug` |
+| `ORB_SHOW_ENGINE_BADGE` | no | from toml | `true`/`false`; login/welcome “Powered by Orbiteus” |
+| `ORB_DATABASE_URL` | yes | — | `postgres://user:pass@db:5432/orbiteus` |
+| `ORB_DATABASE_MAX_CONNECTIONS` | no | `20` | SeaORM / sqlx pool size |
+| `ORB_REDIS_URL` | yes | — | `redis://redis:6379/0` |
+| `ORB_JWT_SECRET` | yes | — | ≥ 32 random bytes, base64 |
+| `ORB_JWT_SECRET_PREVIOUS` | no | empty | Verify-only during rotation ([36](./36-operations-runbook.md)) |
+| `ORB_SECRETS_KEY` | yes | — | Exactly 32 bytes, base64 (AES-256-GCM for connector secrets, TOTP) |
+| `ORB_SECRETS_KEY_PREVIOUS` | no | empty | Decrypt-only during rotation |
+| `ORB_MODULES_PATH` | no | `./modules` | Directory with modules |
+| `ORB_MODULES_ENABLED` | no | all found | Comma list, e.g. `inbound,crm` |
+| `ORB_ACTION_TIMEOUT_MS` | no | `30000` | Default per action unless `timeout_ms` set |
+| `ORB_ACCESS_TTL_SECS` | no | `900` | Access JWT TTL |
+| `ORB_REFRESH_TTL_SECS` | no | `604800` | Refresh token TTL |
+| `ORB_COOKIE_SECURE` | no | `true` if production | `Secure` flag on cookies |
+| `ORB_CORS_ORIGINS` | no | empty | Comma list; empty ⇒ same-origin only |
+| `ORB_RATE_LIMIT_ENABLED` | no | `true` | Redis rate limits |
+| `ORB_TRUSTED_PROXIES` | no | `127.0.0.1/32,::1/128` | CIDRs whose `X-Forwarded-For` is trusted (add the compose network) |
+| `ORB_SMTP_URL` | no | empty | `smtps://user:pass@smtp.example.com:465`; empty ⇒ mail logged, not sent |
+| `ORB_MAIL_FROM` | if SMTP | — | `Name <noreply@example.com>`; display name defaults to instance `name` |
+| `ORB_LOG_LEVEL` | no | `info` | `tracing` filter, e.g. `info,orbiteus_rbac=debug` |
+| `ORB_OTEL_ENDPOINT` | no | empty | OTLP HTTP endpoint; empty ⇒ tracing export off |
+| `ORB_BOOTSTRAP_EMAIL` | no | empty | With password: create superadmin on first `serve` if no users exist |
+| `ORB_BOOTSTRAP_PASSWORD` | no | empty | Refused in production if shorter than 16 chars |
+| `ORB_BOOTSTRAP_TENANT_SLUG` | no | `default` | Tenant for bootstrap admin |
+| `ORB_FILES_PATH` | no | `/data/files` | Volume for uploaded files ([35](./35-knowledge-layer.md)) |
+| `ORB_FILES_MAX_BYTES` | no | `26214400` | Max upload size (25 MiB) |
+| `ORB_EMBEDDINGS_URL` | no | empty | OpenAI-compatible base URL, e.g. `https://api.openai.com/v1`; empty ⇒ full-text search only |
+| `ORB_EMBEDDINGS_MODEL` | if URL | — | e.g. `text-embedding-3-small`, `bge-m3` |
+| `ORB_EMBEDDINGS_API_KEY` | no | empty | Bearer for the provider (empty for local Ollama) |
+| `ORB_EMBEDDINGS_SEND_DIMENSIONS` | no | `false` | `true` ⇒ send `"dimensions": 1024` (OpenAI `text-embedding-3-*`) |
+| `ORB_KNOWLEDGE_CONCURRENCY` | no | `2` | Parallel ingest jobs per replica |
+| `ORB_AGENT_MAX_SECONDS` | no | `600` | Max agent run duration |
+| `ORB_OIDC_ISSUER` … `ORB_OIDC_LABEL` | no | empty (SSO off) | Eight variables listed in [20-auth-sessions.md](./20-auth-sessions.md#single-sign-on-oidc) |
+
+### Generate secrets
+
+```bash
+openssl rand -base64 48   # ORB_JWT_SECRET
+openssl rand -base64 32   # ORB_SECRETS_KEY (must decode to exactly 32 bytes)
+```
+
+## `orbiteus-web`
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `ORB_KERNEL_URL` | `http://127.0.0.1:8080` | Dev proxy target in `vite.config.ts` |
+
+The UI has **no secrets**. Never put tokens in `VITE_*`. Product name and
+logo come from `GET /api/v2/branding` ([40](./40-white-label.md)), not
+`VITE_APP_NAME`.
+
+## Files
+
+| File | Committed | Purpose |
+|------|-----------|---------|
+| `app.toml` | yes (app identity) | White-label name/logo ([40](./40-white-label.md)) |
+| `.env.example` (2.0 section) | yes | All keys above, fake values |
+| `.env` | **no** | Local values |
+| `deploy/v2/env.example` | yes | Production template |

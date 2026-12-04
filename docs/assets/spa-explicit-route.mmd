@@ -1,0 +1,13 @@
+sequenceDiagram
+    actor User
+    participant SPA as orbiteus-web Vite SPA
+    participant API as orbiteusd REST
+    participant PG as Postgres
+
+    User->>SPA: /operations/inbound
+    Note over SPA: Route is compiled in, not discovered
+    SPA->>API: GET /api/v2/shortages cookie
+    API->>PG: SQL + tenant + RBAC
+    PG-->>API: rows
+    API-->>SPA: JSON
+    SPA-->>User: shadcn table

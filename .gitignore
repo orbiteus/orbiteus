@@ -1,0 +1,11 @@
+.env
+*.env.local
+target/
+node_modules/
+dist/
+.vite/
+data/files/
+.DS_Store
+*.swp
+.idea/
+.vscode/
