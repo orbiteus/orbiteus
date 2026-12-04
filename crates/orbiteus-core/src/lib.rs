@@ -1,11 +1,19 @@
+//! Kernel primitives: config, ids, principal, time, RFC 9457 problems.
+
 #![forbid(unsafe_code)]
 
-//! Kernel primitives: config, ids, Principal, errors. Filled in T01.
+pub mod config;
+mod envparse;
+pub mod error;
+pub mod identity;
+pub mod ids;
+pub mod principal;
+pub mod problem;
+pub mod time;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use config::{Config, OidcConfig, RuntimeEnv};
+pub use error::ConfigError;
+pub use identity::AppIdentity;
+pub use ids::new_id;
+pub use principal::{Actor, AuthMethod, Principal};
+pub use problem::{FieldError, Problem};

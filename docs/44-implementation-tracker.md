@@ -55,11 +55,11 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T01 — `orbiteus-core`  · spec 13, 16, 29, 40
 
-- [ ] **T01.1** `Config::from_env` all `ORB_*`
-- [ ] **T01.2** Load `app.toml` + env overrides (`ORB_APP_NAME`, slug, badge)
-- [ ] **T01.3** Production refuses start without identity
-- [ ] **T01.4** UUIDv7, `Principal`, RFC 3339, RFC 9457 `Problem`
-- [ ] **T01.5** Unit tests: missing env, bad `ORB_SECRETS_KEY`, identity override
+- [x] **T01.1** `Config::from_env` all `ORB_*`
+- [x] **T01.2** Load `app.toml` + env overrides (`ORB_APP_NAME`, slug, badge)
+- [x] **T01.3** Production refuses start without identity
+- [x] **T01.4** UUIDv7, `Principal`, RFC 3339, RFC 9457 `Problem`
+- [x] **T01.5** Unit tests: missing env, bad `ORB_SECRETS_KEY`, identity override
 
 ---
 
