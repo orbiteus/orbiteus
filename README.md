@@ -12,6 +12,8 @@ cp .env.example .env
 docker compose up -d
 ```
 
+Host ports are **55432** (Postgres) and **56379** (Redis) so the stack can sit next to a 1.x instance on 5432/6379. Inside the compose network the services remain `db:5432` and `redis:6379`.
+
 Day 0: Postgres 16 + pgvector and Redis 7.2. Kernel and web images land in tracker **T24**. Until then:
 
 ```bash

@@ -4,9 +4,10 @@
 repo, copy `.env.example` → `.env`, `docker compose up`. Do not document
 “install Postgres/Redis/Node on the host” as the default.
 
-Day 0: compose **db + redis** (tracker **D0**). GA: full stack **T24**
-(`nginx`, `orbiteusd`, worker, web, db, redis). Redis image **7.2-alpine**
-([42](./42-licenses.md)).
+Day 0: compose **db + redis** (tracker **D0**). Host ports **55432**
+(Postgres) and **56379** (Redis); inside the network `db:5432` /
+`redis:6379`. GA: full stack **T24** (`nginx`, `orbiteusd`, worker, web,
+db, redis). Redis image **7.2-alpine** ([42](./42-licenses.md)).
 
 ## Default (Rust-native story)
 

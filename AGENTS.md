@@ -32,7 +32,7 @@ New components need an ADR against existing alternatives.
 ## Tests
 
 Every production change includes a matching test. CI green on every MR.
-[`docs/20-testing.md`](./docs/30-testing.md) (file is `30-testing.md` on 2.0).
+[`docs/30-testing.md`](./docs/30-testing.md).
 
 ## Documentation
 

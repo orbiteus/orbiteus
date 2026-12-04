@@ -29,14 +29,14 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## D0 — Repo and Docker (day 0)
 
-- [ ] **D0.1** GitLab project `orbiteus-2-0` private; default branch `main`
-- [ ] **D0.2** `README.md` + `AGENTS.md` → `docs/pre-prompt.md`
-- [ ] **D0.3** `docker-compose.yml`: `db` (`pgvector/pgvector:pg16`) + `redis` (`redis:7.2-alpine`), healthchecks, named volume `pgdata`
-- [ ] **D0.4** `docker-compose.test.yml`: Postgres **5433**, Redis **6380** (CI / `cargo test`)
-- [ ] **D0.5** `.env.example` (`ORB_*` keys from [16](./16-config-and-env.md), fake secrets)
-- [ ] **D0.6** `app.toml` demo identity (`name = "Orbiteus"`, `show_engine_badge = true`)
-- [ ] **D0.7** `.gitignore` (`.env`, `target/`, `node_modules/`, volumes)
-- [ ] **D0.8** `docker compose up -d` brings db+redis healthy on a clean machine
+- [x] **D0.1** GitLab project `orbiteus-2-0` private; default branch `main` — https://git.cosmonauts.dev/pyerp/orbiteus-2-0
+- [x] **D0.2** `README.md` + `AGENTS.md` → `docs/pre-prompt.md`
+- [x] **D0.3** `docker-compose.yml`: `db` (`pgvector/pgvector:pg16`) + `redis` (`redis:7.2-alpine`), healthchecks, named volume `pgdata`; host ports **55432** / **56379** (avoid clash with 1.x)
+- [x] **D0.4** `docker-compose.test.yml`: Postgres **5433**, Redis **6380** (CI / `cargo test`)
+- [x] **D0.5** `.env.example` (`ORB_*` keys from [16](./16-config-and-env.md), fake secrets)
+- [x] **D0.6** `app.toml` demo identity (`name = "Orbiteus"`, `show_engine_badge = true`)
+- [x] **D0.7** `.gitignore` (`.env`, `target/`, `node_modules/`, volumes)
+- [x] **D0.8** `docker compose up -d` brings db+redis healthy (verified: `pgvector/pgvector:pg16` + `redis:7.2-alpine`)
 
 ---
 

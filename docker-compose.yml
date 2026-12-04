@@ -10,8 +10,9 @@ services:
       POSTGRES_USER: orbiteus
       POSTGRES_PASSWORD: orbiteus
       POSTGRES_DB: orbiteus
+    # Host 55432 so this stack coexists with a local/1.x Postgres on 5432.
     ports:
-      - "5432:5432"
+      - "55432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,8 +23,9 @@ services:
 
   redis:
     image: redis:7.2-alpine
+    # Host 56379 so this stack coexists with a local Redis on 6379.
     ports:
-      - "6379:6379"
+      - "56379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
