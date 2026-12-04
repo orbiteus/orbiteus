@@ -1,0 +1,94 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/orbiteus-core",
+    "crates/orbiteus-store",
+    "crates/orbiteus-auth",
+    "crates/orbiteus-modules",
+    "crates/orbiteus-rbac",
+    "crates/orbiteus-connectors",
+    "crates/orbiteus-actions",
+    "crates/orbiteus-knowledge",
+    "crates/orbiteus-mcp",
+    "crates/orbiteus-http",
+    "crates/orbiteusd",
+    "crates/test-support",
+]
+
+[workspace.package]
+version = "2.0.0-dev"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.lints.rust]
+# Empty crates in T00 declare the graph from 14 and the pins from 03
+# before they are used. Later cards replace this with real `use`.
+unused_crate_dependencies = "allow"
+
+[workspace.lints.cargo]
+unused_dependencies = "allow"
+unused_workspace_dependencies = "allow"
+
+# Versions from docs/03-stack-and-versions.md (minimums).
+[workspace.dependencies]
+tokio = { version = "1.54", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+axum = "0.8.9"
+axum-extra = { version = "0.12", features = ["cookie"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["trace", "request-id", "cors", "compression-gzip", "timeout"] }
+sea-orm = { version = "2.0", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
+sea-orm-migration = { version = "2.0", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio-rustls", "postgres", "uuid", "time", "macros"] }
+redis = { version = "1.8", default-features = false, features = ["tokio-comp", "connection-manager"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+uuid = { version = "1.29", features = ["v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+jsonwebtoken = "12"
+argon2 = "0.6"
+bcrypt = "0.19"
+totp-rs = "6"
+aes-gcm = "0.11"
+sha2 = "0.11"
+hmac = "0.13"
+rand = "0.10"
+base64 = "0.23"
+secrecy = "0.10"
+jsonschema = "0.63"
+schemars = "1.2"
+utoipa = "6.0"
+utoipa-axum = "0.3"
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-streamable-http-server"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-tls", "json"] }
+async-trait = "0.1"
+dashmap = "6.2"
+lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "builder"] }
+prometheus = "0.14"
+opentelemetry = "0.31"
+clap = { version = "4.5", features = ["derive"] }
+dotenvy = "0.15"
+futures = "0.3"
+pgvector = "0.4"
+pdf-extract = "0.9"
+html2text = "0.15"
+openidconnect = "4.1"
+croner = "3"
+
+orbiteus-core = { path = "crates/orbiteus-core" }
+orbiteus-store = { path = "crates/orbiteus-store" }
+orbiteus-auth = { path = "crates/orbiteus-auth" }
+orbiteus-modules = { path = "crates/orbiteus-modules" }
+orbiteus-rbac = { path = "crates/orbiteus-rbac" }
+orbiteus-connectors = { path = "crates/orbiteus-connectors" }
+orbiteus-actions = { path = "crates/orbiteus-actions" }
+orbiteus-knowledge = { path = "crates/orbiteus-knowledge" }
+orbiteus-mcp = { path = "crates/orbiteus-mcp" }
+orbiteus-http = { path = "crates/orbiteus-http" }
+orbiteus-test-support = { path = "crates/test-support" }

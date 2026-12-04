@@ -133,4 +133,6 @@ legal accepts RSALv2 on `redis:7`.
 
 | Artifact | Version | Date |
 |----------|---------|------|
-| *fill at v2.0.0-alpha* | | |
+| Rust stable (local T00) | 1.100.1 | 2026-12-04 |
+| `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-04 |
+| *full lockfile freeze* | *at v2.0.0-alpha* | |

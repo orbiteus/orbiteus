@@ -1,0 +1,15 @@
+[package]
+name = "orbiteus-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+orbiteus-actions = { workspace = true }
+orbiteus-knowledge = { workspace = true }
+rmcp.workspace = true

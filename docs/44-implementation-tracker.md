@@ -42,14 +42,14 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T00 — Workspace and CI  · spec 14, 15, 30, 42
 
-- [ ] **T00.1** `rust-toolchain.toml` channel `stable` (min 1.100)
-- [ ] **T00.2** Cargo workspace + `[workspace.dependencies]` from [03](./03-stack-and-versions.md)
-- [ ] **T00.3** Empty crates from 14 (`lib.rs`, `#![forbid(unsafe_code)]`)
-- [ ] **T00.4** `crates/test-support`
-- [ ] **T00.5** `deny.toml` licenses = [42](./42-licenses.md)
-- [ ] **T00.6** `.gitlab-ci.yml`: `rust-fmt-clippy`, `rust-test` (compose test services), `rust-deny`, `docs`
-- [ ] **T00.7** `cargo build --workspace` and `cargo clippy -D warnings` in CI
-- [ ] **T00.8** `cargo tree -d -e normal` → one `axum` version
+- [x] **T00.1** `rust-toolchain.toml` channel `stable` (min 1.100) — rustc 1.100.1
+- [x] **T00.2** Cargo workspace + `[workspace.dependencies]` from [03](./03-stack-and-versions.md)
+- [x] **T00.3** Empty crates from 14 (`lib.rs`, `#![forbid(unsafe_code)]`)
+- [x] **T00.4** `crates/test-support`
+- [x] **T00.5** `deny.toml` licenses = [42](./42-licenses.md)
+- [x] **T00.6** `.gitlab-ci.yml`: `rust-fmt-clippy`, `rust-test` (compose test services), `rust-deny`, `docs`
+- [x] **T00.7** `cargo build --workspace` and `cargo clippy -D warnings` in CI
+- [x] **T00.8** `cargo tree -e normal -i axum` → one `axum` **0.8.9** (`utoipa-axum` 0.3, `axum-extra` 0.12, `rmcp` 3.12)
 
 ---
 

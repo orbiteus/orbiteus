@@ -25,6 +25,14 @@ Tests against isolated ports:
 
 ```bash
 docker compose -f docker-compose.test.yml up -d
+# or docker-compose.v2.test.yml (same file, layout §14 name)
+```
+
+Rust kernel (T00 workspace):
+
+```bash
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ## Docs and board

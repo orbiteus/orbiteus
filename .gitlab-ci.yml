@@ -1,11 +1,56 @@
-# Full rust/web jobs land in tracker T00.6. Docs check is a placeholder until scripts exist.
+stages: [lint, test, deny, docs]
 
-stages: [docs]
+variables:
+  CARGO_TERM_COLOR: always
+  CARGO_HOME: $CI_PROJECT_DIR/.cargo
+
+cache:
+  key: cargo-${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cargo/bin
+    - .cargo/registry
+    - .cargo/git
+    - target/
+
+rust-fmt-clippy:
+  stage: lint
+  image: rust:bookworm
+  before_script:
+    - rustc --version
+    - rustup component add rustfmt clippy
+  script:
+    - cargo fmt --all -- --check
+    - cargo clippy --workspace --all-targets -- -D warnings
+    # T00.8: rmcp + utoipa-axum + axum-extra must share one axum.
+    - test "$(cargo tree -e normal -i axum --prefix none | grep -c '^axum v')" -eq 1
+
+rust-test:
+  stage: test
+  image: rust:bookworm
+  services:
+    - name: pgvector/pgvector:pg16
+      alias: postgres
+    - name: redis:7.2-alpine
+      alias: redis
+  variables:
+    POSTGRES_USER: orbiteus
+    POSTGRES_PASSWORD: orbiteus
+    POSTGRES_DB: orbiteus_test
+    ORB_DATABASE_URL: postgres://orbiteus:orbiteus@postgres:5432/orbiteus_test
+    ORB_REDIS_URL: redis://redis:6379/0
+  script:
+    - cargo test --workspace
+
+rust-deny:
+  stage: deny
+  image: rust:bookworm
+  before_script:
+    - cargo install cargo-deny --locked --version 0.18.3 || cargo install cargo-deny --locked
+  script:
+    - cargo deny check licenses sources
 
 docs:
   stage: docs
   image: python:3.13-alpine
   script:
-    - python3 -c "print('docs job: add scripts/check_docs.py in T00.6')"
-  rules:
-    - if: $CI_PIPELINE_SOURCE
+    - python3 scripts/check_docs.py

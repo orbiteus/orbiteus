@@ -1,0 +1,19 @@
+[package]
+name = "orbiteus-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+orbiteus-actions = { workspace = true }
+orbiteus-knowledge = { workspace = true }
+orbiteus-auth = { workspace = true }
+axum.workspace = true
+axum-extra.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true

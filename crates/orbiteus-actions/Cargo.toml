@@ -1,0 +1,15 @@
+[package]
+name = "orbiteus-actions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+orbiteus-rbac = { workspace = true }
+orbiteus-connectors = { workspace = true }
+orbiteus-auth = { workspace = true }

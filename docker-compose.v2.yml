@@ -1,0 +1,35 @@
+name: orbiteus
+
+# Day 0: data plane. Kernel + SPA images: tracker T24.
+# Usage: cp .env.example .env && docker compose -f docker-compose.v2.yml up -d
+# Same as docker-compose.yml (layout §14 name).
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: orbiteus
+      POSTGRES_PASSWORD: orbiteus
+      POSTGRES_DB: orbiteus
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbiteus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
