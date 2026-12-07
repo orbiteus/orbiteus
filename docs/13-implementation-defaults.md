@@ -138,3 +138,13 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 | # | Topic | Decision |
 |---|-------|----------|
 | D76 | Core workplace | v2.0.0 ships 1.x core IA and modules (Dashboard, SYSTEM/AI/Settings/Technical, Base+locales+auth) as CalTraining pages ([43](./43-core-ship-set.md)) |
+
+## Added by ADR-0040 (post-quantum)
+
+| # | Topic | Decision |
+|---|-------|----------|
+| D77 | Public TLS | Hybrid KEM **`X25519MLKEM768`** first, classical fallback; TLS 1.3 at nginx ([45](./45-pqc.md)) |
+| D78 | Outbound TLS | rustls ≥ 0.23.27, **aws-lc-rs** provider, prefer post-quantum; never rustls `ring` |
+| D79 | Access JWT | Stays **HS256** (symmetric). No engine-issued RS256/ES256. OIDC consume-IdP as-is |
+| D80 | Secrets at rest | Stay **AES-256-GCM**; no experimental KEM wrap |
+| D81 | PQC libraries | No homemade Kyber, no liboqs in `crates/`; no PQ-only default group |

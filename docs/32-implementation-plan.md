@@ -211,8 +211,10 @@ SeaORM access through `orbiteus-store`; effects pipeline (no Python).
 **Depends on:** T13  **Read:** 27
 **Deliverables:** trait, registry, `http_json`, secrets encryption (current + previous key),
 `orbiteusd rotate-secrets`, sync scheduler with Redis lock, `refs` and `defaults` resolution,
-`/admin/connectors*`, `builtin:connector_call` (sync + async), outbox `connector.call`.
-**Acceptance:** tests 1–4 from 27; `rotate-secrets` re-encrypts and old key can then be removed.
+`/admin/connectors*`, `builtin:connector_call` (sync + async), outbox `connector.call`;
+`reqwest` rustls **aws-lc-rs** (hybrid `X25519MLKEM768`, [45](./45-pqc.md)).
+**Acceptance:** tests 1–4 from 27; `rotate-secrets` re-encrypts and old key can then be removed;
+`cargo tree` shows `aws-lc-rs` under rustls, not the `ring` rustls provider.
 
 ---
 
@@ -404,15 +406,18 @@ scaffolded kanban compiles (`typecheck`).
 ## Phase 7 — Ship
 
 ### T24 — Images and compose
-**Depends on:** T23, T27, T28, T29–T40  **Read:** 11, 16, 36
-**Deliverables:** `crates/orbiteusd/Dockerfile` (multi-stage, distroless, non-root),
+**Depends on:** T23, T27, T28, T29–T40  **Read:** 11, 16, 36, 45
+**Deliverables:** `crates/orbiteusd/Dockerfile` (multi-stage, distroless, non-root,
+cmake/C for **aws-lc-rs**),
 `orbiteus-web/Dockerfile` (nginx + Vite `dist/`), `docker-compose.v2.yml`
 (nginx, orbiteusd, orbiteusd-worker, web, db, redis),
 `deploy/v2/nginx.conf` (SPA fallback, `/api`, `/mcp`, `/health`, SSE no buffering,
-`client_max_body_size 26m`), `deploy/v2/env.example`, named volume for `ORB_FILES_PATH`.
+`client_max_body_size 26m`, **TLS 1.3 hybrid `X25519MLKEM768`**),
+`deploy/v2/env.example`, named volume for `ORB_FILES_PATH`.
 **Acceptance:** `docker compose -f docker-compose.v2.yml up` ⇒ login works; no python process
 in default profile (`docker compose top`); e2e job green against it; backup + restore procedure
-from 36 executed once on this stack and logged in the MR.
+from 36 executed once on this stack and logged in the MR; TLS handshake
+negotiates `X25519MLKEM768` against a hybrid client; nginx OpenSSL ≥ 3.5.
 
 ### T25 — 1.x → 2.0 data migration
 **Depends on:** T24  **Read:** 12

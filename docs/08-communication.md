@@ -4,13 +4,13 @@
 
 | From → to | Protocol | Auth | Notes |
 |-----------|----------|------|--------|
-| Browser → nginx | HTTPS | cookie | SPA static + `/api` `/mcp` |
+| Browser → nginx | HTTPS (TLS 1.3, hybrid **`X25519MLKEM768`**) | cookie | SPA static + `/api` `/mcp`; [45](./45-pqc.md) |
 | SPA → `orbiteusd` | REST JSON (`/api/v2`), OpenAPI 3.1 | cookies `orb_at`/`orb_rt` + CSRF header | [19](./19-api-contract.md), [20](./20-auth-sessions.md) |
 | Assistant → `orbiteusd` | MCP, Streamable HTTP at `/mcp` | PAT (phase 1), OAuth 2.1 (phase 2) | [25](./25-mcp-server.md) |
 | Script / M2M → `orbiteusd` | REST | Bearer JWT or PAT | no cookie, no CSRF |
 | `orbiteusd` → Postgres | SeaORM / sqlx (TLS optional) | DB role | ADR-0034 |
 | `orbiteusd` → Redis | RESP | password/ACL | pub/sub, rate limits |
-| `orbiteusd` → source systems | connector-specific (`http_json`: HTTPS JSON) | secrets AES-GCM at rest | [27](./27-connectors.md) |
+| `orbiteusd` → source systems | connector-specific (`http_json`: HTTPS JSON, rustls hybrid KEM) | secrets AES-GCM at rest | [27](./27-connectors.md), [45](./45-pqc.md) |
 
 ## REST (human SPA)
 

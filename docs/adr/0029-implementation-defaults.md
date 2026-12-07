@@ -1,6 +1,6 @@
 # ADR-0029: Implementation defaults for 2.0
 
-- **Status:** Accepted; **summary table amended by ADR-0033–0036 /
+- **Status:** Accepted; **summary table amended by ADR-0033–0040 /
   [13-implementation-defaults.md](../13-implementation-defaults.md).**
   Do not implement the historical Python worker or Next.js host.
 - **Date:** 2026-11-29
@@ -35,6 +35,7 @@ is binding for the 2.0 line. Summary:
 | Frontend | Vite + React Router + Tailwind + shadcn (CalTraining); no ORM field-loop forms |
 | White-label | `app.toml` instance identity; F15 tenant overlay; no hardcoded Orbiteus chrome |
 | Delivery | Greenfield: assemble + stitch + core; do not port 1.x source |
+| Public TLS | Hybrid `X25519MLKEM768` (ADR-0040); JWT stays HS256; secrets AES-256-GCM |
 
 ## Consequences
 

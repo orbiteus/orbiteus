@@ -39,3 +39,7 @@
 | **Core** | What we write: TOML→API, RBAC, actions, MCP, feature pages ([41](./41-build-methodology.md)). |
 | **Greenfield (2.0)** | New `crates/` + `orbiteus-web/`. 1.x is a behaviour catalogue, not a port source (ADR-0037). |
 | **One product** | Public name is Orbiteus (Rust). 1.x exists in git (`v1.1.x`), not as a marketed twin (ADR-0038). |
+| **PQC** | Post-quantum cryptography. In 2.0.0 this means **hybrid TLS** (ML-KEM + X25519), not PQ signatures ([45](./45-pqc.md), ADR-0040). |
+| **Harvest now, decrypt later** | Record ciphertext today; decrypt when a CRQC exists. Why public TLS must be hybrid at GA. |
+| **`X25519MLKEM768`** | IANA TLS 1.3 hybrid group: X25519 + ML-KEM-768. Preferred key exchange. |
+| **CRQC** | Cryptographically relevant quantum computer (Shor on RSA/ECDH). |

@@ -11,7 +11,7 @@ sits **beside** ERP / CRM / WMS, unifies data and actions, and is the
 surface through which **people and AI** work (MCP, REST, hand-built screens).
 It is **not** an ERP, **not** a web framework, and **not** an ORM.
 
-**Frozen stack (ADR-0033–0039):** `orbiteusd` on **Axum + SeaORM + Tokio**;
+**Frozen stack (ADR-0033–0040):** `orbiteusd` on **Axum + SeaORM + Tokio**;
 `orbiteus-web` is a **CalTraining Vite SPA** (React, React Router, Tailwind,
 shadcn) — **not** Mantine, **not** Next.js, **not** generic ORM forms.
 No Python. Queues = `orbiteusd worker`. Objects = model TOML → SeaORM +
@@ -54,7 +54,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | # | Document | Topic |
 |---|----------|--------|
 | — | [pre-prompt.md](./pre-prompt.md) | **Read first** — hard rules for agents |
-| 13 | [13-implementation-defaults.md](./13-implementation-defaults.md) | Every decided default (D1–D76) |
+| 13 | [13-implementation-defaults.md](./13-implementation-defaults.md) | Every decided default (D1–D81) |
 | 14 | [14-repository-layout.md](./14-repository-layout.md) | Crates, folders, naming |
 | 15 | [15-coding-rules.md](./15-coding-rules.md) | Rust / TypeScript rules |
 | 16 | [16-config-and-env.md](./16-config-and-env.md) | All environment variables |
@@ -86,10 +86,11 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 42 | [42-licenses.md](./42-licenses.md) | Substrate licenses; what we may sell; Redis pin |
 | 43 | [43-core-ship-set.md](./43-core-ship-set.md) | 1.x core modules + screens required at 2.0.0 GA |
 | 44 | [44-implementation-tracker.md](./44-implementation-tracker.md) | Atomic done/not-done board for 100% of 2.0.0 |
+| 45 | [45-pqc.md](./45-pqc.md) | Post-quantum TLS: hybrid ML-KEM (`X25519MLKEM768`) |
 
-**Decisions:** [adr/](./adr/README.md) (0025–0039). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md).
+**Decisions:** [adr/](./adr/README.md) (0025–0040). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md). PQC: [45](./45-pqc.md).
 
-**Precedence when documents disagree:** ADRs > Part B (13–44) > Part A (00–12). Tracker ticks do not override specs.
+**Precedence when documents disagree:** ADRs > Part B (13–45) > Part A (00–12). Tracker ticks do not override specs.
 
 ## One-line architecture
 

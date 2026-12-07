@@ -170,6 +170,8 @@ Create body:
 
 `secrets` are encrypted with `ORB_SECRETS_KEY` (AES-256-GCM, random 12-byte
 nonce prepended) and are **never** returned by the API (`"secrets_set": true`).
+Outbound HTTPS uses rustls **aws-lc-rs** with hybrid ML-KEM
+([45](./45-pqc.md)).
 
 ## Required tests
 

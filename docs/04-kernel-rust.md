@@ -18,6 +18,7 @@ because this process serves **all** MCP, REST, queues, and the LLM loop.
 | Outbox | Durable side effects (mail, connector calls, knowledge ingestion), drained in-kernel |
 | Knowledge | Documents, chunking, embeddings, semantic search — [35](./35-knowledge-layer.md) |
 | Connectors | Rust trait objects; built-in `http_json` — [27](./27-connectors.md) |
+| TLS (outbound) | rustls aws-lc-rs, hybrid `X25519MLKEM768` — [45](./45-pqc.md) |
 | Realtime | SSE; Redis pub/sub between replicas — [23](./23-realtime-cache-ratelimit.md) |
 
 Crate split and dependency rules: [14-repository-layout.md](./14-repository-layout.md).

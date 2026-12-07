@@ -24,7 +24,10 @@ assistant.
 - Rate limits per IP, user, tenant, login email, MCP user.
 - CSRF double-submit for cookie-authenticated mutations.
 - Secrets: env vars; connector secrets and TOTP secrets AES-256-GCM at rest.
-- Default kernel image: distroless, non-root, rustls, no Python.
+- Default kernel image: distroless, non-root, rustls **aws-lc-rs** (hybrid
+  ML-KEM), no Python.
+- Public TLS: hybrid post-quantum key exchange **`X25519MLKEM768`**
+  ([45](./45-pqc.md), ADR-0040). Classical groups as fallback only.
 - Response headers from nginx: `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
   `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'`.
@@ -50,4 +53,5 @@ assistant.
 | Document leaks through AI | Knowledge search applies the reader's record rules (collection visibility); chunks of documents the user cannot read are never returned |
 | Malicious upload | Size limit, allow-listed formats, text extraction only (no execution); files served as `attachment` with `X-Content-Type-Options: nosniff` |
 | Lost encryption key | `ORB_SECRETS_KEY` backed up separately from DB dumps (36); rotation procedure with previous-key fallback |
+| Harvest-now / decrypt-later (recorded HTTPS) | Hybrid TLS 1.3 `X25519MLKEM768` at nginx and rustls clients (45). JWT/HMAC/AES-256 stay (not Shor targets) |
 | Two editors overwrite each other (incl. AI) | ETag / `If-Match` ⇒ 412 instead of silent overwrite |

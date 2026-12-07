@@ -17,7 +17,8 @@ Crate: `orbiteus-auth`. HTTP glue: `orbiteus-http`.
 1. `Authorization: Bearer` header present:
    - starts with `orb_pat_` ⇒ PAT lookup by SHA-256 hash; reject revoked/expired.
      `actor = ai` when the path starts with `/mcp`, else `user`.
-   - otherwise ⇒ JWT verify (HS256, `ORB_JWT_SECRET`, `exp`, `iss = ORB_PUBLIC_URL`;
+   - otherwise ⇒ JWT verify (HS256 — **symmetric, kept under PQC**, [45](./45-pqc.md);
+     `ORB_JWT_SECRET`, `exp`, `iss = ORB_PUBLIC_URL`;
      if the signature fails and `ORB_JWT_SECRET_PREVIOUS` is set, retry with it —
      key rotation, [36-operations-runbook.md](./36-operations-runbook.md)).
 2. Else cookie `orb_at` ⇒ JWT verify; `auth = Cookie`.

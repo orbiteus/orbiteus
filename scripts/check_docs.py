@@ -13,6 +13,8 @@ REQUIRED = [
     DOCS / "README.md",
     DOCS / "pre-prompt.md",
     DOCS / "44-implementation-tracker.md",
+    DOCS / "45-pqc.md",
+    DOCS / "adr" / "0040-post-quantum-cryptography.md",
     DOCS / "32-implementation-plan.md",
     DOCS / "03-stack-and-versions.md",
     DOCS / "14-repository-layout.md",

@@ -33,7 +33,7 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
 2. [13-implementation-defaults.md](./13-implementation-defaults.md) — decisions
 3. [14-repository-layout.md](./14-repository-layout.md) — where files go
 4. [15-coding-rules.md](./15-coding-rules.md) — how code must look
-5. The doc for your task (17–28, 35, 38–40)
+5. The doc for your task (17–28, 35, 38–40, 45)
 6. [32-implementation-plan.md](./32-implementation-plan.md) — your task card
 7. [44-implementation-tracker.md](./44-implementation-tracker.md) — tick your IDs `[x]`
 8. [30-testing.md](./30-testing.md) — tests you must add
@@ -74,6 +74,10 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
 16. **Core workplace.** v2.0.0 ships the 1.x core IA and modules
     ([43-core-ship-set.md](./43-core-ship-set.md), ADR-0039). Do not ship a
     hollow kernel.
+17. **Post-quantum TLS.** Production public HTTPS prefers hybrid
+    **`X25519MLKEM768`** (ADR-0040, [45-pqc.md](./45-pqc.md)). rustls
+    uses **aws-lc-rs**, not `ring`. Do not invent Kyber/Dilithium. JWT
+    stays HS256; secrets at rest stay AES-256-GCM.
 
 ## 5. Forbidden on 2.0
 
@@ -83,7 +87,9 @@ Next.js as the 2.0 UI host, Mantine, Tabler icons, axios, YAML module files,
 JSON views, catch-all `[module]/[model]` routes, generic field-loop forms,
 `localStorage` tokens, nightly Rust, `sqlx::query!` macros against dynamic
 `m_*` tables (use SeaORM entities or quoted identifiers from the registry),
-mechanical ports of 1.x Python or Mantine into `crates/` or `orbiteus-web/`.
+mechanical ports of 1.x Python or Mantine into `crates/` or `orbiteus-web/`,
+homegrown PQC, liboqs in `orbiteusd`, rustls `ring` provider, engine-issued
+RSA/ECDSA JWTs.
 
 ## 6. When unsure
 

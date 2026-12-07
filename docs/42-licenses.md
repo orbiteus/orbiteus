@@ -46,6 +46,8 @@ Typical SPDX from crates.io (dual MIT/Apache-2.0 is the Rust default):
 | `schemars`, `utoipa`, `utoipa-axum` | MIT / Apache-2.0 |
 | `rmcp` | Apache-2.0 (MCP SDK; keep NOTICE/Apache terms) |
 | `reqwest`, `async-trait`, `dashmap`, `lettre` | MIT OR Apache-2.0 / MIT |
+| `rustls` | Apache-2.0 OR ISC OR MIT |
+| `aws-lc-rs` (rustls provider; **required for ML-KEM**) | Apache-2.0 AND ISC (keep notices; C compile in the image) |
 | `prometheus` | Apache-2.0 |
 | `opentelemetry*` | Apache-2.0 |
 | `clap`, `dotenvy`, `futures` | MIT OR Apache-2.0 |

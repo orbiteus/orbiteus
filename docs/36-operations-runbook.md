@@ -38,6 +38,17 @@ Tenants are never created through the public API in 2.0.0.
 7. `docker compose -f docker-compose.v2.yml up -d`
 8. Log in, assign roles, create a PAT, connect an MCP client.
 
+## TLS (production)
+
+nginx must speak TLS 1.3 with hybrid group **`X25519MLKEM768`**
+([45](./45-pqc.md)). Verify after deploy:
+
+```bash
+openssl s_client -connect "$HOST:443" -tls1_3 2>/dev/null | grep -E 'Negotiated TLS|X25519MLKEM768|Server Temp Key'
+```
+
+Expect the KEM group, not ECDH-only. Certificates may stay ECDSA/RSA.
+
 ## Backup
 
 What to back up:

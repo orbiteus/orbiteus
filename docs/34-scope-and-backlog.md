@@ -8,8 +8,9 @@ Delivery method is [ADR-0037](./adr/0037-greenfield-not-a-port.md).
 Brand is [ADR-0038](./adr/0038-one-orbiteus-rust-public.md) (one product,
 public Rust). There
 are **no open questions**. If an implementer finds a gap, the rule is:
-follow the closest existing decision in docs 13–43, write it down in the
-same merge request, and flag it in the MR description.
+follow the closest existing decision in docs 13–45, write it down in the
+same merge request, and flag it in the MR description. PQC for public TLS
+is decided ([ADR-0040](./adr/0040-post-quantum-cryptography.md)).
 
 ## In 2.0.0 (beyond the core kernel)
 
@@ -26,6 +27,7 @@ same merge request, and flag it in the MR description.
 | **White-label instance identity** — `app.toml`, `orbiteusd init`, no hardcoded Orbiteus chrome | [40](./40-white-label.md) | T01, T03, T20, T35 |
 | **Greenfield delivery** — assemble substrate, stitch, write core; do not port 1.x | [41](./41-build-methodology.md) | all T00–T40 |
 | **1.x core workplace** — same sidebar, dashboard tiles, Base/locales/auth catalog | [43](./43-core-ship-set.md) | T21, T22, T35, T40 |
+| **Post-quantum TLS** — hybrid `X25519MLKEM768` at nginx and rustls clients | [45](./45-pqc.md), ADR-0040 | T16, T24 |
 
 Parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
 
@@ -40,6 +42,7 @@ Parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
 | PWA / offline | — |
 | S3-compatible file storage | Replace local volume behind the same `FileStore` trait |
 | DOCX / XLSX / PPTX extraction, OCR | Knowledge layer formats |
+| ML-DSA / SLH-DSA signatures, PQ JOSE, PQ certs, PQ TLS to Postgres/Redis | After IETF + CAs are boring ([45](./45-pqc.md)) |
 
 ## Not planned
 

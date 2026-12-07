@@ -38,6 +38,7 @@ unified data, governed actions, and AI (MCP). Build screens only where you
 need them.
 
 **Stack headline:** development engine on **Axum + SeaORM + Vite / React** (CalTraining SPA).
+**TLS:** hybrid post-quantum key exchange (`X25519MLKEM768`) on public HTTPS.
 **Rust is the public technical claim.** Not a web framework. Not an ORM.
 Not a second Python product on the homepage.
 

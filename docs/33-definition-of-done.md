@@ -19,6 +19,8 @@ test name, or screenshot). No partial credit.
 - [ ] CSRF enforced on cookie mutations.
 - [ ] Login rate limits.
 - [ ] JWT and secrets key rotation procedures executed once (36).
+- [ ] Production TLS hybrid `X25519MLKEM768` (nginx OpenSSL ≥ 3.5; rustls
+      aws-lc-rs, not `ring`). Evidence: handshake group + `cargo tree` (45).
 
 ## 3. Data, RBAC, audit
 
@@ -85,7 +87,7 @@ test name, or screenshot). No partial credit.
 
 ## 9. Docs
 
-- [ ] `docs/2.0/` design freeze complete (00–44, ADR 0025–0039); behaviour matches these files.
+- [ ] `docs/2.0/` design freeze complete (00–45, ADR 0025–0040); behaviour matches these files.
 - [ ] [44-implementation-tracker.md](./44-implementation-tracker.md) all items `[x]`.
 - [ ] `docker compose up --build` is the documented run path (T24).
 - [ ] 2.0 trees (`crates/`, `orbiteus-web/`) are greenfield; not a file-for-file port of `backend/` or `admin-ui/` (ADR-0037).

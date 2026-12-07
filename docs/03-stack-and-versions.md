@@ -26,7 +26,7 @@ Anything not listed here needs an ADR before it is added.
 | `tower-http` | 0.7 | trace, request-id, CORS, compression, timeouts |
 | `sea-orm` | **2.0** | ORM (SQLAlchemy analogue; Postgres). Entities, relations, ActiveModel. [ADR-0034](./adr/0034-axum-seaorm-substrate.md) |
 | `sea-orm-migration` | **2.0** | Alembic analogue; used by `orbiteusd migrate` |
-| `sqlx` | 0.9 | Driver under SeaORM; raw SQL / `COPY` / bulk upsert only. Features: `runtime-tokio`, `tls-rustls` (0.9 dropped `runtime-tokio-rustls`). |
+| `sqlx` | 0.9 | Driver under SeaORM; raw SQL / `COPY` / bulk upsert only. Features: `runtime-tokio`, `tls-rustls` (0.9 dropped `runtime-tokio-rustls`). rustls provider = **aws-lc-rs** when TLS to Postgres is used (PQC not required on compose network). |
 | `redis` | 1.8 | async + `connection-manager` |
 | `serde` / `serde_json` | 1.0 | JSON |
 | `toml` | 1.2 | module files |
@@ -35,7 +35,8 @@ Anything not listed here needs an ADR before it is added.
 | `thiserror` | 2.0 | library errors |
 | `anyhow` | 1.0 | `orbiteusd` main only |
 | `tracing` / `tracing-subscriber` | 0.1 / 0.3 | logs (`json`, `env-filter`) |
-| `jsonwebtoken` | 12 | JWT HS256 (`rust_crypto`, no AWS-LC) |
+| `jsonwebtoken` | 12 | JWT HS256 (`rust_crypto`, no AWS-LC). Symmetric; not a PQC KEM |
+| `rustls` | **≥ 0.23.27** | TLS via `reqwest` / `lettre` / sqlx. **aws-lc-rs** provider, `prefer-post-quantum` (hybrid `X25519MLKEM768`). Never rustls `ring` ([45](./45-pqc.md), ADR-0040) |
 | `argon2` | 0.6 | password + recovery code hashing |
 | `bcrypt` | 0.19 | **verify only** legacy 1.x hashes |
 | `totp-rs` | 6 | TOTP |
@@ -48,10 +49,10 @@ Anything not listed here needs an ADR before it is added.
 | `schemars` | 1.2 | schemas for static types (optional) |
 | `utoipa` / `utoipa-axum` | 6.0 / 0.3 | OpenAPI static part |
 | `rmcp` | 3.12 | MCP server (`server`, `transport-streamable-http-server`) |
-| `reqwest` | 0.13 | worker client, connectors (`rustls-tls`, `json`) |
+| `reqwest` | 0.13 | connectors (`rustls-tls` → aws-lc-rs, **not** `rustls-tls-ring`; `json`) |
 | `async-trait` | 0.1 | `Connector` trait objects |
 | `dashmap` | 6.2 | role cache |
-| `lettre` | 0.11 | SMTP (`tokio1-rustls-tls`, `builder`) |
+| `lettre` | 0.11 | SMTP (`tokio1-rustls-tls`, `builder`; same aws-lc-rs rustls, not ring) |
 | `prometheus` | 0.14 | `/metrics` |
 | `opentelemetry` (+ `-otlp`, `tracing-opentelemetry`) | 0.33 | optional tracing export |
 | `clap` | 4.6 | CLI (`derive`) |
@@ -116,7 +117,7 @@ CalTraining lockfile versions are **not** used.
 |-----------|---------|
 | PostgreSQL | **16**, image `pgvector/pgvector:pg16` |
 | Redis | **7.2** (BSD-3) image `redis:7.2-alpine`, or Valkey — [42](./42-licenses.md). Do not float `redis:7` onto 7.4+ RSALv2 without a legal decision. |
-| nginx | `nginx:stable-alpine` |
+| nginx | `nginx:stable-alpine` **if** OpenSSL ≥ 3.5 (hybrid `X25519MLKEM768`); else pin a newer tag and record it at freeze ([45](./45-pqc.md)) |
 | Base image `orbiteusd` | `gcr.io/distroless/cc-debian12` (non-root) |
 | Base image `orbiteus-web` | nginx serving Vite `dist/` |
 | Docker Compose | v2 |

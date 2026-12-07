@@ -16,8 +16,8 @@ C4Context
     SystemDb_Ext(pg, "PostgreSQL 16 + pgvector")
     SystemDb_Ext(redis, "Redis 7")
 
-    Rel(user, web, "HTTPS")
-    Rel(admin, web, "HTTPS")
+    Rel(user, web, "HTTPS hybrid ML-KEM")
+    Rel(admin, web, "HTTPS hybrid ML-KEM")
     Rel(assistant, kernel, "MCP + OAuth")
     Rel(web, kernel, "REST + SSE, session cookie")
     Rel(kernel, pg, "SQL")
@@ -41,7 +41,7 @@ flowchart TB
   RD[(Redis 7)]
   ERP[ERP / WMS / CRM]
 
-  U -->|HTTPS| WEB
+  U -->|HTTPS hybrid ML-KEM| WEB
   A -->|MCP + OAuth| K
   WEB -->|REST + SSE\ncookie| K
   K --> PG
@@ -57,7 +57,7 @@ flowchart TB
 | `orbiteus-web` | **Vite 8**, React 19, TypeScript 7, shadcn | static `dist/` + nginx | **Yes** |
 | `db` | PostgreSQL 16 | `pgvector/pgvector:pg16` | **Yes** |
 | `redis` | Redis 7 | `redis:7-alpine` | **Yes** |
-| `nginx` | nginx stable | TLS, SPA, proxy `/api` `/mcp` | **Yes** (prod), optional in dev |
+| `nginx` | nginx + OpenSSL ≥ 3.5 | TLS 1.3 hybrid ML-KEM, SPA, proxy `/api` `/mcp` | **Yes** (prod), optional in dev |
 
 Exact versions: [03-stack-and-versions.md](./03-stack-and-versions.md).
 

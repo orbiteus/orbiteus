@@ -10,7 +10,7 @@ variables abort startup with a clear message.
 |----------|----------|---------|---------|
 | `ORB_ENV` | no | `development` | `development` \| `production` \| `test` |
 | `ORB_BIND` | no | `0.0.0.0:8080` | HTTP listen address |
-| `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `https://app.example.com` (cookies, OAuth) |
+| `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `https://app.example.com` (cookies, OAuth). Production is **https**; TLS = hybrid ML-KEM at nginx ([45](./45-pqc.md)) |
 | `ORB_APP_TOML` | no | `./app.toml` | Application identity file ([40](./40-white-label.md)) |
 | `ORB_APP_NAME` | prod: if no toml | — | Overrides `app.toml` `name` (Laravel-style `APP_NAME`) |
 | `ORB_APP_SLUG` | no | from toml | Overrides `app.toml` `slug` |

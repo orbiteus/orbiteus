@@ -14,7 +14,7 @@ db, redis). Redis image **7.2-alpine** ([42](./42-licenses.md)).
 ```mermaid
 flowchart TB
   subgraph host["Docker host"]
-    NGX["nginx :443\nTLS, SPA / proxy"]
+    NGX["nginx :443\nTLS 1.3 hybrid ML-KEM, SPA / proxy"]
     KD["orbiteusd :8080\nRust · Axum · SeaORM"]
     PG[("PostgreSQL 16\n+ pgvector")]
     RD[("Redis 7")]
@@ -38,6 +38,17 @@ Volumes: `pgdata` (Postgres), `files` mounted at `ORB_FILES_PATH` in
 ([36-operations-runbook.md](./36-operations-runbook.md)).
 Mount `app.toml` read-only into `orbiteusd` (`ORB_APP_TOML`) so white-label
 identity survives the image ([40](./40-white-label.md)).
+
+Production `listen 443 ssl` **must** prefer hybrid post-quantum key
+exchange ([45](./45-pqc.md), ADR-0040):
+
+```nginx
+ssl_protocols TLSv1.3;
+ssl_conf_command Groups X25519MLKEM768:X25519:P-256;
+```
+
+OpenSSL in the nginx image must be **≥ 3.5**. HTTP to `orbiteusd:8080`
+on the compose network stays cleartext.
 
 ## nginx essentials (`deploy/v2/nginx.conf`)
 

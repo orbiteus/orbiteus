@@ -52,6 +52,7 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 | 1.x | 2.0 | Status |
 |-----|-----|--------|
 | JWT 15 min / 7 days, rotation, `jti` revocation | Same TTLs; opaque refresh with reuse detection | same (stronger) |
+| Public TLS (classical ECDHE) | Hybrid TLS 1.3 `X25519MLKEM768` at nginx + rustls aws-lc-rs | **added** (45, ADR-0040) |
 | httpOnly cookie session (ADR-0017) | Same | same |
 | TOTP + recovery codes | Same | same |
 | Password reset by email | `/auth/password/forgot` + `/reset` | added in 39 (F12) |
