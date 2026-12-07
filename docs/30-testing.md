@@ -100,6 +100,31 @@ cargo test -p orbiteus-store -- --nocapture
 
 Also still run the workspace gate: `cargo fmt --check`, `clippy -D warnings`, `cargo test --workspace`, `cargo deny check licenses sources`.
 
+## T03 — `orbiteusd` + HTTP skeleton
+
+Postgres + Redis = **test** compose (or CI services):
+
+```bash
+docker compose -f docker-compose.v2.test.yml up -d
+export DATABASE_URL=postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test
+export ORB_DATABASE_URL="$DATABASE_URL"
+export ORB_REDIS_URL=redis://127.0.0.1:6380/0
+cargo test -p orbiteus-http -p orbiteusd -- --nocapture
+```
+
+| Test | File | Must prove |
+|------|------|------------|
+| `init_writes_app_toml_second_run_needs_force` | `orbiteusd/tests/t03_cli.rs` | `init --name "Acme Ops"` writes `app.toml`; second run fails without `--force` |
+| `init_invalid_slug_rejected` | same | `--slug NOPE` rejected |
+| `refuse_serve_when_pending` / `pending_then_refuse` | same | `serve` gate: pending SQL ⇒ error; after migrate ⇒ ok |
+| `create_tenant_rejects_invalid_and_duplicate` | same | slug regex + unique slug |
+| `bootstrap_creates_admin_once` | same | `ORB_BOOTSTRAP_*` inserts one admin; second serve is a no-op |
+| `check_subcommand_ok` | same | `orbiteusd check` exits 0 (T08 stub) |
+| `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
+| `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs |
+| `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |
+| `ready_503_when_redis_stops_responding` | same | ready 503 when Redis does not PING |
+
 ## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
 
 | Job | Commands | Blocks merge |

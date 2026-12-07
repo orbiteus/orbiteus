@@ -32,5 +32,19 @@ services:
       timeout: 3s
       retries: 10
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["migrate"]
+    env_file: .env
+    environment:
+      ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
+      ORB_REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
 volumes:
   pgdata:

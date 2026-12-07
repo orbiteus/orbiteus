@@ -39,9 +39,17 @@ impl MigrationDirs {
         }
     }
 
-    /// Default kernel dir next to this crate.
+    /// Kernel dir: `ORB_MIGRATIONS_PATH`, else this crate's `migrations/` (compile-time),
+    /// else `/usr/share/orbiteus/migrations` (container image).
     pub fn from_crate_dir() -> Self {
-        Self::kernel_only(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("migrations"))
+        if let Ok(p) = std::env::var("ORB_MIGRATIONS_PATH") {
+            return Self::kernel_only(p);
+        }
+        let compiled = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("migrations");
+        if compiled.is_dir() {
+            return Self::kernel_only(compiled);
+        }
+        Self::kernel_only("/usr/share/orbiteus/migrations")
     }
 }
 

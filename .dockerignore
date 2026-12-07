@@ -1,0 +1,7 @@
+target
+.git
+.cursor
+**/.DS_Store
+*.md
+!README.md
+!AGENTS.md

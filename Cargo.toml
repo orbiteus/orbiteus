@@ -33,7 +33,7 @@ unused_workspace_dependencies = "allow"
 
 # Versions from docs/03-stack-and-versions.md (minimums).
 [workspace.dependencies]
-tokio = { version = "1.54", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+tokio = { version = "1.54", default-features = false, features = ["macros", "rt-multi-thread", "time", "net", "io-util", "io-std", "fs", "sync", "signal"] }
 axum = "0.8.9"
 axum-extra = { version = "0.12", features = ["cookie"] }
 tower = "0.5"

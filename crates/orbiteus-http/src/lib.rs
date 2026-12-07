@@ -1,16 +1,14 @@
+//! Axum HTTP surface for `orbiteusd`.
+
 #![forbid(unsafe_code)]
 
-//! Axum routers, extractors, OpenAPI. Filled in T03+.
+pub mod error;
+mod health;
+mod metrics;
+pub mod router;
+pub mod state;
+mod status;
 
-pub use axum;
-pub use axum_extra;
-pub use utoipa;
-pub use utoipa_axum;
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use error::ApiError;
+pub use router::router;
+pub use state::{AppState, connect_redis};

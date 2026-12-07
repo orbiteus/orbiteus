@@ -46,6 +46,11 @@ rust-test:
         (echo > /dev/tcp/postgres/5432) >/dev/null 2>&1 && break
         sleep 1
       done
+    - |
+      for i in $(seq 1 30); do
+        (echo > /dev/tcp/redis/6379) >/dev/null 2>&1 && break
+        sleep 1
+      done
   script:
     - cargo test --workspace
 
