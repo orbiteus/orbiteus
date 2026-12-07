@@ -16,11 +16,12 @@ pub async fn csrf_middleware(req: Request, next: Next) -> Response {
     if path == "/api/v2/auth/login" || is_safe(&method) {
         return next.run(req).await;
     }
-    if bearer_present(req.headers()) {
+    let refresh = path == "/api/v2/auth/refresh";
+    if bearer_present(req.headers()) && !refresh {
         return next.run(req).await;
     }
     let jar = CookieJar::from_headers(req.headers());
-    if jar.get("orb_at").is_none() {
+    if !refresh && jar.get("orb_at").is_none() {
         return next.run(req).await;
     }
     let cookie = jar.get("orb_csrf").map(|c| c.value()).unwrap_or("");

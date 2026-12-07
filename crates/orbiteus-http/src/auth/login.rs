@@ -133,18 +133,37 @@ pub async fn login(
         }
         VerifyOutcome::Ok => {}
     }
-    if user.totp_enabled && body.totp_code.is_none() {
-        return Ok((
-            jar,
-            Json(LoginOk {
-                requires_totp: true,
-                user: None,
-            }),
-        ));
-    }
     if user.totp_enabled {
-        // T06 verifies TOTP / recovery codes.
-        return Err(ApiError::InvalidCredentials);
+        let Some(code) = body.totp_code.as_deref() else {
+            return Ok((
+                jar,
+                Json(LoginOk {
+                    requires_totp: true,
+                    user: None,
+                }),
+            ));
+        };
+        let ok = orbiteus_auth::totp::consume_second_factor(
+            &state.sqlx,
+            &state.cfg,
+            user.id,
+            &user.email,
+            &state.cfg.identity.name,
+            code,
+        )
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+        if !ok {
+            audit_login_failed(
+                &state,
+                Some(user.tenant_id),
+                Some(user.id),
+                &request_id,
+                &body.email,
+            )
+            .await?;
+            return Err(ApiError::InvalidCredentials);
+        }
     }
 
     let session = create_session(

@@ -92,11 +92,11 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T04.3** `/auth/me`, logout, change password
 - [x] **T04.4** CSRF on cookie mutations
 - [x] **T04.5** Login rate limit
-- [ ] **T05.1** Refresh rotate
-- [ ] **T05.2** Refresh reuse ⇒ revoke family + audit
-- [ ] **T06.1** TOTP enroll/confirm/disable
-- [ ] **T06.2** Login second step; recovery code once
-- [ ] **T07.1** PAT CRUD; shown once; cannot manage tokens via PAT
+- [x] **T05.1** Refresh rotate
+- [x] **T05.2** Refresh reuse ⇒ revoke family + audit
+- [x] **T06.1** TOTP enroll/confirm/disable
+- [x] **T06.2** Login second step; recovery code once
+- [x] **T07.1** PAT CRUD; shown once; cannot manage tokens via PAT
 
 ---
 

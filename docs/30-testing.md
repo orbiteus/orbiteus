@@ -148,6 +148,28 @@ cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
 | `previous_jwt_secret_accepted_only_while_configured` | same | Bearer signed with previous secret works, then 401 |
 | `change_password_then_old_fails` | same | `/auth/password` then old password 401 |
 
+## T05 — refresh rotation
+
+| Test | File | Must prove |
+|------|------|------------|
+| `refresh_rotates_and_old_token_kills_family` | `orbiteus-http/tests/t05_refresh.rs` | 204 + new cookies; reused `orb_rt` ⇒ 401 + family revoked + `auth.refresh_reuse` |
+| `unknown_refresh_is_session_expired` | same | unknown token ⇒ 401 `auth.session_expired` and cookies cleared |
+| `refresh_without_csrf_is_403` | same | refresh without `X-CSRF-Token` ⇒ 403 |
+
+## T06 — TOTP
+
+| Test | File | Must prove |
+|------|------|------------|
+| `totp_round_trip_current` | `orbiteus-auth` totp | otpauth URL + current code verifies |
+| `totp_login_requires_code_then_succeeds` | `orbiteus-http/tests/t06_totp.rs` | login after enable ⇒ `requires_totp`; valid code sets cookies |
+| `recovery_code_works_once` | same | recovery code logs in once, then 401 |
+
+## T07 — personal access tokens
+
+| Test | File | Must prove |
+|------|------|------------|
+| `pat_shown_once_cookie_only_and_revoke` | `orbiteus-http/tests/t07_pat.rs` | create 201 with `orb_pat_` shown once; list has prefix not secret; PAT `/me` 200; PAT POST `/tokens` 401; revoke then `/me` 401 |
+
 ## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
 
 | Job | Commands | Blocks merge |

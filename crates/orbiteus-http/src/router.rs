@@ -3,14 +3,17 @@
 use axum::Router;
 use axum::http::{HeaderName, HeaderValue, Request};
 use axum::middleware;
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use orbiteus_core::new_id;
 use tower_http::request_id::{
     MakeRequestId, PropagateRequestIdLayer, RequestId, SetRequestIdLayer,
 };
 use tower_http::trace::TraceLayer;
 
-use crate::auth::{change_password, csrf_middleware, login, logout, me};
+use crate::auth::{
+    change_password, create_token, csrf_middleware, list_tokens, login, logout, me, refresh,
+    revoke_token, totp_confirm, totp_disable, totp_enroll,
+};
 use crate::error::ApiError;
 use crate::health::{live, ready};
 use crate::metrics::metrics;
@@ -41,9 +44,15 @@ pub fn router(state: AppState) -> Router {
         .route("/metrics", get(metrics))
         .route("/api/v2/system/status", get(system_status))
         .route("/api/v2/auth/login", post(login))
+        .route("/api/v2/auth/refresh", post(refresh))
         .route("/api/v2/auth/logout", post(logout))
         .route("/api/v2/auth/me", get(me))
         .route("/api/v2/auth/password", post(change_password))
+        .route("/api/v2/auth/totp/enroll", post(totp_enroll))
+        .route("/api/v2/auth/totp/confirm", post(totp_confirm))
+        .route("/api/v2/auth/totp/disable", post(totp_disable))
+        .route("/api/v2/auth/tokens", get(list_tokens).post(create_token))
+        .route("/api/v2/auth/tokens/{id}", delete(revoke_token))
         .fallback(not_found)
         .with_state(state)
         .layer(middleware::from_fn(csrf_middleware))

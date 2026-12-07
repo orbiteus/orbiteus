@@ -20,6 +20,8 @@ pub enum ApiError {
     Unauthenticated,
     /// 401 — login failed.
     InvalidCredentials,
+    /// 401 — refresh missing/expired (SPA should re-login).
+    SessionExpired,
     /// 403 — CSRF header missing or mismatch.
     Csrf,
     /// 429 — rate bucket exhausted.
@@ -87,6 +89,16 @@ impl ApiError {
                     "Invalid credentials",
                     401,
                     "Email or password is wrong.",
+                    request_id,
+                ),
+            ),
+            Self::SessionExpired => (
+                StatusCode::UNAUTHORIZED,
+                Problem::new(
+                    "auth.session_expired",
+                    "Session expired",
+                    401,
+                    "Refresh token is missing, expired, or already used.",
                     request_id,
                 ),
             ),
