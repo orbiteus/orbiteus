@@ -186,6 +186,7 @@ pub async fn login(
         iat: now,
         exp: now + state.cfg.access_ttl_secs as i64,
         jti: new_id(),
+        cid: None,
     };
     let jwt = encode_access(&state.cfg, &claims).map_err(|e| ApiError::Internal(e.to_string()))?;
     let csrf = random_csrf();

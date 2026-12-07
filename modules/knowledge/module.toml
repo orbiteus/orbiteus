@@ -1,0 +1,5 @@
+name        = "knowledge"
+version     = "2.0.0"
+title       = "Knowledge"
+description = "Company documents searchable by people and assistants."
+depends_on  = []

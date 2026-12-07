@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use anyhow::{Result, bail};
+use orbiteus_actions::HandlerRegistry;
 use orbiteus_core::Config;
 use orbiteus_modules::{ModuleError, ModuleRegistry, postgres_udt, system_columns, table_name};
 use sqlx::PgPool;
@@ -20,6 +21,8 @@ pub async fn run() -> Result<()> {
             .collect::<Vec<_>>()
     });
     let registry = ModuleRegistry::load(&path, enabled.as_deref())?;
+    let handlers = HandlerRegistry::product();
+    verify_compiled_handlers(&registry, &handlers)?;
     let db = std::env::var("DATABASE_URL").or_else(|_| std::env::var("ORB_DATABASE_URL"));
     if let Ok(url) = db {
         let pool = orbiteus_store::connect_sqlx(&url, 5).await?;
@@ -28,6 +31,39 @@ pub async fn run() -> Result<()> {
         bail!("DATABASE_URL is required to check object tables");
     }
     println!("check: ok ({} modules)", registry.order.len());
+    let paths = handlers.paths();
+    if paths.is_empty() {
+        println!("module handlers: (none)");
+    } else {
+        println!("module handlers:");
+        for p in paths {
+            println!("  {p}");
+        }
+    }
+    Ok(())
+}
+
+/// Rule 5: every `module:` path is compiled into this binary.
+pub fn verify_compiled_handlers(
+    registry: &ModuleRegistry,
+    handlers: &HandlerRegistry,
+) -> Result<()> {
+    for name in &registry.order {
+        let Some(module) = registry.modules.get(name) else {
+            continue;
+        };
+        for a in &module.actions.action {
+            if let Some(path) = a.handler.strip_prefix("module:")
+                && !handlers.contains_path(path)
+            {
+                bail!(
+                    "action `{}` handler `{}` is not compiled into the kernel",
+                    a.id,
+                    a.handler
+                );
+            }
+        }
+    }
     Ok(())
 }
 

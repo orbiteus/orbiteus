@@ -272,7 +272,7 @@ The kernel deletes chunk rows when a document is soft-deleted or re-indexed.
 ## File storage
 
 - Trait `FileStore { put(stream) -> FileRef, open(ref) -> stream }`; 2.0.0
-  ships `LocalFileStore` (S3 is 2.1 backlog).
+  ships `LocalFileStore` (S3 is out of v2.0.0 scope).
 - Path: `{ORB_FILES_PATH}/{tenant_id}/{sha256[0..2]}/{sha256}`.
 - Upload streams to a temp file in the same directory while computing
   SHA-256, enforces `ORB_FILES_MAX_BYTES`, then renames atomically. Same
@@ -292,7 +292,7 @@ The kernel deletes chunk rows when a document is soft-deleted or re-indexed.
 MIME type comes from the upload `Content-Type` part header; if it is
 `application/octet-stream`, the file extension decides (`.txt .md .csv .json
 .html .htm .pdf`). Anything else ⇒ `415 knowledge.unsupported_format` at
-upload time. DOCX/XLSX/PPTX and OCR are 2.1 backlog.
+upload time. DOCX/XLSX/PPTX and OCR are out of v2.0.0 scope.
 
 ## Ingestion pipeline
 

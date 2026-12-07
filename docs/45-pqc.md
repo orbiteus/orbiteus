@@ -5,7 +5,7 @@
 **Tasks:** T16 (outbound rustls), T24 (nginx hybrid TLS).
 **Tests:** [30](./30-testing.md) theme “PQC”.
 
-This is a **2.0.0 ship requirement**, not a 2.1 nice-to-have.
+This is a **2.0.0 ship requirement**.
 
 ## What we protect
 
@@ -83,7 +83,7 @@ Do not “upgrade” them to Kyber wrappers without a new ADR.
 - Advertising “quantum-safe JWT” or “PQC signatures” in 2.0.0 copy
 - GPL PQC stacks
 
-## 2.1 (do not build now)
+## Not in v2.0.0 (ML-DSA / PQ certs / PQ to Postgres)
 
 - ML-DSA / SLH-DSA for signed exports, plugins, or JOSE
 - PQ certificates from the CA ecosystem when they are boring

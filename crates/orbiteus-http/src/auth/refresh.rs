@@ -47,6 +47,7 @@ pub async fn refresh(State(state): State<AppState>, jar: CookieJar, meta: LoginM
                 iat: now,
                 exp: now + state.cfg.access_ttl_secs as i64,
                 jti: new_id(),
+                cid: None,
             };
             let jwt = match encode_access(&state.cfg, &claims) {
                 Ok(t) => t,

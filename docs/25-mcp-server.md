@@ -85,7 +85,7 @@ If they confirm, call this tool again with the same arguments and
 ## Resources
 
 Not exposed in 2.0.0 — read tools and knowledge search cover the need
-(2.1 backlog, [ADR-0030](./adr/0030-scope-2-0-0.md)).
+(out of v2.0.0 scope, [ADR-0030](./adr/0030-scope-2-0-0.md)).
 
 ## OAuth 2.1 (phase 2 — task T18)
 

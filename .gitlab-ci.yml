@@ -23,6 +23,13 @@ rust-fmt-clippy:
     - cargo clippy --workspace --all-targets -- -D warnings
     # T00.8: rmcp + utoipa-axum + axum-extra must share one axum.
     - test "$(cargo tree -e normal -i axum --prefix none | grep -c '^axum v')" -eq 1
+    # T24.11: rustls must not enable the ring provider.
+    - |
+      if cargo tree -e features -p rustls --prefix none | grep -E '^rustls v' | grep -q 'ring'; then
+        echo "rustls ring feature is enabled"
+        cargo tree -e features -p rustls --prefix none | grep rustls
+        exit 1
+      fi
 
 rust-test:
   stage: test
@@ -54,6 +61,38 @@ rust-test:
   script:
     - cargo test --workspace
 
+modules-check:
+  stage: test
+  image: rust:bookworm
+  services:
+    - name: pgvector/pgvector:pg16
+      alias: postgres
+    - name: redis:7.2-alpine
+      alias: redis
+  variables:
+    POSTGRES_USER: orbiteus
+    POSTGRES_PASSWORD: orbiteus
+    POSTGRES_DB: orbiteus_test
+    ORB_DATABASE_URL: postgres://orbiteus:orbiteus@postgres:5432/orbiteus_test
+    DATABASE_URL: postgres://orbiteus:orbiteus@postgres:5432/orbiteus_test
+    ORB_REDIS_URL: redis://redis:6379/0
+    ORB_MODULES_PATH: modules
+    ORB_PUBLIC_URL: http://localhost:8080
+    ORB_JWT_SECRET: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    ORB_SECRETS_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    ORB_APP_NAME: Acme Ops
+    ORB_ENV: test
+  before_script:
+    - rustc --version
+    - |
+      for i in $(seq 1 30); do
+        (echo > /dev/tcp/postgres/5432) >/dev/null 2>&1 && break
+        sleep 1
+      done
+  script:
+    - cargo run -p orbiteusd -- migrate
+    - cargo run -p orbiteusd -- check
+
 rust-deny:
   stage: deny
   image: rust:bookworm
@@ -67,3 +106,26 @@ docs:
   image: python:3.13-alpine
   script:
     - python3 scripts/check_docs.py
+
+web:
+  stage: test
+  image: node:22-bookworm
+  cache:
+    key: pnpm-${CI_COMMIT_REF_SLUG}
+    paths:
+      - orbiteus-web/.pnpm-store
+      - orbiteus-web/node_modules
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@9.15.9 --activate
+    - pnpm --dir orbiteus-web config set store-dir orbiteus-web/.pnpm-store
+  script:
+    - pnpm --dir orbiteus-web install --frozen-lockfile
+    - pnpm --dir orbiteus-web lint
+    - pnpm --dir orbiteus-web typecheck
+    - pnpm --dir orbiteus-web test
+    - pnpm --dir orbiteus-web gen:api
+    - git diff --exit-code -- orbiteus-web/src/shared/api/schema.ts
+    - pnpm --dir orbiteus-web build
+    - pnpm --dir orbiteus-web exec playwright install --with-deps chromium
+    - pnpm --dir orbiteus-web test:e2e

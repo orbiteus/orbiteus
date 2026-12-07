@@ -75,7 +75,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 31 | [31-recipe-new-module.md](./31-recipe-new-module.md) | Full worked module (`inbound`) |
 | 32 | [32-implementation-plan.md](./32-implementation-plan.md) | Task cards T00–T40 |
 | 33 | [33-definition-of-done.md](./33-definition-of-done.md) | v2.0.0 checklist |
-| 34 | [34-scope-and-backlog.md](./34-scope-and-backlog.md) | What is in 2.0.0, what waits for 2.1 |
+| 34 | [34-scope-and-backlog.md](./34-scope-and-backlog.md) | What is in 2.0.0 vs out of product scope |
 | 35 | [35-knowledge-layer.md](./35-knowledge-layer.md) | Documents, chunking, embeddings, semantic search |
 | 36 | [36-operations-runbook.md](./36-operations-runbook.md) | Tenants, backup/restore, key rotation, modules, upgrades |
 | 37 | [37-parity-with-1x.md](./37-parity-with-1x.md) | Every 1.x capability and its 2.0 equivalent |
@@ -87,6 +87,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 43 | [43-core-ship-set.md](./43-core-ship-set.md) | 1.x core modules + screens required at 2.0.0 GA |
 | 44 | [44-implementation-tracker.md](./44-implementation-tracker.md) | Atomic done/not-done board for 100% of 2.0.0 |
 | 45 | [45-pqc.md](./45-pqc.md) | Post-quantum TLS: hybrid ML-KEM (`X25519MLKEM768`) |
+| 46 | [46-to-be-solved.md](./46-to-be-solved.md) | Open defects in **completed** tracker stages |
 
 **Decisions:** [adr/](./adr/README.md) (0025–0040). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md). PQC: [45](./45-pqc.md).
 

@@ -1,0 +1,49 @@
+{
+  "login": {
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "totp": "Authenticator code",
+    "totpSubmit": "Verify",
+    "sso": "Continue with SSO",
+    "poweredBy": "Powered by Orbiteus",
+    "failed": "Sign-in failed"
+  },
+  "oidc": {
+    "state": "Sign-in was interrupted. Try again.",
+    "domain": "This email domain is not allowed.",
+    "unverified": "Verify your email at the identity provider, then try again.",
+    "noAccount": "No account exists for this sign-in.",
+    "failed": "Sign-in failed."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "system": "SYSTEM",
+    "ai": "AI",
+    "settings": "Settings",
+    "technical": "Technical"
+  },
+  "dash": {
+    "companies": "Companies",
+    "users": "Users",
+    "modules": "Modules",
+    "aiStrip": "AI assistant",
+    "aiEmpty": "No assistant conversation yet.",
+    "quick": "Quick links"
+  },
+  "shell": {
+    "logout": "Log out",
+    "language": "Language",
+    "security": "Security"
+  },
+  "conflict": "This record was changed by someone else",
+  "reload": "Reload",
+  "save": "Save",
+  "create": "Create",
+  "cancel": "Cancel",
+  "empty": "Nothing here yet.",
+  "loading": "Loading…",
+  "error": "Something went wrong",
+  "patOnce": "Copy this token now. It will not be shown again.",
+  "comingSoon": "This screen ships in a later card."
+}

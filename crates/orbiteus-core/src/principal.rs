@@ -13,6 +13,8 @@ pub enum Actor {
     Ai,
     /// Kernel / operator CLI / scheduler.
     System,
+    /// External share-link visitor.
+    Portal,
 }
 
 /// How the principal authenticated.

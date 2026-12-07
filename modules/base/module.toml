@@ -1,0 +1,5 @@
+name        = "base"
+version     = "0.1.0"
+title       = "Base"
+description = "Companies and partners."
+depends_on  = []

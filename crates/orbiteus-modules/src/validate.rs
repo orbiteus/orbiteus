@@ -466,6 +466,23 @@ fn validate_handler(module: &str, a: &ActionDef) -> Result<(), ModuleError> {
                 message: format!("action `{}` builtin CRUD requires object", a.id),
             });
         }
+        if name == "mail_send" {
+            let params_to = a.params.get("to").is_some_and(|v| !v.is_null());
+            let input_to = a
+                .input_schema
+                .get("required")
+                .and_then(|v| v.as_array())
+                .is_some_and(|arr| arr.iter().any(|x| x.as_str() == Some("to")));
+            if !params_to && !input_to {
+                return Err(ModuleError::Action {
+                    module: module.into(),
+                    message: format!(
+                        "action `{}` mail_send needs params.to or input_schema required `to`",
+                        a.id
+                    ),
+                });
+            }
+        }
         return Ok(());
     }
     if let Some(path) = a.handler.strip_prefix("module:") {
@@ -523,7 +540,8 @@ fn split_perm(req: &str) -> Option<(&str, &str)> {
     Some((obj, op))
 }
 
-fn ident_ok(s: &str) -> bool {
+/// Safe SQL identifier.
+pub fn ident_ok(s: &str) -> bool {
     let mut c = s.chars();
     match c.next() {
         Some(ch) if ch.is_ascii_lowercase() => {
@@ -552,5 +570,47 @@ mod ident_tests {
         assert!(ident_ok("delivery"));
         assert!(!ident_ok("Delivery"));
         assert!(!ident_ok("1x"));
+    }
+}
+
+#[cfg(test)]
+mod mail_send_check {
+    use super::validate_handler;
+    use crate::types::ActionDef;
+    use serde_json::json;
+    use std::collections::HashMap;
+
+    fn action(params: HashMap<String, serde_json::Value>, schema: serde_json::Value) -> ActionDef {
+        ActionDef {
+            id: "okmod.notify".into(),
+            title: "n".into(),
+            description: String::new(),
+            runtime: "rust".into(),
+            handler: "builtin:mail_send".into(),
+            object: None,
+            requires: vec!["okmod.item:read".into()],
+            confirm: false,
+            timeout_ms: None,
+            input_schema: schema,
+            output_schema: None,
+            params,
+            needs_llm: false,
+        }
+    }
+
+    #[test]
+    fn mail_send_needs_to() {
+        let a = action(HashMap::new(), json!({"type": "object"}));
+        let err = validate_handler("okmod", &a).unwrap_err();
+        assert!(err.to_string().contains("mail_send"));
+    }
+
+    #[test]
+    fn mail_send_input_to_ok() {
+        let a = action(
+            HashMap::new(),
+            json!({"type": "object", "required": ["to"]}),
+        );
+        validate_handler("okmod", &a).expect("ok");
     }
 }

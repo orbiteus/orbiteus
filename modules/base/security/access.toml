@@ -1,0 +1,27 @@
+[[role]]
+code = "base.reader"
+title = "Base reader"
+
+[[role]]
+code = "base.editor"
+title = "Base editor"
+
+[[grant]]
+role = "base.reader"
+object = "base.company"
+ops = ["read"]
+
+[[grant]]
+role = "base.reader"
+object = "base.partner"
+ops = ["read"]
+
+[[grant]]
+role = "base.editor"
+object = "base.company"
+ops = ["read", "create", "update", "delete"]
+
+[[grant]]
+role = "base.editor"
+object = "base.partner"
+ops = ["read", "create", "update", "delete"]

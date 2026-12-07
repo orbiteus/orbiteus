@@ -96,7 +96,7 @@ RSA/ECDSA JWTs.
 | Situation | Do this |
 |-----------|---------|
 | Doc is silent | Follow the closest existing decision in 13–44, write the choice into the doc in the same MR, flag it in the MR description ([34-scope-and-backlog.md](./34-scope-and-backlog.md)) |
-| Feature is in the 2.1 backlog | Do not build it, not even placeholders |
+| Feature is out of v2.0.0 scope ([34](./34-scope-and-backlog.md)) | Do not build it, not even placeholders. Incomplete **in-scope** 2.0 work is never deferred. |
 | Two docs disagree | Numbered docs ≥ 13 win over 00–12; ADRs win over all docs |
 | Test is hard to write | Still write it; mark `#[ignore]` with a reason only for external systems |
 | Task is larger than one PR | Split along the task card's numbered steps |

@@ -94,6 +94,35 @@ impl PolicySet {
     }
 
     /// Superadmin or `kernel.admin` role.
+    /// Role × object × ops for `/admin/access`.
+    pub fn grant_matrix(&self) -> Vec<(String, String, Vec<&'static str>)> {
+        let mut rows: Vec<_> = self
+            .grants
+            .iter()
+            .map(|((role, object), ops)| {
+                let names: Vec<&'static str> = Op::all()
+                    .into_iter()
+                    .filter(|o| ops.contains(*o))
+                    .map(Op::as_str)
+                    .collect();
+                (role.clone(), object.clone(), names)
+            })
+            .collect();
+        rows.sort();
+        rows
+    }
+
+    /// Compiled row-filter rules for `/admin/rules`.
+    pub fn rule_summaries(&self) -> Vec<(String, String, &'static str)> {
+        let mut rows: Vec<_> = self
+            .rules
+            .keys()
+            .map(|(role, object, op)| (role.clone(), object.clone(), op.as_str()))
+            .collect();
+        rows.sort();
+        rows
+    }
+
     pub fn is_kernel_admin(&self, principal: &Principal, roles: &[String]) -> bool {
         principal.is_superadmin || roles.iter().any(|r| r == "kernel.admin")
     }

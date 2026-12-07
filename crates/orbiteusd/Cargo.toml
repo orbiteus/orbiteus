@@ -15,20 +15,31 @@ argon2.workspace = true
 axum.workspace = true
 clap.workspace = true
 dotenvy.workspace = true
+orbiteus-actions = { workspace = true }
 orbiteus-auth = { workspace = true }
+orbiteus-connectors = { workspace = true }
 orbiteus-core = { workspace = true }
+reqwest.workspace = true
 orbiteus-http = { workspace = true }
+orbiteus-knowledge = { workspace = true }
 orbiteus-modules = { workspace = true }
 orbiteus-rbac = { workspace = true }
 orbiteus-store = { workspace = true }
+lettre.workspace = true
+redis.workspace = true
 secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
 sqlx.workspace = true
+time.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+orbiteus-auth = { workspace = true }
 orbiteus-core = { workspace = true }
 orbiteus-modules = { workspace = true }
 orbiteus-store = { workspace = true }

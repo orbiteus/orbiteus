@@ -71,3 +71,47 @@ async fn check_tables_valid_and_missing() {
     assert!(msg.contains("m_notab_item"), "{msg}");
     assert!(msg.contains("does not exist"), "{msg}");
 }
+
+#[test]
+fn check_lists_compiled_module_handlers() {
+    let dir = tempfile::tempdir().expect("tmp");
+    let out = Command::new(bin())
+        .env("ORB_MODULES_PATH", dir.path())
+        .env_remove("DATABASE_URL")
+        .env_remove("ORB_DATABASE_URL")
+        .arg("check")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output()
+        .expect("run");
+    assert!(out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("module handlers:"), "{stdout}");
+    assert!(stdout.contains("okmod.ping"), "{stdout}");
+}
+
+#[test]
+fn compiled_handlers_match_valid_okmod() {
+    let valid_root = fixtures().join("valid");
+    let reg = ModuleRegistry::load(&valid_root, None).expect("reg");
+    orbiteusd::modules_check::verify_compiled_handlers(
+        &reg,
+        &orbiteus_actions::HandlerRegistry::product(),
+    )
+    .expect("compiled");
+}
+
+#[test]
+fn missing_compiled_handler_fails_check() {
+    let valid_root = fixtures().join("valid");
+    let reg = ModuleRegistry::load(&valid_root, None).expect("reg");
+    let err = orbiteusd::modules_check::verify_compiled_handlers(
+        &reg,
+        &orbiteus_actions::HandlerRegistry::empty(),
+    )
+    .expect_err("missing");
+    assert!(
+        err.to_string().contains("not compiled into the kernel"),
+        "{err}"
+    );
+}

@@ -66,10 +66,11 @@ schemars = "1.2"
 utoipa = "6.0"
 utoipa-axum = "0.3"
 rmcp = { version = "3.12", default-features = false, features = ["server", "transport-streamable-http-server"] }
-reqwest = { version = "0.13", default-features = false, features = ["rustls-tls", "json"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "query"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 async-trait = "0.1"
 dashmap = "6.2"
-lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "builder"] }
+lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "builder", "smtp-transport"] }
 prometheus = "0.14"
 opentelemetry = "0.31"
 clap = { version = "4.5", features = ["derive"] }

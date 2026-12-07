@@ -35,6 +35,8 @@ pub struct ParsedList {
     pub offset: i64,
     /// Count mode.
     pub count: CountMode,
+    /// Ref fields to expand.
+    pub expand: Vec<String>,
 }
 
 fn field_map(model: &ObjectModel) -> HashMap<&str, &FieldDef> {
@@ -68,10 +70,19 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
     let mut limit = 50i64;
     let mut offset = 0i64;
     let mut count = CountMode::Exact;
+    let mut expand = Vec::new();
     for (k, v) in pairs {
         let v = v.as_str();
         match k.as_str() {
             "q" => q_text = Some(v.to_string()),
+            "expand" => {
+                expand = v
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .collect();
+            }
             "sort" => sort_raw = Some(v.to_string()),
             "limit" => {
                 limit = v
@@ -137,6 +148,7 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
         limit,
         offset,
         count,
+        expand,
     })
 }
 
@@ -224,6 +236,30 @@ fn clause(name: &str, op: &str, raw: &str, ty: FieldType) -> Result<Clause, ApiE
     })
 }
 
+fn parse_iso_date_cell(raw: &str) -> Result<Cell, ApiError> {
+    let mut it = raw.split('-');
+    let y = it
+        .next()
+        .and_then(|p| p.parse::<i32>().ok())
+        .ok_or_else(|| ApiError::Query("date expected YYYY-MM-DD".into()))?;
+    let m = it
+        .next()
+        .and_then(|p| p.parse::<u8>().ok())
+        .ok_or_else(|| ApiError::Query("date expected YYYY-MM-DD".into()))?;
+    let d = it
+        .next()
+        .and_then(|p| p.parse::<u8>().ok())
+        .ok_or_else(|| ApiError::Query("date expected YYYY-MM-DD".into()))?;
+    if it.next().is_some() {
+        return Err(ApiError::Query("date expected YYYY-MM-DD".into()));
+    }
+    let month =
+        time::Month::try_from(m).map_err(|_| ApiError::Query("date expected YYYY-MM-DD".into()))?;
+    time::Date::from_calendar_date(y, month, d)
+        .map(Cell::Date)
+        .map_err(|_| ApiError::Query("date expected YYYY-MM-DD".into()))
+}
+
 fn cell_from_raw(raw: &str, ty: FieldType) -> Result<Cell, ApiError> {
     match ty {
         FieldType::Bool => match raw {
@@ -247,11 +283,10 @@ fn cell_from_raw(raw: &str, ty: FieldType) -> Result<Cell, ApiError> {
                 .map(Cell::Ts)
                 .map_err(|_| ApiError::Query("RFC3339 datetime expected".into()))
         }
-        FieldType::String
-        | FieldType::Text
-        | FieldType::Enum
-        | FieldType::Decimal
-        | FieldType::Date => Ok(Cell::Text(raw.into())),
+        FieldType::Date => parse_iso_date_cell(raw),
+        FieldType::String | FieldType::Text | FieldType::Enum | FieldType::Decimal => {
+            Ok(Cell::Text(raw.into()))
+        }
     }
 }
 

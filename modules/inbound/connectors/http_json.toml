@@ -1,0 +1,28 @@
+connector_type = "http_json"
+
+[[sync]]
+object = "inbound.supplier"
+remote = "suppliers"
+id_field = "id"
+fields.name = "name"
+fields.email = "email"
+
+[[sync]]
+object = "inbound.delivery"
+remote = "deliveries"
+id_field = "id"
+fields.number = "doc_no"
+fields.received_on = "received_date"
+fields.status = "state"
+refs.supplier_id = { object = "inbound.supplier", remote_field = "supplier_id" }
+
+[[sync]]
+object = "inbound.shortage"
+remote = "delivery_shortages"
+id_field = "line_id"
+fields.received_on = "received_date"
+fields.sku = "sku"
+fields.expected_qty = "qty_expected"
+fields.missing_qty = "qty_missing"
+refs.delivery_id = { object = "inbound.delivery", remote_field = "delivery_id" }
+refs.supplier_id = { object = "inbound.supplier", remote_field = "supplier_id" }

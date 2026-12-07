@@ -10,6 +10,21 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-orbiteus-rbac = { workspace = true }
-orbiteus-connectors = { workspace = true }
+async-trait.workspace = true
+jsonschema.workspace = true
 orbiteus-auth = { workspace = true }
+orbiteus-connectors = { workspace = true }
+orbiteus-core = { workspace = true }
+reqwest.workspace = true
+orbiteus-modules = { workspace = true }
+orbiteus-rbac = { workspace = true }
+orbiteus-store = { workspace = true }
+redis.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true

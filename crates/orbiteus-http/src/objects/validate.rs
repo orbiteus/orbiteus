@@ -31,6 +31,9 @@ pub fn create_body(model: &ObjectModel, body: &Value) -> Result<Map<String, Valu
     for f in &model.field {
         match obj.get(&f.name) {
             None | Some(Value::Null) => {
+                if f.sequence.is_some() {
+                    continue;
+                }
                 if let Some(d) = &f.default {
                     out.insert(f.name.clone(), d.clone());
                 } else if f.required {
@@ -41,6 +44,13 @@ pub fn create_body(model: &ObjectModel, body: &Value) -> Result<Map<String, Valu
                 }
             }
             Some(v) => {
+                if f.sequence.is_some() {
+                    errors.push(FieldError {
+                        pointer: format!("/{}", f.name),
+                        message: "sequence fields are server-assigned".into(),
+                    });
+                    continue;
+                }
                 if f.readonly {
                     errors.push(FieldError {
                         pointer: format!("/{}", f.name),
@@ -76,7 +86,7 @@ pub fn patch_body(model: &ObjectModel, body: &Value) -> Result<Map<String, Value
         let Some(f) = model.field.iter().find(|f| f.name == *k) else {
             continue;
         };
-        if f.readonly {
+        if f.readonly || f.sequence.is_some() {
             errors.push(FieldError {
                 pointer: format!("/{k}"),
                 message: "readonly".into(),
@@ -176,20 +186,106 @@ fn type_check(f: &FieldDef, v: &Value) -> Result<(), String> {
     }
 }
 
-/// Redact sensitive keys in an audit diff object.
-pub fn redact_diff(model: &ObjectModel, mut diff: Value) -> Value {
-    let sensitive: Vec<&str> = model
+/// Redact `sensitive` fields at any object depth.
+pub fn redact_diff(model: &ObjectModel, diff: Value) -> Value {
+    let names: Vec<&str> = model
         .field
         .iter()
         .filter(|f| f.sensitive)
         .map(|f| f.name.as_str())
         .collect();
-    if let Value::Object(map) = &mut diff {
-        for k in sensitive {
-            if map.contains_key(k) {
-                map.insert(k.to_string(), Value::String("***".into()));
+    redact_names(diff, &names)
+}
+
+fn redact_names(value: Value, names: &[&str]) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut out = serde_json::Map::new();
+            for (k, v) in map {
+                if names.contains(&k.as_str()) {
+                    out.insert(k, Value::String("***".into()));
+                } else {
+                    out.insert(k, redact_names(v, names));
+                }
             }
+            Value::Object(out)
         }
+        Value::Array(items) => {
+            Value::Array(items.into_iter().map(|v| redact_names(v, names)).collect())
+        }
+        other => other,
     }
-    diff
+}
+
+pub fn sql_type(ty: FieldType) -> orbiteus_store::objects::SqlType {
+    use orbiteus_store::objects::SqlType;
+    match ty {
+        FieldType::String | FieldType::Text | FieldType::Enum => SqlType::Text,
+        FieldType::Int => SqlType::Int,
+        FieldType::Decimal => SqlType::Numeric,
+        FieldType::Bool => SqlType::Bool,
+        FieldType::Date => SqlType::Date,
+        FieldType::Datetime => SqlType::Ts,
+        FieldType::Uuid | FieldType::Ref => SqlType::Uuid,
+        FieldType::Json => SqlType::Json,
+    }
+}
+
+pub fn write_cols(
+    model: &ObjectModel,
+    fields: &Map<String, Value>,
+) -> Vec<orbiteus_store::objects::WriteCol> {
+    fields
+        .iter()
+        .filter_map(|(name, value)| {
+            let f = model.field.iter().find(|f| f.name == *name)?;
+            Some(orbiteus_store::objects::WriteCol {
+                name: name.clone(),
+                sql: sql_type(f.ty),
+                value: value.clone(),
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod redact_tests {
+    use super::*;
+    use orbiteus_modules::ObjectModel;
+
+    #[test]
+    fn nested_sensitive_is_stars() {
+        let model = ObjectModel {
+            object: "item".into(),
+            label: "Item".into(),
+            description: String::new(),
+            title_field: "number".into(),
+            default_sort: "-created_at".into(),
+            ai_visible: true,
+            embed_fields: vec![],
+            portal: false,
+            index_for_grouping: vec![],
+            field: vec![FieldDef {
+                name: "notes".into(),
+                ty: FieldType::String,
+                label: String::new(),
+                description: String::new(),
+                required: false,
+                unique: false,
+                default: None,
+                max_length: None,
+                values: None,
+                ref_target: None,
+                searchable: false,
+                sensitive: true,
+                readonly: false,
+                sequence: None,
+                portal_visible: false,
+            }],
+        };
+        let diff = serde_json::json!({"new": {"notes": "secret", "number": "A"}});
+        let out = redact_diff(&model, diff);
+        assert_eq!(out["new"]["notes"], "***");
+        assert_eq!(out["new"]["number"], "A");
+    }
 }

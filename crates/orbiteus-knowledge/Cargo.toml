@@ -10,5 +10,24 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+html2text.workspace = true
+orbiteus-core = { workspace = true }
 orbiteus-rbac = { workspace = true }
 orbiteus-store = { workspace = true }
+pdf-extract.workspace = true
+pgvector = { workspace = true, features = ["sqlx"] }
+reqwest.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+orbiteus-core = { workspace = true }
+tokio.workspace = true

@@ -1,14 +1,45 @@
 //! Dynamic object SQL. Identifiers are validated; never interpolated from
 //! user strings that fail `ident_ok`.
 
-use serde_json::{Map, Value};
-use sqlx::postgres::PgQueryResult;
+use serde_json::Value;
 use sqlx::types::Json;
-use sqlx::{PgPool, Postgres, QueryBuilder};
-use time::OffsetDateTime;
+use sqlx::{PgPool, Postgres, QueryBuilder, Row};
+use time::{Date, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::error::StoreError;
+use crate::error::{PgTransaction, StoreError};
+
+/// Postgres bind kind for a model field (never guessed from JSON).
+#[derive(Debug, Clone, Copy)]
+pub enum SqlType {
+    /// `text`.
+    Text,
+    /// `bigint`.
+    Int,
+    /// `boolean`.
+    Bool,
+    /// `uuid`.
+    Uuid,
+    /// `timestamptz`.
+    Ts,
+    /// `date` (ISO text).
+    Date,
+    /// `numeric` as text.
+    Numeric,
+    /// `jsonb`.
+    Json,
+}
+
+/// One column write.
+#[derive(Debug, Clone)]
+pub struct WriteCol {
+    /// Validated identifier.
+    pub name: String,
+    /// Registry type.
+    pub sql: SqlType,
+    /// JSON value.
+    pub value: Value,
+}
 
 /// Safe SQL identifier (`[a-z][a-z0-9_]*`).
 pub fn ident_ok(s: &str) -> bool {
@@ -29,7 +60,7 @@ fn quote(ident: &str) -> Result<String, StoreError> {
 }
 
 /// Comparison / membership operator on a column.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cmp {
     /// `=`.
     Eq,
@@ -66,8 +97,10 @@ pub enum Cell {
     Bool(bool),
     /// Integer.
     I64(i64),
-    /// Text / date / decimal as text.
+    /// Text / decimal as text.
     Text(String),
+    /// Postgres `date`.
+    Date(Date),
     /// UUID.
     Uuid(Uuid),
     /// JSON.
@@ -178,7 +211,51 @@ fn push_cell(qb: &mut QueryBuilder<Postgres>, cell: &Cell) {
         Cell::Ts(v) => {
             qb.push_bind(*v);
         }
+        Cell::Date(v) => {
+            qb.push_bind(*v);
+        }
     }
+}
+
+fn numeric_sql(s: &str) -> Result<&str, StoreError> {
+    if s.is_empty() {
+        return Err(StoreError::InvalidIdent);
+    }
+    let mut saw_digit = false;
+    let mut saw_dot = false;
+    for (i, b) in s.bytes().enumerate() {
+        match b {
+            b'+' | b'-' if i == 0 => {}
+            b'.' if !saw_dot => saw_dot = true,
+            b'0'..=b'9' => saw_digit = true,
+            _ => return Err(StoreError::InvalidIdent),
+        }
+    }
+    if !saw_digit {
+        return Err(StoreError::InvalidIdent);
+    }
+    Ok(s)
+}
+
+fn parse_iso_date(s: &str) -> Result<Date, StoreError> {
+    let mut it = s.split('-');
+    let y = it
+        .next()
+        .and_then(|p| p.parse::<i32>().ok())
+        .ok_or(StoreError::InvalidIdent)?;
+    let m = it
+        .next()
+        .and_then(|p| p.parse::<u8>().ok())
+        .ok_or(StoreError::InvalidIdent)?;
+    let d = it
+        .next()
+        .and_then(|p| p.parse::<u8>().ok())
+        .ok_or(StoreError::InvalidIdent)?;
+    if it.next().is_some() {
+        return Err(StoreError::InvalidIdent);
+    }
+    let month = time::Month::try_from(m).map_err(|_| StoreError::InvalidIdent)?;
+    Date::from_calendar_date(y, month, d).map_err(|_| StoreError::InvalidIdent)
 }
 
 fn escape_like(s: &str) -> String {
@@ -240,10 +317,11 @@ fn push_clause(qb: &mut QueryBuilder<Postgres>, c: &Clause) -> Result<(), StoreE
             qb.push(")");
         }
         Cmp::Overlaps => {
+            qb.push("EXISTS (SELECT 1 FROM jsonb_array_elements_text((");
             qb.push(&col);
-            qb.push(" ?| ");
+            qb.push(")::jsonb) AS _ov(v) WHERE _ov.v = ANY(");
             push_cell(qb, &c.value);
-            qb.push("::text[]");
+            qb.push("::text[]))");
         }
         Cmp::Eq | Cmp::Ne | Cmp::Gt | Cmp::Gte | Cmp::Lt | Cmp::Lte => {
             let op = match c.op {
@@ -279,7 +357,8 @@ fn push_and(qb: &mut QueryBuilder<Postgres>, clauses: &[Clause]) -> Result<(), S
     Ok(())
 }
 
-fn push_where(qb: &mut QueryBuilder<Postgres>, q: &ListQuery<'_>) -> Result<(), StoreError> {
+/// Append `FROM … WHERE` (used by list and aggregate).
+pub fn push_where(qb: &mut QueryBuilder<Postgres>, q: &ListQuery<'_>) -> Result<(), StoreError> {
     let table = quote(q.table)?;
     qb.push(" FROM ");
     qb.push(&table);
@@ -455,22 +534,22 @@ pub async fn get(
     Ok(res.items.into_iter().next())
 }
 
-/// Insert and return the row.
+/// Insert and return the row (caller's transaction).
 pub async fn insert(
-    pool: &PgPool,
+    tx: &mut PgTransaction<'_>,
     table: &str,
     tenant_id: Uuid,
     id: Uuid,
     user_id: Uuid,
-    fields: &Map<String, Value>,
+    cols: &[WriteCol],
 ) -> Result<Value, StoreError> {
     let table_q = quote(table)?;
     let mut qb: QueryBuilder<Postgres> = QueryBuilder::new("INSERT INTO ");
     qb.push(&table_q);
     qb.push(" (id, tenant_id, created_by, updated_by");
-    for k in fields.keys() {
+    for c in cols {
         qb.push(", ");
-        qb.push(&quote(k)?);
+        qb.push(&quote(&c.name)?);
     }
     qb.push(") VALUES (");
     qb.push_bind(id);
@@ -480,61 +559,101 @@ pub async fn insert(
     qb.push_bind(user_id);
     qb.push(", ");
     qb.push_bind(user_id);
-    for v in fields.values() {
+    for c in cols {
         qb.push(", ");
-        push_json_bind(&mut qb, v);
+        push_typed(&mut qb, c.sql, &c.value)?;
     }
     qb.push(") RETURNING to_jsonb(");
     qb.push(&table_q);
     qb.push(".*) AS rec, updated_at");
-    let (rec, ts): (Json<Value>, OffsetDateTime) =
-        qb.build_query_as().fetch_one(pool).await.map_err(map_db)?;
+    let (rec, ts): (Json<Value>, OffsetDateTime) = qb
+        .build_query_as()
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(map_db)?;
     Ok(attach_etag(rec.0, ts))
 }
 
-fn push_json_bind(qb: &mut QueryBuilder<Postgres>, v: &Value) {
-    match v {
-        Value::Null => {
-            qb.push("NULL");
+fn push_typed(qb: &mut QueryBuilder<Postgres>, sql: SqlType, v: &Value) -> Result<(), StoreError> {
+    if v.is_null() {
+        qb.push("NULL");
+        return Ok(());
+    }
+    match sql {
+        SqlType::Bool => {
+            let Some(b) = v.as_bool() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            qb.push_bind(b);
         }
-        Value::Bool(b) => {
-            qb.push_bind(*b);
+        SqlType::Int => {
+            let Some(i) = v.as_i64() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            qb.push_bind(i);
         }
-        Value::Number(n) => {
-            if let Some(i) = n.as_i64() {
-                qb.push_bind(i);
-            } else if let Some(f) = n.as_f64() {
-                qb.push_bind(f);
-            } else {
-                qb.push_bind(n.to_string());
-            }
+        SqlType::Uuid => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            let u = Uuid::parse_str(s).map_err(|_| StoreError::InvalidIdent)?;
+            qb.push_bind(u);
         }
-        Value::String(s) => {
-            if let Ok(u) = Uuid::parse_str(s) {
-                qb.push_bind(u);
-            } else {
+        SqlType::Ts => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            let ts = OffsetDateTime::parse(s, &time::format_description::well_known::Rfc3339)
+                .map_err(|_| StoreError::InvalidIdent)?;
+            qb.push_bind(ts);
+        }
+        SqlType::Json => {
+            qb.push_bind(v.clone());
+        }
+        SqlType::Date => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            qb.push_bind(parse_iso_date(s)?);
+        }
+        SqlType::Numeric => {
+            let s = match v {
+                Value::String(s) => s.clone(),
+                Value::Number(n) => n.to_string(),
+                _ => return Err(StoreError::InvalidIdent),
+            };
+            numeric_sql(&s)?;
+            qb.push(&s);
+        }
+        SqlType::Text => match v {
+            Value::String(s) => {
                 qb.push_bind(s.clone());
             }
-        }
-        other => {
-            qb.push_bind(other.clone());
-        }
+            Value::Number(n) => {
+                qb.push_bind(n.to_string());
+            }
+            other => {
+                qb.push_bind(other.to_string());
+            }
+        },
     }
+    Ok(())
 }
 
 /// Patch writable columns. `if_match` is optional `updated_at`.
 #[allow(clippy::too_many_arguments)]
 pub async fn update(
+    tx: &mut PgTransaction<'_>,
     pool: &PgPool,
     table: &str,
     tenant_id: Uuid,
     id: Uuid,
     user_id: Uuid,
-    fields: &Map<String, Value>,
+    cols: &[WriteCol],
     if_match: Option<OffsetDateTime>,
     scope: &ScopeSql,
 ) -> Result<Value, StoreError> {
-    if fields.is_empty() {
+    if cols.is_empty() {
         return get(pool, table, tenant_id, id, scope)
             .await?
             .ok_or(StoreError::ObjectNotFound);
@@ -544,11 +663,11 @@ pub async fn update(
     qb.push(&table_q);
     qb.push(" SET updated_at = now(), updated_by = ");
     qb.push_bind(user_id);
-    for (k, v) in fields {
+    for c in cols {
         qb.push(", ");
-        qb.push(&quote(k)?);
+        qb.push(&quote(&c.name)?);
         qb.push(" = ");
-        push_json_bind(&mut qb, v);
+        push_typed(&mut qb, c.sql, &c.value)?;
     }
     qb.push(" WHERE tenant_id = ");
     qb.push_bind(tenant_id);
@@ -564,7 +683,7 @@ pub async fn update(
     qb.push(".*) AS rec, updated_at");
     let row: Option<(Json<Value>, OffsetDateTime)> = qb
         .build_query_as()
-        .fetch_optional(pool)
+        .fetch_optional(&mut **tx)
         .await
         .map_err(map_db)?;
     match row {
@@ -600,7 +719,9 @@ fn push_scope_and(qb: &mut QueryBuilder<Postgres>, scope: &ScopeSql) -> Result<(
 }
 
 /// Soft-delete (`active = false`).
+#[allow(clippy::too_many_arguments)]
 pub async fn soft_delete(
+    tx: &mut PgTransaction<'_>,
     pool: &PgPool,
     table: &str,
     tenant_id: Uuid,
@@ -608,7 +729,7 @@ pub async fn soft_delete(
     user_id: Uuid,
     if_match: Option<OffsetDateTime>,
     scope: &ScopeSql,
-) -> Result<PgQueryResult, StoreError> {
+) -> Result<(), StoreError> {
     let table_q = quote(table)?;
     let mut qb: QueryBuilder<Postgres> = QueryBuilder::new("UPDATE ");
     qb.push(&table_q);
@@ -624,14 +745,14 @@ pub async fn soft_delete(
         qb.push_bind(ts);
     }
     push_scope_and(&mut qb, scope)?;
-    let res = qb.build().execute(pool).await.map_err(map_db)?;
+    let res = qb.build().execute(&mut **tx).await.map_err(map_db)?;
     if res.rows_affected() == 0 {
         if if_match.is_some() && get(pool, table, tenant_id, id, scope).await?.is_some() {
             return Err(StoreError::Precondition);
         }
         return Err(StoreError::ObjectNotFound);
     }
-    Ok(res)
+    Ok(())
 }
 
 /// Current ETag for 412 responses.
@@ -650,4 +771,283 @@ pub async fn current_etag(
     qb.push_bind(id);
     let ts: Option<(OffsetDateTime,)> = qb.build_query_as().fetch_optional(pool).await?;
     Ok(ts.map(|t| etag_of(t.0)))
+}
+
+/// One remote record mapped for bulk upsert.
+pub struct SyncWrite {
+    /// Canonical id (new or existing — insert uses this; conflict ignores it).
+    pub id: Uuid,
+    /// Remote id.
+    pub source_id: String,
+    /// Mapped business columns.
+    pub cols: Vec<WriteCol>,
+}
+
+/// Counts for one page.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct SyncCounts {
+    /// New rows.
+    pub inserted: u64,
+    /// Changed rows.
+    pub updated: u64,
+    /// Conflict hits that `IS DISTINCT FROM` skipped.
+    pub unchanged: u64,
+}
+
+/// Bulk upsert on `(tenant_id, source_system, source_id)`.
+pub async fn sync_upsert_page(
+    tx: &mut PgTransaction<'_>,
+    table: &str,
+    tenant_id: Uuid,
+    source_system: &str,
+    rows: &[SyncWrite],
+) -> Result<SyncCounts, StoreError> {
+    if rows.is_empty() {
+        return Ok(SyncCounts::default());
+    }
+    let table_q = quote(table)?;
+    let col_names: Vec<String> = rows[0].cols.iter().map(|c| c.name.clone()).collect();
+    for r in rows {
+        if r.cols.len() != col_names.len()
+            || r.cols.iter().zip(&col_names).any(|(c, n)| &c.name != n)
+        {
+            return Err(StoreError::InvalidIdent);
+        }
+        for c in &r.cols {
+            if !ident_ok(&c.name) {
+                return Err(StoreError::InvalidIdent);
+            }
+        }
+    }
+    let mut qb: QueryBuilder<Postgres> = QueryBuilder::new("INSERT INTO ");
+    qb.push(&table_q);
+    qb.push(" (id, tenant_id, source_system, source_id, source_synced_at");
+    for n in &col_names {
+        qb.push(", ");
+        qb.push(&quote(n)?);
+    }
+    qb.push(") ");
+    qb.push_values(rows, |mut b, row| {
+        b.push_bind(row.id);
+        b.push_bind(tenant_id);
+        b.push_bind(source_system.to_string());
+        b.push_bind(row.source_id.clone());
+        b.push("now()");
+        for c in &row.cols {
+            let _ = push_typed_separated(&mut b, c.sql, &c.value);
+        }
+    });
+    qb.push(" ON CONFLICT (tenant_id, source_system, source_id) DO UPDATE SET source_synced_at = now(), updated_at = now()");
+    for n in &col_names {
+        qb.push(", ");
+        qb.push(&quote(n)?);
+        qb.push(" = EXCLUDED.");
+        qb.push(&quote(n)?);
+    }
+    if !col_names.is_empty() {
+        qb.push(" WHERE (");
+        for (i, n) in col_names.iter().enumerate() {
+            if i > 0 {
+                qb.push(", ");
+            }
+            qb.push(&table_q);
+            qb.push(".");
+            qb.push(&quote(n)?);
+        }
+        qb.push(") IS DISTINCT FROM (");
+        for (i, n) in col_names.iter().enumerate() {
+            if i > 0 {
+                qb.push(", ");
+            }
+            qb.push("EXCLUDED.");
+            qb.push(&quote(n)?);
+        }
+        qb.push(")");
+    }
+    qb.push(" RETURNING (xmax::text = '0') AS inserted");
+    let flags: Vec<(Option<bool>,)> = qb
+        .build_query_as()
+        .fetch_all(&mut **tx)
+        .await
+        .map_err(map_db)?;
+    let mut counts = SyncCounts::default();
+    for (ins,) in &flags {
+        if ins.unwrap_or(false) {
+            counts.inserted += 1;
+        } else {
+            counts.updated += 1;
+        }
+    }
+    counts.unchanged = rows.len() as u64 - flags.len() as u64;
+    Ok(counts)
+}
+
+fn push_typed_separated(
+    b: &mut sqlx::query_builder::Separated<'_, Postgres, &str>,
+    sql: SqlType,
+    v: &Value,
+) -> Result<(), StoreError> {
+    if v.is_null() {
+        b.push("NULL");
+        return Ok(());
+    }
+    match sql {
+        SqlType::Bool => {
+            let Some(x) = v.as_bool() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            b.push_bind(x);
+        }
+        SqlType::Int => {
+            let Some(x) = v.as_i64() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            b.push_bind(x);
+        }
+        SqlType::Uuid => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            let u = Uuid::parse_str(s).map_err(|_| StoreError::InvalidIdent)?;
+            b.push_bind(u);
+        }
+        SqlType::Ts => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            let ts = OffsetDateTime::parse(s, &time::format_description::well_known::Rfc3339)
+                .map_err(|_| StoreError::InvalidIdent)?;
+            b.push_bind(ts);
+        }
+        SqlType::Json => {
+            b.push_bind(v.clone());
+        }
+        SqlType::Date => {
+            let Some(s) = v.as_str() else {
+                return Err(StoreError::InvalidIdent);
+            };
+            b.push_bind(parse_iso_date(s)?);
+        }
+        SqlType::Numeric => {
+            let s = match v {
+                Value::String(s) => s.clone(),
+                Value::Number(n) => n.to_string(),
+                _ => return Err(StoreError::InvalidIdent),
+            };
+            numeric_sql(&s)?;
+            b.push(&s);
+        }
+        SqlType::Text => match v {
+            Value::String(s) => {
+                b.push_bind(s.clone());
+            }
+            Value::Number(n) => {
+                b.push_bind(n.to_string());
+            }
+            other => {
+                b.push_bind(other.to_string());
+            }
+        },
+    }
+    Ok(())
+}
+
+/// One aggregate group.
+#[derive(Debug, Clone)]
+pub struct AggGroup {
+    /// Group key values in group_by order.
+    pub keys: Vec<Option<String>>,
+    /// Aggregate value as text.
+    pub value: String,
+    /// Row count in the group.
+    pub count: i64,
+}
+
+/// `op` over `field` with optional grouping. Identifiers must be `ident_ok`.
+pub async fn aggregate(
+    pool: &PgPool,
+    q: ListQuery<'_>,
+    op: &str,
+    field: Option<&str>,
+    groups: &[(String, Option<String>)],
+    limit: i64,
+) -> Result<Vec<AggGroup>, StoreError> {
+    let mut select = String::new();
+    let mut group_sql = Vec::new();
+    for (i, (col, bucket)) in groups.iter().enumerate() {
+        if !ident_ok(col) {
+            return Err(StoreError::InvalidIdent);
+        }
+        let expr = match bucket.as_deref() {
+            Some("day") => format!("date_trunc('day', t.{col})"),
+            Some("week") => format!("date_trunc('week', t.{col})"),
+            Some("month") => format!("date_trunc('month', t.{col})"),
+            Some("quarter") => format!("date_trunc('quarter', t.{col})"),
+            Some("year") => format!("date_trunc('year', t.{col})"),
+            Some(_) => return Err(StoreError::InvalidIdent),
+            None => format!("t.{col}"),
+        };
+        if i > 0 {
+            select.push_str(", ");
+        }
+        select.push_str(&format!("{expr}::text AS g{i}"));
+        group_sql.push(expr);
+    }
+    let agg = match (op, field) {
+        ("count", _) => "count(*)::text".to_string(),
+        ("sum", Some(f)) if ident_ok(f) => format!("coalesce(sum(t.{f})::text, '0')"),
+        ("avg", Some(f)) if ident_ok(f) => format!("coalesce(avg(t.{f})::text, '0')"),
+        ("min", Some(f)) if ident_ok(f) => format!("min(t.{f})::text"),
+        ("max", Some(f)) if ident_ok(f) => format!("max(t.{f})::text"),
+        _ => return Err(StoreError::InvalidIdent),
+    };
+    if !select.is_empty() {
+        select.push_str(", ");
+    }
+    select.push_str(&format!("{agg} AS value, count(*)::bigint AS n"));
+    let mut qb: QueryBuilder<Postgres> = QueryBuilder::new("SELECT ");
+    qb.push(&select);
+    push_where(&mut qb, &q)?;
+    if !group_sql.is_empty() {
+        qb.push(" GROUP BY ");
+        qb.push(group_sql.join(", "));
+        qb.push(" ORDER BY value DESC NULLS LAST");
+    }
+    qb.push(" LIMIT ");
+    qb.push_bind(limit);
+    let rows = qb.build().fetch_all(pool).await?;
+    let mut out = Vec::new();
+    for row in rows {
+        let mut keys = Vec::new();
+        for i in 0..groups.len() {
+            let k: Option<String> = row.try_get(format!("g{i}").as_str()).ok().flatten();
+            keys.push(k);
+        }
+        let value: String = row.try_get("value").unwrap_or_else(|_| "0".into());
+        let count: i64 = row.try_get("n").unwrap_or(0);
+        out.push(AggGroup { keys, value, count });
+    }
+    Ok(out)
+}
+
+/// Soft-delete rows from a full sync that were not in `keep_ids`.
+pub async fn deactivate_unseen(
+    tx: &mut PgTransaction<'_>,
+    table: &str,
+    tenant_id: Uuid,
+    source_system: &str,
+    keep_ids: &[String],
+) -> Result<u64, StoreError> {
+    let table_q = quote(table)?;
+    let mut qb: QueryBuilder<Postgres> = QueryBuilder::new("UPDATE ");
+    qb.push(&table_q);
+    qb.push(" SET active = false, updated_at = now() WHERE tenant_id = ");
+    qb.push_bind(tenant_id);
+    qb.push(" AND COALESCE(source_system, '') = ");
+    qb.push_bind(source_system);
+    qb.push(" AND active AND COALESCE(source_id, '') <> ALL(");
+    qb.push_bind(keep_ids.to_vec());
+    qb.push(")");
+    let res = qb.build().execute(&mut **tx).await?;
+    Ok(res.rows_affected())
 }

@@ -56,6 +56,67 @@ enum Command {
         #[arg(long)]
         name: Option<String>,
     },
+    /// Outbox drain + prune (no HTTP).
+    Worker,
+    /// Re-encrypt connector secrets with the current `ORB_SECRETS_KEY`.
+    RotateSecrets,
+    /// Audit operators.
+    Audit {
+        #[command(subcommand)]
+        command: AuditCommand,
+    },
+    /// Knowledge operators.
+    Knowledge {
+        #[command(subcommand)]
+        command: KnowledgeCommand,
+    },
+    /// Generate a module SQL migration from TOML vs catalog.
+    MakeMigration {
+        /// Module name.
+        module: String,
+        /// File slug.
+        #[arg(long)]
+        name: String,
+    },
+    /// Apply module seeds for a tenant.
+    Seed {
+        #[arg(long)]
+        tenant: String,
+        #[arg(long)]
+        demo: bool,
+    },
+    /// Import tenants/users/roles from a 1.x database URL.
+    ImportV1 {
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        map: Option<std::path::PathBuf>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum AuditCommand {
+    /// Apply retention now.
+    Prune {
+        /// Tenant slug; omit = all tenants with a setting.
+        #[arg(long)]
+        tenant: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum KnowledgeCommand {
+    /// Enqueue document ingest.
+    Reindex {
+        #[arg(long)]
+        tenant: Option<String>,
+        #[arg(long)]
+        all: bool,
+        #[arg(long)]
+        stale: bool,
+    },
 }
 
 #[tokio::main]
@@ -95,6 +156,43 @@ async fn main() -> anyhow::Result<()> {
         } => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             tenants::create_admin(&cfg, &tenant, &email, name.as_deref()).await
+        }
+        Command::Worker => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            serve::init_tracing(&cfg);
+            orbiteusd::worker::run(cfg).await
+        }
+        Command::RotateSecrets => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            serve::init_tracing(&cfg);
+            orbiteusd::rotate_secrets::run(&cfg).await
+        }
+        Command::Audit { command } => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            match command {
+                AuditCommand::Prune { tenant } => {
+                    orbiteusd::worker::prune_cli(&cfg, tenant.as_deref()).await
+                }
+            }
+        }
+        Command::Knowledge { command } => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            match command {
+                KnowledgeCommand::Reindex {
+                    tenant,
+                    all,
+                    stale,
+                } => orbiteusd::knowledge_cli::reindex(&cfg, tenant.as_deref(), all, stale).await,
+            }
+        }
+        Command::MakeMigration { module, name } => orbiteusd::make_migration::run(&module, &name).await,
+        Command::Seed { tenant, demo } => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            orbiteusd::seed::run(&cfg, &tenant, demo).await
+        }
+        Command::ImportV1 { from, dry_run, map } => {
+            let cfg = orbiteus_core::Config::from_env().context("config")?;
+            orbiteusd::import_v1::run(&cfg, &from, dry_run, map.as_deref()).await
         }
     }
 }

@@ -1,8 +1,7 @@
 name: orbiteus
 
-# Day 0: data plane. Kernel + SPA images: tracker T24.
-# Usage: cp .env.example .env && docker compose -f docker-compose.v2.yml up -d
-# Same as docker-compose.yml (layout §14 name).
+# Same stack as docker-compose.yml (DoD: `docker compose -f docker-compose.v2.yml up`).
+# Usage: cp .env.example .env && docker compose -f docker-compose.v2.yml up --build
 
 services:
   db:
@@ -34,9 +33,12 @@ services:
   migrate:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: crates/orbiteusd/Dockerfile
     command: ["migrate"]
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
+      - .env.example
     environment:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://redis:6379/0
@@ -45,5 +47,92 @@ services:
         condition: service_healthy
     restart: "no"
 
+  orbiteusd:
+    build:
+      context: .
+      dockerfile: crates/orbiteusd/Dockerfile
+    command: ["serve"]
+    env_file:
+      - path: .env
+        required: false
+      - .env.example
+    environment:
+      ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
+      ORB_REDIS_URL: redis://redis:6379/0
+      ORB_FILES_PATH: /data/files
+      ORB_BIND: 0.0.0.0:8080
+    volumes:
+      - files:/data/files
+      - ./app.toml:/app/app.toml:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  orbiteusd-worker:
+    build:
+      context: .
+      dockerfile: crates/orbiteusd/Dockerfile
+    command: ["worker"]
+    env_file:
+      - path: .env
+        required: false
+      - .env.example
+    environment:
+      ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
+      ORB_REDIS_URL: redis://redis:6379/0
+      ORB_FILES_PATH: /data/files
+    volumes:
+      - files:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: orbiteus-web/Dockerfile
+    depends_on:
+      - orbiteusd
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginx_tls:/etc/nginx/tls
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /etc/nginx/tls
+        if [ ! -f /etc/nginx/tls/server.crt ]; then
+          openssl req -x509 -nodes -days 365 \
+            -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+            -keyout /etc/nginx/tls/server.key \
+            -out /etc/nginx/tls/server.crt \
+            -subj "/CN=localhost"
+        fi
+        nginx -g "daemon off;"
+    depends_on:
+      - orbiteusd
+      - web
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  files:
+  nginx_tls:

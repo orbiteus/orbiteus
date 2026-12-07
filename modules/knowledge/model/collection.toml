@@ -1,0 +1,30 @@
+object = "collection"
+label = "Collection"
+description = "Group of documents with shared visibility."
+title_field = "name"
+default_sort = "-created_at"
+
+[[field]]
+name = "name"
+type = "string"
+required = true
+unique = true
+max_length = 200
+searchable = true
+
+[[field]]
+name = "description"
+type = "text"
+
+[[field]]
+name = "visibility"
+type = "enum"
+values = ["all", "roles"]
+default = "all"
+description = "all = every knowledge reader; roles = only users with one of allowed_roles"
+
+[[field]]
+name = "allowed_roles"
+type = "json"
+default = []
+description = "Role codes, used when visibility = roles"

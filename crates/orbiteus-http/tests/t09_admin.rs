@@ -7,6 +7,7 @@ use axum::http::{Request, StatusCode, header};
 use orbiteus_auth::hash_sync;
 use orbiteus_core::{Config, new_id};
 use orbiteus_http::{AppState, connect_redis, router};
+use orbiteus_rbac::RoleCache;
 use orbiteus_store::migrate::{self, MigrationDirs};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -308,4 +309,51 @@ async fn non_admin_forbidden() {
     let (st, json, _) = req(app, "GET", "/api/v2/admin/roles", None, &cookie, None).await;
     assert_eq!(st, StatusCode::FORBIDDEN, "{json}");
     assert_eq!(json["code"], "rbac.forbidden");
+}
+
+#[tokio::test]
+async fn redis_pubsub_invalidates_other_cache() {
+    let state = state_with().await;
+    let cache_a = state.role_cache.clone();
+    cache_a.spawn_subscriber(redis_url());
+    let cache_b = Arc::new(RoleCache::new(
+        state.sqlx.clone(),
+        state.redis.clone(),
+        state.policies.clone(),
+    ));
+    let pool = state.sqlx.clone();
+    let email = format!("pub-{}@acme.test", new_id());
+    let uid = seed_admin(&pool, &email).await;
+    let tenant: Uuid = sqlx::query_scalar("SELECT tenant_id FROM kernel_users WHERE id=$1")
+        .bind(uid)
+        .fetch_one(&pool)
+        .await
+        .expect("tid");
+    sqlx::query(
+        "INSERT INTO kernel_user_roles (tenant_id, user_id, role_code) VALUES ($1,$2,'kernel.admin')",
+    )
+    .bind(tenant)
+    .bind(uid)
+    .execute(&pool)
+    .await
+    .expect("role");
+    let loaded = cache_a.get(tenant, uid).await.expect("load");
+    assert_eq!(loaded, vec!["kernel.admin".to_string()]);
+    sqlx::query("DELETE FROM kernel_user_roles WHERE user_id = $1")
+        .bind(uid)
+        .execute(&pool)
+        .await
+        .expect("del");
+    let stale = cache_a.get(tenant, uid).await.expect("stale");
+    assert_eq!(stale, vec!["kernel.admin".to_string()]);
+    cache_b.invalidate(tenant, uid).await.expect("pub");
+    let mut fresh = stale;
+    for _ in 0..40 {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        fresh = cache_a.get(tenant, uid).await.expect("reload");
+        if fresh.is_empty() {
+            break;
+        }
+    }
+    assert!(fresh.is_empty(), "subscriber did not evict: {fresh:?}");
 }

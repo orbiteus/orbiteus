@@ -65,6 +65,20 @@ impl RoleCache {
         Ok(())
     }
 
+    /// Subscribe to `orb:rbac:invalidate` until the process exits.
+    pub fn spawn_subscriber(self: &Arc<Self>, redis_url: String) {
+        let cache = Arc::clone(self);
+        tokio::spawn(async move {
+            loop {
+                match subscribe_once(&cache, &redis_url).await {
+                    Ok(()) => tracing::warn!("rbac invalidate subscriber ended; reconnecting"),
+                    Err(e) => tracing::warn!(error = %e, "rbac invalidate subscriber failed"),
+                }
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
+        });
+    }
+
     /// Apply a pub/sub payload `tenant:user`.
     pub fn apply_invalidate_payload(&self, payload: &str) {
         let Some((t, u)) = payload.split_once(':') else {
@@ -97,4 +111,16 @@ impl RoleCache {
         }
         Ok(out)
     }
+}
+
+async fn subscribe_once(cache: &RoleCache, redis_url: &str) -> Result<(), RbacError> {
+    let client = redis::Client::open(redis_url)?;
+    let mut pubsub = client.get_async_pubsub().await?;
+    pubsub.subscribe(INVALIDATE_CHANNEL).await?;
+    let mut stream = pubsub.on_message();
+    while let Some(msg) = futures::StreamExt::next(&mut stream).await {
+        let payload: String = msg.get_payload().unwrap_or_default();
+        cache.apply_invalidate_payload(&payload);
+    }
+    Ok(())
 }

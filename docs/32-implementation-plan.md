@@ -175,8 +175,10 @@ redacted; stale `If-Match` ⇒ 412 and row unchanged; remaining RBAC tests from 
 **Depends on:** T10  **Read:** 19
 **Deliverables:** static utoipa spec + dynamic per-object and per-action paths,
 `/api/v2/openapi.json`.
-**Acceptance:** document validates as OpenAPI 3.1 (test with `openapi-typescript` in CI web
-job or a Rust validator); contains `inbound` paths when the fixture module is enabled.
+**Acceptance:** document is OpenAPI **3.1.0**; `info.title` = instance name; `info` built
+with `utoipa`; object + action paths from the loaded registry (`okmod` in kernel tests).
+`openapi-typescript` drift check is **T20.3**. `inbound` paths when that module is enabled
+are **T23**.
 
 ### T12 — Idempotency and rate limits
 **Depends on:** T10  **Read:** 22, 23

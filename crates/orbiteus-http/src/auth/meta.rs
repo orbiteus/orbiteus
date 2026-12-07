@@ -8,7 +8,7 @@ use super::ratelimit::client_ip;
 use crate::state::AppState;
 
 /// Login metadata from headers + peer.
-pub struct LoginMeta {
+pub(crate) struct LoginMeta {
     /// Client IP (trusted XFF or peer).
     pub ip: String,
     /// User-Agent.

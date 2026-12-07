@@ -1,0 +1,51 @@
+[[role]]
+code = "knowledge.reader"
+title = "Knowledge reader"
+
+[[role]]
+code = "knowledge.editor"
+title = "Knowledge editor"
+
+[[grant]]
+role = "knowledge.reader"
+object = "knowledge.collection"
+ops = ["read"]
+
+[[grant]]
+role = "knowledge.reader"
+object = "knowledge.document"
+ops = ["read"]
+
+[[grant]]
+role = "knowledge.editor"
+object = "knowledge.collection"
+ops = ["read", "create", "update", "delete"]
+
+[[grant]]
+role = "knowledge.editor"
+object = "knowledge.document"
+ops = ["read", "create", "update", "delete"]
+
+[[rule]]
+role = "knowledge.reader"
+object = "knowledge.collection"
+ops = ["read"]
+filter = [{ field = "visibility", op = "eq", value = "all" }]
+
+[[rule]]
+role = "knowledge.reader"
+object = "knowledge.collection"
+ops = ["read"]
+filter = [{ field = "allowed_roles", op = "overlaps", value = "$user_roles" }]
+
+[[rule]]
+role = "knowledge.reader"
+object = "knowledge.document"
+ops = ["read"]
+filter = [{ field = "visibility", op = "eq", value = "all" }]
+
+[[rule]]
+role = "knowledge.reader"
+object = "knowledge.document"
+ops = ["read"]
+filter = [{ field = "allowed_roles", op = "overlaps", value = "$user_roles" }]

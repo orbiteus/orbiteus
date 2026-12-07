@@ -1,0 +1,8 @@
+connector_type = "http_json"
+
+[[sync]]
+object     = "okmod.item"
+remote     = "items"
+id_field   = "id"
+deactivate_missing = true
+fields.number = "number"

@@ -145,5 +145,5 @@ Unknown effect type ⇒ run `failed`, nothing applied.
 2. Invalid input ⇒ 422 with JSON pointer paths in `errors`.
 3. `builtin:search` returns only rows allowed by record rules.
 4. Confirm flow: first 409 with token, second 200, reused token ⇒ 409.
-5. Python action with worker down ⇒ 503, run `failed`.
-6. Effects from worker are applied atomically with run status.
+5. `module:` path not compiled into the kernel ⇒ 500, run `failed` (no Python worker).
+6. Effects from the handler are applied atomically with run status (unknown effect rolls back).

@@ -18,6 +18,9 @@ async fn pool(cfg: &Config) -> anyhow::Result<PgPool> {
 pub async fn create(cfg: &Config, slug: &str, name: &str) -> anyhow::Result<()> {
     let pool = pool(cfg).await?;
     let id = create_on(&pool, slug, name).await?;
+    if let Err(e) = crate::seed::apply_new_tenant(&pool, cfg, id).await {
+        tracing::warn!(error = %e, "seed after create-tenant skipped");
+    }
     println!("{id}");
     Ok(())
 }

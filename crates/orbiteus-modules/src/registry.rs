@@ -80,6 +80,14 @@ impl ModuleRegistry {
         })
     }
 
+    /// Lookup action by `module.snake` id.
+    pub fn action(&self, id: &str) -> Option<&crate::types::ActionDef> {
+        self.modules
+            .values()
+            .flat_map(|m| m.actions.action.iter())
+            .find(|a| a.id == id)
+    }
+
     /// Lookup `module` / `object`.
     pub fn object(&self, module: &str, object: &str) -> Option<(&LoadedModule, &ObjectModel)> {
         let m = self.modules.get(module)?;

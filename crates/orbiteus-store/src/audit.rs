@@ -2,7 +2,7 @@
 
 use orbiteus_core::{Actor, Principal, new_id};
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
 use crate::error::{PgTransaction, StoreError};
@@ -53,6 +53,7 @@ fn actor_str(actor: Actor) -> &'static str {
         Actor::User => "user",
         Actor::Ai => "ai",
         Actor::System => "system",
+        Actor::Portal => "portal",
     }
 }
 
@@ -95,7 +96,10 @@ pub async fn record(tx: &mut PgTransaction<'_>, entry: AuditEntry<'_>) -> Result
     .bind(id)
     .bind(entry.principal.tenant_id)
     .bind(actor_str(entry.principal.actor))
-    .bind(entry.principal.user_id)
+    .bind(match entry.principal.actor {
+        Actor::System => None,
+        Actor::User | Actor::Ai | Actor::Portal => Some(entry.principal.user_id),
+    })
     .bind(&entry.principal.request_id)
     .bind(entry.object)
     .bind(entry.record_id)
@@ -115,4 +119,77 @@ pub async fn record_standalone(pool: &PgPool, entry: AuditEntry<'_>) -> Result<(
     record(&mut tx, entry).await?;
     tx.commit().await?;
     Ok(())
+}
+
+const PRUNE_BATCH: i64 = 10_000;
+
+/// Delete expired audit rows for one tenant (batches of 10_000).
+/// `auth.*` / `admin.*` are kept at least 365 days.
+pub async fn prune_tenant(
+    pool: &PgPool,
+    tenant_id: Uuid,
+    retention_days: i32,
+) -> Result<u64, StoreError> {
+    let days = retention_days.max(30);
+    let mut total = 0u64;
+    loop {
+        let r = sqlx::query(
+            r#"
+            DELETE FROM kernel_audit_log
+            WHERE id IN (
+                SELECT id FROM kernel_audit_log
+                WHERE tenant_id = $1
+                  AND created_at < now() - ($2 * interval '1 day')
+                  AND NOT (
+                    (operation LIKE 'auth.%' OR operation LIKE 'admin.%')
+                    AND created_at >= now() - interval '365 days'
+                  )
+                LIMIT $3
+            )
+            "#,
+        )
+        .bind(tenant_id)
+        .bind(days)
+        .bind(PRUNE_BATCH)
+        .execute(pool)
+        .await?;
+        total += r.rows_affected();
+        if r.rows_affected() < PRUNE_BATCH as u64 {
+            break;
+        }
+    }
+    Ok(total)
+}
+
+/// Prune every tenant that has `audit.retention_days` set (not null).
+pub async fn prune_all(pool: &PgPool, only_tenant: Option<Uuid>) -> Result<u64, StoreError> {
+    let rows = sqlx::query(
+        r#"
+        SELECT tenant_id, value FROM kernel_settings
+        WHERE key = 'audit.retention_days'
+          AND ($1::uuid IS NULL OR tenant_id = $1)
+        "#,
+    )
+    .bind(only_tenant)
+    .fetch_all(pool)
+    .await?;
+    let mut total = 0u64;
+    for row in rows {
+        let tenant_id: Uuid = row.try_get("tenant_id")?;
+        let value: Value = row.try_get("value")?;
+        let Some(days) = retention_days(&value) else {
+            continue;
+        };
+        total += prune_tenant(pool, tenant_id, days).await?;
+    }
+    Ok(total)
+}
+
+fn retention_days(value: &Value) -> Option<i32> {
+    match value {
+        Value::Number(n) => n.as_i64().and_then(|v| i32::try_from(v).ok()),
+        Value::String(s) => s.parse().ok(),
+        _ => None,
+    }
+    .filter(|d| *d >= 30)
 }

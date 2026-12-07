@@ -1,0 +1,29 @@
+object       = "company"
+label        = "Company"
+description  = "Legal entity of the tenant."
+title_field  = "name"
+default_sort = "name"
+ai_visible   = true
+
+[[field]]
+name = "name"
+type = "string"
+required = true
+max_length = 200
+searchable = true
+
+[[field]]
+name = "tax_id"
+type = "string"
+max_length = 64
+
+[[field]]
+name = "country"
+type = "string"
+max_length = 2
+
+[[field]]
+name = "currency"
+type = "string"
+max_length = 3
+default = "PLN"

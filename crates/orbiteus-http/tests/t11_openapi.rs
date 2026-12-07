@@ -80,10 +80,20 @@ async fn openapi_31_has_okmod_paths_and_instance_title() {
     assert!(paths.contains_key("/api/v2/objects/okmod/item/{id}"));
     assert!(paths.contains_key("/api/v2/actions/okmod.list_items"));
     assert!(paths.contains_key("/api/v2/auth/login"));
+    assert!(paths.contains_key("/api/v2/branding"));
+    assert!(paths.contains_key("/api/v2/auth/oidc/config"));
+    assert!(paths.contains_key("/api/v2/admin/audit"));
+    assert!(doc["info"].get("title").is_some());
+    assert!(doc["paths"].is_object());
+    assert!(doc["components"].is_object());
     assert!(
         doc["components"]["schemas"]
             .as_object()
             .unwrap()
             .contains_key("okmod_item")
+    );
+    assert_eq!(
+        doc["paths"]["/api/v2/actions/okmod.list_items"]["post"]["x-orbiteus-action"],
+        true
     );
 }

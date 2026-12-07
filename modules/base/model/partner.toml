@@ -1,0 +1,44 @@
+object       = "partner"
+label        = "Partner"
+description  = "Organisations and people the company works with."
+title_field  = "name"
+default_sort = "name"
+ai_visible   = true
+
+[[field]]
+name = "name"
+type = "string"
+required = true
+max_length = 200
+searchable = true
+
+[[field]]
+name = "kind"
+type = "enum"
+values = ["organization", "person"]
+required = true
+default = "organization"
+
+[[field]]
+name = "email"
+type = "string"
+max_length = 200
+
+[[field]]
+name = "phone"
+type = "string"
+max_length = 64
+
+[[field]]
+name = "tax_id"
+type = "string"
+max_length = 64
+
+[[field]]
+name = "parent_id"
+type = "ref"
+ref = "base.partner"
+
+[[field]]
+name = "tags"
+type = "json"

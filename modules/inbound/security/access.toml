@@ -1,0 +1,37 @@
+[[role]]
+code = "inbound.clerk"
+title = "Inbound clerk"
+
+[[role]]
+code = "inbound.manager"
+title = "Inbound manager"
+
+[[grant]]
+role = "inbound.clerk"
+object = "inbound.supplier"
+ops = ["read"]
+
+[[grant]]
+role = "inbound.clerk"
+object = "inbound.delivery"
+ops = ["read"]
+
+[[grant]]
+role = "inbound.clerk"
+object = "inbound.shortage"
+ops = ["read"]
+
+[[grant]]
+role = "inbound.manager"
+object = "inbound.supplier"
+ops = ["read"]
+
+[[grant]]
+role = "inbound.manager"
+object = "inbound.delivery"
+ops = ["read"]
+
+[[grant]]
+role = "inbound.manager"
+object = "inbound.shortage"
+ops = ["read", "update"]

@@ -111,11 +111,34 @@ where
                     orbiteus_store::StoreError::Sqlx(sqlx::Error::Database(ref d))
                         if d.code().as_deref() == Some("23505")
                 );
-                return Err(if race {
-                    ApiError::IdempotencyInProgress
-                } else {
-                    ApiError::Internal(e.to_string())
-                });
+                let _ = tx.rollback().await;
+                if !race {
+                    return Err(ApiError::Internal(e.to_string()));
+                }
+                let mut tx2 = state
+                    .sqlx
+                    .begin()
+                    .await
+                    .map_err(|e| ApiError::Internal(e.to_string()))?;
+                let row = orbiteus_store::idempotency::fetch(&mut tx2, tid, uid, key)
+                    .await
+                    .map_err(|e| ApiError::Internal(e.to_string()))?;
+                tx2.commit()
+                    .await
+                    .map_err(|e| ApiError::Internal(e.to_string()))?;
+                return match row {
+                    Some(row) if row.request_hash != hash => Err(ApiError::IdempotencyConflict),
+                    Some(row) if row.response_status.is_none() => {
+                        Err(ApiError::IdempotencyInProgress)
+                    }
+                    Some(row) => {
+                        let status = row.response_status.unwrap_or(200) as u16;
+                        let body = row.response_body.unwrap_or(Value::Null);
+                        let etag = body.get("etag").and_then(Value::as_str).map(str::to_string);
+                        Ok(Stored { status, body, etag }.into_response(true))
+                    }
+                    None => Err(ApiError::IdempotencyInProgress),
+                };
             }
             tx.commit()
                 .await
@@ -154,13 +177,14 @@ where
             let _ = orbiteus_store::idempotency::delete_key(&mut tx2, tid, uid, key).await;
         }
         Err(e) => {
-            let (status, problem) = e.problem_for_store();
+            let rid = crate::request_id::current();
+            let (status, problem) = e.problem(&rid);
             orbiteus_store::idempotency::store_response(
                 &mut tx2,
                 tid,
                 uid,
                 key,
-                status,
+                i32::from(status.as_u16()),
                 serde_json::to_value(&problem).unwrap_or(Value::Null),
             )
             .await
@@ -171,30 +195,4 @@ where
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
     Ok(result?.into_response(false))
-}
-
-impl ApiError {
-    pub(crate) fn problem_for_store(&self) -> (i32, orbiteus_core::Problem) {
-        let (status, problem) = match self {
-            Self::NotFound => (404, "object.not_found"),
-            Self::BadBody(_) => (400, "validation.body"),
-            Self::Validation(_) => (422, "validation.failed"),
-            Self::Unique(_) => (409, "unique.violation"),
-            Self::Unauthenticated => (401, "auth.unauthenticated"),
-            Self::InvalidCredentials => (401, "auth.invalid_credentials"),
-            Self::SessionExpired => (401, "auth.session_expired"),
-            Self::Csrf => (403, "auth.csrf"),
-            Self::Forbidden => (403, "rbac.forbidden"),
-            Self::Query(_) => (400, "validation.query"),
-            Self::Precondition { .. } => (412, "precondition.failed"),
-            Self::IdempotencyConflict => (409, "idempotency.conflict"),
-            Self::IdempotencyInProgress => (409, "idempotency.in_progress"),
-            Self::RateLimited { .. } => (429, "rate_limit.exceeded"),
-            Self::NotReady { .. } | Self::Internal(_) => (500, "internal"),
-        };
-        (
-            status,
-            orbiteus_core::Problem::new(problem, problem, status as u16, "", "unknown"),
-        )
-    }
 }

@@ -12,3 +12,10 @@ required   = true
 unique     = true
 max_length = 64
 searchable = true
+
+[[field]]
+name       = "notes"
+type       = "string"
+label      = "Notes"
+sensitive  = true
+max_length = 256

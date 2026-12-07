@@ -41,7 +41,7 @@ Anything not listed here needs an ADR before it is added.
 | `bcrypt` | 0.19 | **verify only** legacy 1.x hashes |
 | `totp-rs` | 6 | TOTP |
 | `aes-gcm` | 0.11 | secrets at rest |
-| `sha2` / `hmac` | 0.11 / 0.13 | token and file hashes; HMAC reserved for 2.1 webhooks |
+| `sha2` / `hmac` | 0.11 / 0.13 | token and file hashes; webhook HMAC-SHA256 |
 | `rand` | 0.10 | token generation (OS RNG) |
 | `base64` | 0.23 | token encoding |
 | `secrecy` | 0.10 | secret wrappers |
@@ -49,7 +49,7 @@ Anything not listed here needs an ADR before it is added.
 | `schemars` | 1.2 | schemas for static types (optional) |
 | `utoipa` / `utoipa-axum` | 6.0 / 0.3 | OpenAPI static part |
 | `rmcp` | 3.12 | MCP server (`server`, `transport-streamable-http-server`) |
-| `reqwest` | 0.13 | connectors (`rustls-tls` → aws-lc-rs, **not** `rustls-tls-ring`; `json`) |
+| `reqwest` | 0.13 | connectors (`rustls` → aws-lc-rs, **not** `ring`; `json`, `query`) |
 | `async-trait` | 0.1 | `Connector` trait objects |
 | `dashmap` | 6.2 | role cache |
 | `lettre` | 0.11 | SMTP (`tokio1-rustls-tls`, `builder`; same aws-lc-rs rustls, not ring) |
@@ -74,42 +74,42 @@ Host is **Vite + React Router**, not Next.js
 ([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
 CalTraining lockfile versions are **not** used.
 
-| Package | CalTraining 1.0.173 (do **not** pin) | 2.0 version |
+| Package | CalTraining 1.0.173 (do **not** pin) | 2.0 version (lockfile) |
 |---------|--------------------------------------|-------------|
-| `vite` | 5.4 | **8.4** |
-| `@vitejs/plugin-react` | 4.3 | **6.3** |
-| `react` / `react-dom` | 18.3 | **19.3** |
-| `react-router` | `react-router-dom` 6.26 | **8.5** (`react-router` package) |
-| `tailwindcss` + `@tailwindcss/vite` | 3.4 | **4.3** |
-| `shadcn` (CLI) | — | **4.23** |
-| Radix (via shadcn) | 1.x | whatever shadcn 4.23 installs |
-| `lucide-react` | 0.451 | **1.84** |
-| `@tanstack/react-query` | 5.59 | **5.108** |
-| `@tanstack/react-table` | — | **9.3** |
-| `@tanstack/react-virtual` | — | **3.14** (long lists, kanban columns) |
-| `@dnd-kit/core` / `@dnd-kit/sortable` | — | **6.3 / 10.0** (kanban drag and drop) |
-| `cmdk` | 1.0 (CalTraining) | **1.1** (⌘K via shadcn `command`) |
-| `recharts` | — | **3.11** (chart blocks in chat, dashboards) |
-| Node.js | — | active LTS (runs `scripts/scaffold.ts` with native type stripping) |
-| `react-hook-form` | 7.53 | **7.92** |
-| `@hookform/resolvers` | 3.9 | **7.0** |
-| `zod` | 3.23 | **4.6** |
-| `openapi-fetch` | 0.12 | **0.17** |
-| `openapi-typescript` | 7.4 | **7.13** |
-| `i18next` / `react-i18next` | 23 / 15 | **27.2 / 18.0** |
-| `sonner` | 1.5 | **2.0** |
-| `typescript` | 5.6 | **7.0** |
-| `vitest` | 2.1 | **5.1** |
-| `@testing-library/react` | 16.0 | **16.3** |
-| `jsdom` | 25 | **31.0** |
-| `@playwright/test` | — | **1.65** |
-| `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` | 9 / 8 / 5 | **10.16 / 8.74 / 7.1** |
-| `pnpm` | 9.0 | **12.23** |
+| `vite` | 5.4 | **7.2.6** |
+| `@vitejs/plugin-react` | 4.3 | **5.1.1** |
+| `react` / `react-dom` | 18.3 | **19.2.1** |
+| `react-router` | `react-router-dom` 6.26 | **7.12.0** (`react-router` package) |
+| `tailwindcss` + `@tailwindcss/vite` | 3.4 | **4.1.17** |
+| `shadcn` (CLI) | — | components copied; Radix packages pinned in `package.json` |
+| Radix (via shadcn) | 1.x | `@radix-ui/react-dialog` **1.1.15** (and sibling pins) |
+| `lucide-react` | 0.451 | **0.562.0** |
+| `@tanstack/react-query` | 5.59 | **5.108.0** |
+| `@tanstack/react-table` | — | **8.21.3** |
+| `@tanstack/react-virtual` | — | not installed (no kanban) |
+| `@dnd-kit/core` / `@dnd-kit/sortable` | — | not installed (no kanban) |
+| `cmdk` | 1.0 (CalTraining) | Command palette in SPA (no extra cmdk pin) |
+| `recharts` | — | not installed |
+| Node.js | — | active LTS |
+| `react-hook-form` | 7.53 | **7.71.1** |
+| `@hookform/resolvers` | 3.9 | **7.0.0** |
+| `zod` | 3.23 | **4.1.13** |
+| `openapi-fetch` | 0.12 | **0.17.0** |
+| `openapi-typescript` | 7.4 | **7.10.1** |
+| `i18next` / `react-i18next` | 23 / 15 | **27.2.0 / 16.5.3** |
+| `sonner` | 1.5 | **2.0.7** |
+| `typescript` | 5.6 | **5.9.3** |
+| `vitest` | 2.1 | **4.0.15** |
+| `@testing-library/react` | 16.0 | **16.3.0** |
+| `jsdom` | 25 | **27.2.0** |
+| `@playwright/test` | — | **1.57.0** |
+| `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` | 9 / 8 / 5 | **9.39.1 / 8.48.1 / 7.0.1** |
+| `pnpm` | 9.0 | **9.15.9** |
 
 **Not used on 2.0:** Python, FastAPI, Next.js, `@mantine/*`,
 `@tabler/icons-react`, `axios`, JSON views, generic ORM forms.
 `zustand` only if a CalTraining-style auth/nav store is needed (ADR).
-`workbox`/PWA is 2.1. FullCalendar only when a calendar screen is specified.
+`workbox`/PWA, SAML, and SCIM are not in v2.0.0. FullCalendar only when a calendar screen is specified.
 
 ## Data and infrastructure
 
@@ -117,7 +117,7 @@ CalTraining lockfile versions are **not** used.
 |-----------|---------|
 | PostgreSQL | **16**, image `pgvector/pgvector:pg16` |
 | Redis | **7.2** (BSD-3) image `redis:7.2-alpine`, or Valkey — [42](./42-licenses.md). Do not float `redis:7` onto 7.4+ RSALv2 without a legal decision. |
-| nginx | `nginx:stable-alpine` **if** OpenSSL ≥ 3.5 (hybrid `X25519MLKEM768`); else pin a newer tag and record it at freeze ([45](./45-pqc.md)) |
+| nginx | `nginx:1.30-alpine` (Alpine 3.24 / OpenSSL ≥ 3.5, hybrid `X25519MLKEM768` — [45](./45-pqc.md)) |
 | Base image `orbiteusd` | `gcr.io/distroless/cc-debian12` (non-root) |
 | Base image `orbiteus-web` | nginx serving Vite `dist/` |
 | Docker Compose | v2 |
@@ -134,6 +134,15 @@ legal accepts RSALv2 on `redis:7`.
 
 | Artifact | Version | Date |
 |----------|---------|------|
-| Rust stable (local T00) | 1.100.1 | 2026-12-04 |
-| `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-04 |
-| *full lockfile freeze* | *at v2.0.0-alpha* | |
+| Rust stable | 1.100.1 | 2026-12-07 |
+| Workspace `orbiteusd` | 2.0.0-dev (`CHANGELOG` 2.0.0-alpha) | 2026-12-07 |
+| `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-07 |
+| `sqlx` | 0.9 | 2026-12-07 |
+| `sea-orm` | 2.0 | 2026-12-07 |
+| `rustls` provider | aws-lc-rs (CI `cargo tree -e features -p rustls` must not list `ring`) | 2026-12-07 |
+| Postgres image | `pgvector/pgvector:pg16` | 2026-12-07 |
+| Redis image | `redis:7.2-alpine` | 2026-12-07 |
+| nginx image | `nginx:1.30-alpine` (OpenSSL ≥ 3.5, TLS 1.3 + `X25519MLKEM768`) | 2026-12-07 |
+| `orbiteusd` base | `gcr.io/distroless/cc-debian12:nonroot` | 2026-12-07 |
+| pnpm / Vite SPA | pnpm 9.15.9, Vite 7.2.6, React 19.2.1 (matches `orbiteus-web/package.json`) | 2026-12-07 |
+| `Cargo.lock` / `orbiteus-web/pnpm-lock.yaml` | committed lockfiles | 2026-12-07 |

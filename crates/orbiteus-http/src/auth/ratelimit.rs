@@ -2,6 +2,7 @@
 
 use std::net::{IpAddr, SocketAddr};
 use std::str::FromStr;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::extract::ConnectInfo;
@@ -90,11 +91,26 @@ pub async fn hit(
     match incr_expire(&mut state.redis.clone(), &key, window_secs).await {
         Ok(n) if n > limit => Err(ApiError::RateLimited { retry_after }),
         Ok(_) => Ok(()),
-        Err(e) => {
-            warn!(error = %e, "rate limit redis failed; failing open");
-            Ok(())
-        }
+        Err(e) => interpret_redis_err(e),
     }
+}
+
+static LAST_FAIL_OPEN_WARN: AtomicI64 = AtomicI64::new(0);
+
+pub(crate) fn interpret_redis_err(e: redis::RedisError) -> Result<(), ApiError> {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    let prev = LAST_FAIL_OPEN_WARN.load(Ordering::Relaxed);
+    if now.saturating_sub(prev) >= 60
+        && LAST_FAIL_OPEN_WARN
+            .compare_exchange(prev, now, Ordering::Relaxed, Ordering::Relaxed)
+            .is_ok()
+    {
+        warn!(error = %e, "rate limit redis failed; failing open");
+    }
+    Ok(())
 }
 
 async fn incr_expire(
@@ -114,6 +130,16 @@ async fn incr_expire(
 /// Login: 10/email/min and 30/IP/min.
 pub async fn login_buckets(state: &AppState, email: &str, ip: &str) -> Result<(), ApiError> {
     hit(state, "login_email", &email.to_lowercase(), 10, 60).await?;
-    hit(state, "login_ip", ip, 30, 60).await?;
-    hit(state, "ip", ip, 120, 60).await
+    hit(state, "login_ip", ip, 30, 60).await
+}
+
+#[cfg(test)]
+mod fail_open_tests {
+    use super::interpret_redis_err;
+
+    #[test]
+    fn redis_error_is_fail_open() {
+        let err = redis::RedisError::from((redis::ErrorKind::Io, "down"));
+        assert!(interpret_redis_err(err).is_ok());
+    }
 }

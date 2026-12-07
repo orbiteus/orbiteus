@@ -9,5 +9,124 @@ requires    = ["okmod.item:read"]
 confirm     = false
 
 [action.input_schema]
-type = "object"
+type                 = "object"
+additionalProperties = true
+
+[action.params]
+limit = 50
+
+[[action]]
+id          = "okmod.get_item"
+title       = "Get item"
+description = "Loads one item by id."
+handler     = "builtin:get"
+object      = "okmod.item"
+requires    = ["okmod.item:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
 additionalProperties = false
+required             = ["id"]
+properties.id        = { type = "string", format = "uuid" }
+
+[[action]]
+id          = "okmod.create_item"
+title       = "Create item"
+description = "Creates an item."
+handler     = "builtin:create"
+object      = "okmod.item"
+requires    = ["okmod.item:create"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["number"]
+properties.number    = { type = "string" }
+
+[[action]]
+id          = "okmod.confirm_list"
+title       = "Confirm list"
+description = "Search that requires confirmation."
+handler     = "builtin:search"
+object      = "okmod.item"
+requires    = ["okmod.item:read"]
+confirm     = true
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = true
+
+[[action]]
+id          = "okmod.notify"
+title       = "Notify"
+description = "Queues a mail."
+handler     = "builtin:mail_send"
+requires    = ["okmod.item:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["to", "number"]
+properties.to        = { type = "array", items = { type = "string" } }
+properties.number    = { type = "string" }
+
+[action.params]
+subject_template = "Item {{input.number}}"
+text_template    = "Hello {{user.name}}"
+
+[[action]]
+id          = "okmod.timeout_probe"
+title       = "Timeout probe"
+description = "Handler deadline is zero (tests)."
+handler     = "builtin:search"
+object      = "okmod.item"
+requires    = ["okmod.item:read"]
+confirm     = false
+timeout_ms  = 0
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = true
+
+[[action]]
+id          = "okmod.ping"
+title       = "Ping"
+description = "Compiled module handler."
+handler     = "module:okmod.ping"
+requires    = ["okmod.item:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = true
+
+[[action]]
+id          = "okmod.emit_mail"
+title       = "Emit mail"
+description = "Module handler that enqueues mail.send."
+handler     = "module:okmod.emit_mail"
+requires    = ["okmod.item:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["to"]
+properties.to        = { type = "array", items = { type = "string" } }
+
+[[action]]
+id          = "okmod.atomic_fail"
+title       = "Atomic fail"
+description = "Create then unknown effect — must roll back."
+handler     = "module:okmod.atomic_fail"
+requires    = ["okmod.item:create"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["number"]
+properties.number    = { type = "string" }

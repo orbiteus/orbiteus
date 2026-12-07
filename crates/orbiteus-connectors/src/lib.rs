@@ -1,11 +1,29 @@
+//! Connector trait, `http_json`, sync, secrets.
+
 #![forbid(unsafe_code)]
 
-//! Connector trait, registry, http_json. Filled in T09.
+mod call;
+mod ctx;
+mod error;
+mod http_json;
+mod registry;
+mod sync;
+mod tls;
+
+pub use call::{decrypt_secrets, execute_call, execute_health, resolve_instance};
+pub use ctx::{Connector, ConnectorCtx, PullPage, SecretJson};
+pub use error::ConnectorError;
+pub use registry::ConnectorRegistry;
+pub use sync::{acquire_lock, heartbeat, release_lock, run_instance, tick};
+pub use tls::{http_client, install_crypto};
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn crate_links() {
-        assert_eq!(2 + 2, 4);
+        assert!(ConnectorRegistry::product().get("http_json").is_some());
+        install_crypto();
     }
 }

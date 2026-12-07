@@ -1,7 +1,25 @@
 //! Prometheus text at `/metrics`.
 
+use std::sync::OnceLock;
+
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
-use prometheus::{Encoder, TextEncoder};
+use prometheus::{Encoder, IntCounter, TextEncoder};
+
+static KNOWLEDGE_SEARCHES: OnceLock<IntCounter> = OnceLock::new();
+
+/// Increment `orb_knowledge_searches_total`.
+pub fn inc_knowledge_searches() {
+    let c = KNOWLEDGE_SEARCHES.get_or_init(|| {
+        let c = IntCounter::new("orb_knowledge_searches_total", "knowledge search calls")
+            .unwrap_or_else(|_| {
+                IntCounter::new("orb_knowledge_searches_total_x", "knowledge search calls")
+                    .expect("metric")
+            });
+        let _ = prometheus::register(Box::new(c.clone()));
+        c
+    });
+    c.inc();
+}
 
 /// Encode the default process registry (empty until later cards).
 pub async fn metrics() -> (StatusCode, HeaderMap, String) {

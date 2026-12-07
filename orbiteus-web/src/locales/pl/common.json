@@ -1,0 +1,49 @@
+{
+  "login": {
+    "email": "E-mail",
+    "password": "Hasło",
+    "submit": "Zaloguj",
+    "totp": "Kod z aplikacji",
+    "totpSubmit": "Potwierdź",
+    "sso": "Kontynuuj przez SSO",
+    "poweredBy": "Powered by Orbiteus",
+    "failed": "Logowanie nie powiodło się"
+  },
+  "oidc": {
+    "state": "Logowanie przerwane. Spróbuj ponownie.",
+    "domain": "Ta domena e-mail nie jest dozwolona.",
+    "unverified": "Potwierdź e-mail u dostawcy tożsamości i spróbuj ponownie.",
+    "noAccount": "Brak konta dla tego logowania.",
+    "failed": "Logowanie nie powiodło się."
+  },
+  "nav": {
+    "dashboard": "Pulpit",
+    "system": "SYSTEM",
+    "ai": "AI",
+    "settings": "Ustawienia",
+    "technical": "Techniczne"
+  },
+  "dash": {
+    "companies": "Firmy",
+    "users": "Użytkownicy",
+    "modules": "Moduły",
+    "aiStrip": "Asystent AI",
+    "aiEmpty": "Brak rozmowy z asystentem.",
+    "quick": "Szybkie skróty"
+  },
+  "shell": {
+    "logout": "Wyloguj",
+    "language": "Język",
+    "security": "Bezpieczeństwo"
+  },
+  "conflict": "Ten rekord zmienił ktoś inny",
+  "reload": "Odśwież",
+  "save": "Zapisz",
+  "create": "Utwórz",
+  "cancel": "Anuluj",
+  "empty": "Na razie pusto.",
+  "loading": "Ładowanie…",
+  "error": "Coś poszło nie tak",
+  "patOnce": "Skopiuj token teraz. Nie pokażemy go ponownie.",
+  "comingSoon": "Ten ekran pojawi się w kolejnym etapie."
+}

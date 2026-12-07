@@ -35,6 +35,15 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
+SPA (`orbiteus-web`, T20): Vite on **5173** proxies `/api`, `/mcp`, `/health`, `/oauth`, and `/.well-known` to `orbiteusd` on **8080**. Run the kernel, then:
+
+```bash
+pnpm --dir orbiteus-web install
+pnpm --dir orbiteus-web dev
+```
+
+`pnpm --dir orbiteus-web gen:api` regenerates `src/shared/api/schema.ts` from `orbiteus-web/openapi.json` (snapshot of `/api/v2/openapi.json`). CI fails if that file drifts.
+
 ## Docs and board
 
 | Start | File |

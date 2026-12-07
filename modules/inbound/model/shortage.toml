@@ -1,0 +1,51 @@
+object      = "shortage"
+label       = "Shortage"
+description = "Missing quantity of one SKU on an inbound delivery."
+title_field = "sku"
+default_sort = "-created_at"
+
+[[field]]
+name = "delivery_id"
+type = "ref"
+ref = "inbound.delivery"
+required = true
+readonly = true
+
+[[field]]
+name = "supplier_id"
+type = "ref"
+ref = "inbound.supplier"
+required = true
+readonly = true
+
+[[field]]
+name = "received_on"
+type = "date"
+required = true
+readonly = true
+
+[[field]]
+name = "sku"
+type = "string"
+required = true
+max_length = 64
+searchable = true
+readonly = true
+
+[[field]]
+name = "expected_qty"
+type = "decimal"
+required = true
+readonly = true
+
+[[field]]
+name = "missing_qty"
+type = "decimal"
+required = true
+readonly = true
+
+[[field]]
+name = "return_status"
+type = "enum"
+values = ["none", "proposed", "created"]
+default = "none"

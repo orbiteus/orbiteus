@@ -85,6 +85,15 @@ async fn seed_user(pool: &PgPool, superadmin: bool, role: Option<&str>) -> UserS
         .execute(pool)
         .await
         .expect("tenant");
+    seed_user_in(pool, tenant, superadmin, role).await
+}
+
+async fn seed_user_in(
+    pool: &PgPool,
+    tenant: Uuid,
+    superadmin: bool,
+    role: Option<&str>,
+) -> UserSeed {
     let uid = new_id();
     let email = format!("{uid}@acme.test");
     sqlx::query(
@@ -214,6 +223,8 @@ async fn crud_query_etag_schema_and_rbac() {
     let pool = state.sqlx.clone();
     let admin = seed_user(&pool, true, None).await;
     let clerk = seed_user(&pool, false, Some("okmod.clerk")).await;
+    let owner_a = seed_user(&pool, false, Some("okmod.own")).await;
+    let owner_b = seed_user_in(&pool, owner_a.tenant, false, Some("okmod.own")).await;
     let none = seed_user(&pool, false, None).await;
     let other = seed_user(&pool, true, None).await;
     let app = router(state);
@@ -235,6 +246,42 @@ async fn crud_query_etag_schema_and_rbac() {
     let id_a = json["id"].as_str().expect("id").to_string();
     let etag_a = json["etag"].as_str().expect("etag").to_string();
     assert!(!etag_a.is_empty());
+
+    let uuidish = "0193a7c2-1111-7000-8000-000000000001";
+    let (st, json, _) = send(
+        app.clone(),
+        "POST",
+        "/api/v2/objects/okmod/item",
+        &ac,
+        &csrf,
+        Some(serde_json::json!({"number": uuidish})),
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::CREATED, "{json}");
+    assert_eq!(json["number"], uuidish);
+
+    let (st, json, _) = send(
+        app.clone(),
+        "POST",
+        "/api/v2/objects/okmod/item",
+        &ac,
+        &csrf,
+        Some(serde_json::json!({"number": "ITEM-SEC", "notes": "top-secret"})),
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::CREATED, "{json}");
+    let sec_id = Uuid::parse_str(json["id"].as_str().unwrap()).unwrap();
+    let diff: Option<serde_json::Value> = sqlx::query_scalar(
+        "SELECT diff FROM kernel_audit_log WHERE record_id = $1 AND operation = 'object.create'",
+    )
+    .bind(sec_id)
+    .fetch_optional(&pool)
+    .await
+    .expect("audit");
+    let diff = diff.expect("diff");
+    assert_eq!(diff["new"]["notes"], "***");
 
     let (st, _json, _) = send(
         app.clone(),
@@ -536,8 +583,9 @@ async fn crud_query_etag_schema_and_rbac() {
         &[],
     )
     .await;
-    assert_eq!(st, StatusCode::FORBIDDEN);
-    assert_eq!(json["code"], "rbac.forbidden");
+    assert_eq!(st, StatusCode::NOT_FOUND);
+    assert_eq!(json["code"], "object.not_found");
+    assert_ne!(json["request_id"], "unknown");
 
     let (nc, ncsrf, app) = login(app, &none.email).await;
     let (st, json, _) = send(
@@ -562,6 +610,44 @@ async fn crud_query_etag_schema_and_rbac() {
     )
     .await;
     assert_eq!(st, StatusCode::NOT_FOUND);
+
+    let (oa, oacsrf, app) = login(app, &owner_a.email).await;
+    let (st, json, _) = send(
+        app.clone(),
+        "POST",
+        "/api/v2/objects/okmod/item",
+        &oa,
+        &oacsrf,
+        Some(serde_json::json!({"number": "OWN-A"})),
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::CREATED, "{json}");
+    let own_id = json["id"].as_str().unwrap().to_string();
+    let (ob, obcsrf, app) = login(app, &owner_b.email).await;
+    let (st, _, _) = send(
+        app.clone(),
+        "GET",
+        &format!("/api/v2/objects/okmod/item/{own_id}"),
+        &ob,
+        &obcsrf,
+        None,
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+    let (st, json, _) = send(
+        app.clone(),
+        "GET",
+        "/api/v2/objects/okmod/item",
+        &oa,
+        &oacsrf,
+        None,
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(json["total"], 1);
 
     let (oc, ocsrf, app) = login(app, &other.email).await;
     let (st, _, _) = send(
@@ -589,7 +675,7 @@ async fn crud_query_etag_schema_and_rbac() {
     assert_eq!(st, StatusCode::NO_CONTENT);
 
     let (st, json, _) = send(
-        app,
+        app.clone(),
         "GET",
         "/api/v2/objects/okmod/item?active=false",
         &ac,
@@ -606,6 +692,50 @@ async fn crud_query_etag_schema_and_rbac() {
             .iter()
             .any(|i| i["id"] == id_a && i["active"] == false)
     );
+
+    let (st, json, _) = send(
+        app.clone(),
+        "GET",
+        "/api/v2/admin/audit?object=okmod.item&limit=50",
+        &ac,
+        &csrf,
+        None,
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{json}");
+    assert!(!json["items"].as_array().unwrap().is_empty());
+
+    let (st, json, _) = send(
+        app.clone(),
+        "GET",
+        &format!("/api/v2/admin/audit?object=okmod.item&operation=object.create&record_id={sec_id}&limit=10&offset=0"),
+        &ac,
+        &csrf,
+        None,
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{json}");
+    assert!(
+        json["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["record_id"] == sec_id.to_string() && i["operation"] == "object.create")
+    );
+
+    let (st, json, _) = send(
+        app.clone(),
+        "GET",
+        "/api/v2/admin/audit?limit=0",
+        &ac,
+        &csrf,
+        None,
+        &[],
+    )
+    .await;
+    assert_eq!(st, StatusCode::BAD_REQUEST, "{json}");
 
     let _ = (admin.user, clerk.tenant, none.tenant, other.user);
 }

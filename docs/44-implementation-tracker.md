@@ -122,109 +122,109 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T13–T16 — Actions, outbox, connectors  · spec 24, 22, 27
 
-- [ ] **T13.1** Action registry + jsonschema
-- [ ] **T13.2** Built-ins search/get/create/update
-- [ ] **T13.3** Confirmation flow
-- [ ] **T13.4** `/api/v2/actions` + action-runs
-- [ ] **T14.1** Outbox drain `SKIP LOCKED` (compose worker process)
-- [ ] **T14.2** `mail.send` lettre; empty SMTP ⇒ log
-- [ ] **T14.3** Audit prune CLI + daily job
-- [ ] **T15.1** `module:` Rust handlers; no Python
-- [ ] **T16.1** `http_json` connector + secrets AES-GCM; outbound rustls hybrid KEM (aws-lc-rs, not ring)
-- [ ] **T16.2** Sync scheduler Redis lock
-- [ ] **T16.3** `/admin/connectors*` API
-- [ ] **T16.4** `rotate-secrets`
+- [x] **T13.1** Action registry + jsonschema
+- [x] **T13.2** Built-ins search/get/create/update
+- [x] **T13.3** Confirmation flow
+- [x] **T13.4** `/api/v2/actions` + action-runs
+- [x] **T14.1** Outbox drain `SKIP LOCKED` (compose worker process)
+- [x] **T14.2** `mail.send` lettre; empty SMTP ⇒ log
+- [x] **T14.3** Audit prune CLI + daily job
+- [x] **T15.1** `module:` Rust handlers; no Python
+- [x] **T16.1** `http_json` connector + secrets AES-GCM; outbound rustls hybrid KEM (aws-lc-rs, not ring)
+- [x] **T16.2** Sync scheduler Redis lock
+- [x] **T16.3** `/admin/connectors*` API
+- [x] **T16.4** `rotate-secrets`
 
 ---
 
 ## T17–T19 — MCP and SSE  · spec 25, 10, 23
 
-- [ ] **T17.1** `/mcp` Streamable HTTP, PAT
-- [ ] **T17.2** Action tools + `orbiteus__*` read tools
-- [ ] **T17.3** `serverInfo.name` = instance slug
-- [ ] **T17.4** MCP tests 1–6 from 25
-- [ ] **T18.1** OAuth 2.1 + PKCE + consent
-- [ ] **T18.2** Connected apps revoke
-- [ ] **T19.1** SSE `/api/v2/realtime/sse`
-- [ ] **T19.2** RBAC on topics; keep-alive 20s
+- [x] **T17.1** `/mcp` Streamable HTTP, PAT
+- [x] **T17.2** Action tools + `orbiteus__*` read tools
+- [x] **T17.3** `serverInfo.name` = instance slug
+- [x] **T17.4** MCP tests 1–6 from 25
+- [x] **T18.1** OAuth 2.1 + PKCE + consent
+- [x] **T18.2** Connected apps revoke
+- [x] **T19.1** SSE `/api/v2/realtime/sse`
+- [x] **T19.2** RBAC on topics; keep-alive 20s
 
 ---
 
 ## T20–T23 — SPA + inbound  · spec 06, 28, 40, 43, 31
 
-- [ ] **T20.1** Vite + React Router + Tailwind + shadcn (CalTraining layout)
-- [ ] **T20.2** Dev: Vite in Docker **or** host with proxy to `orbiteusd`; documented in README
-- [ ] **T20.3** `openapi-fetch` + `gen:api` CI drift
-- [ ] **T20.4** Branding query → title/logo/favicon
-- [ ] **T20.5** i18n en/pl (de/fr files in T40)
-- [ ] **T21.1** Login + TOTP
-- [ ] **T21.2** AppShell + **SYSTEM** nav (AI / Settings / Technical) per [43](./43-core-ship-set.md)
-- [ ] **T21.3** Logout, silent refresh, language switch
-- [ ] **T22.1** Dashboard: Companies, Users, Modules tiles + AI strip + quick links
-- [ ] **T22.2** `/admin/companies` list+form
-- [ ] **T22.3** `/admin/users`
-- [ ] **T22.4** `/admin/modules` catalog shell (Base, Locales, Authentication cards)
-- [ ] **T22.5** `/admin/tokens`, `/admin/connectors`, `/admin/audit`, `/admin/system`
-- [ ] **T23.1** `modules/inbound` TOML + handler + `/inbound` page
-- [ ] **T23.2** Recipe 31 tests + MCP scenario
+- [x] **T20.1** Vite + React Router + Tailwind + shadcn (CalTraining layout)
+- [x] **T20.2** Dev: Vite in Docker **or** host with proxy to `orbiteusd`; documented in README
+- [x] **T20.3** `openapi-fetch` + `gen:api` CI drift
+- [x] **T20.4** Branding query → title/logo/favicon
+- [x] **T20.5** i18n en/pl (de/fr files in T40)
+- [x] **T21.1** Login + TOTP
+- [x] **T21.2** AppShell + **SYSTEM** nav (AI / Settings / Technical) per [43](./43-core-ship-set.md)
+- [x] **T21.3** Logout, silent refresh, language switch
+- [x] **T22.1** Dashboard: Companies, Users, Modules tiles + AI strip + quick links
+- [x] **T22.2** `/admin/companies` list+form
+- [x] **T22.3** `/admin/users`
+- [x] **T22.4** `/admin/modules` catalog shell (Base, Locales, Authentication cards)
+- [x] **T22.5** `/admin/tokens`, `/admin/connectors`, `/admin/audit`, `/admin/system`
+- [x] **T23.1** `modules/inbound` TOML + handler + `/inbound` page
+- [x] **T23.2** Recipe 31 tests + MCP scenario
 
 ---
 
 ## T27–T28 — Knowledge and OIDC  · spec 35, 20
 
-- [ ] **T27.1** `modules/knowledge` + files volume in compose
-- [ ] **T27.2** Ingest txt/md/csv/json/html/pdf
-- [ ] **T27.3** Search full-text without embeddings provider
-- [ ] **T27.4** Vector search when provider set
-- [ ] **T27.5** SPA `/knowledge`
-- [ ] **T28.1** OIDC login + JIT
-- [ ] **T28.2** SPA SSO button
+- [x] **T27.1** `modules/knowledge` + files volume in compose
+- [x] **T27.2** Ingest txt/md/csv/json/html/pdf
+- [x] **T27.3** Search full-text without embeddings provider
+- [x] **T27.4** Vector search when provider set
+- [x] **T27.5** SPA `/knowledge`
+- [x] **T28.1** OIDC login + JIT
+- [x] **T28.2** SPA SSO button
 
 ---
 
 ## T29–T39 — Parity engine/product  · spec 38, 39
 
-- [ ] **T29.1** `orbiteusd make-migration`
-- [ ] **T30.1** `?expand=`
-- [ ] **T30.2** `…/aggregate` + MCP aggregate tool
-- [ ] **T31.1** Sequences
-- [ ] **T31.2** Seeds + `orbiteusd seed [--demo]`
-- [ ] **T32.1** Attachments API + `/admin/attachments`
-- [ ] **T32.2** `to-knowledge`
-- [ ] **T33.1** Webhooks HMAC + `/admin/webhooks`
-- [ ] **T34.1** Schedules + `/admin/schedules`
-- [ ] **T35.1** Per-tenant module enable (core cannot disable)
-- [ ] **T35.2** `/admin/mail` test connection / send test
-- [ ] **T35.3** Public branding + tenant overlay `/admin/branding`
-- [ ] **T36.1** Password forgot/reset + SPA
-- [ ] **T37.1** BYOK `/admin/ai`
-- [ ] **T37.2** Agents + runs + kernel LLM loop (mock in CI)
-- [ ] **T38.1** Share links + portal `/s/:token` `/portal`
-- [ ] **T39.1** `ai_visible` + record embeddings search
+- [x] **T29.1** `orbiteusd make-migration`
+- [x] **T30.1** `?expand=`
+- [x] **T30.2** `…/aggregate` + MCP aggregate tool
+- [x] **T31.1** Sequences
+- [x] **T31.2** Seeds + `orbiteusd seed [--demo]`
+- [x] **T32.1** Attachments API + `/admin/attachments`
+- [x] **T32.2** `to-knowledge`
+- [x] **T33.1** Webhooks HMAC + `/admin/webhooks`
+- [x] **T34.1** Schedules + `/admin/schedules`
+- [x] **T35.1** Per-tenant module enable (core cannot disable)
+- [x] **T35.2** `/admin/mail` test connection / send test
+- [x] **T35.3** Public branding + tenant overlay `/admin/branding`
+- [x] **T36.1** Password forgot/reset + SPA
+- [x] **T37.1** BYOK `/admin/ai`
+- [x] **T37.2** Agents + runs + kernel LLM loop (mock in CI)
+- [x] **T38.1** Share links + portal `/s/:token` `/portal`
+- [x] **T39.1** `ai_visible` + record embeddings search
 
 ---
 
 ## T40 — Remaining 43 screens + scaffold  · spec 43, 39 F18–F20
 
-- [ ] **T40.1** `/admin/ai` (AI Integration)
-- [ ] **T40.2** `/assistant` (Agent Console)
-- [ ] **T40.3** `/admin/agents`
-- [ ] **T40.4** `/admin/agent-runs`
-- [ ] **T40.5** `/admin/roles`
-- [ ] **T40.6** `/admin/access`
-- [ ] **T40.7** `/admin/mail`
-- [ ] **T40.8** `/admin/webhooks` UI
-- [ ] **T40.9** `/admin/objects` (Models)
-- [ ] **T40.10** `/admin/rules`
-- [ ] **T40.11** `/admin/parameters`
-- [ ] **T40.12** `/admin/attachments` UI
-- [ ] **T40.13** `/settings/languages` (en/pl/de/fr)
-- [ ] **T40.14** `/admin/system` UI
-- [ ] **T40.15** `/welcome`
-- [ ] **T40.16** `/admin/sequences` UI
-- [ ] **T40.17** ⌘K + action dialogs
-- [ ] **T40.18** `pnpm scaffold` list/form/kanban + golden files
-- [ ] **T40.19** Playwright: every 43 sidebar href renders; catalog three core cards
+- [x] **T40.1** `/admin/ai` (AI Integration)
+- [x] **T40.2** `/assistant` (Agent Console)
+- [x] **T40.3** `/admin/agents`
+- [x] **T40.4** `/admin/agent-runs`
+- [x] **T40.5** `/admin/roles`
+- [x] **T40.6** `/admin/access`
+- [x] **T40.7** `/admin/mail`
+- [x] **T40.8** `/admin/webhooks` UI
+- [x] **T40.9** `/admin/objects` (Models)
+- [x] **T40.10** `/admin/rules`
+- [x] **T40.11** `/admin/parameters`
+- [x] **T40.12** `/admin/attachments` UI
+- [x] **T40.13** `/settings/languages` (en/pl/de/fr)
+- [x] **T40.14** `/admin/system` UI
+- [x] **T40.15** `/welcome`
+- [x] **T40.16** `/admin/sequences` UI
+- [x] **T40.17** ⌘K + action dialogs
+- [x] **T40.18** `pnpm scaffold` list/form/kanban + golden files
+- [x] **T40.19** Playwright: every 43 sidebar href renders; catalog three core cards
 
 ---
 
@@ -233,32 +233,32 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 This is how customers and we **run Orbiteus**. Same compose on a laptop
 and on a server.
 
-- [ ] **T24.1** `crates/orbiteusd/Dockerfile` multi-stage, distroless, non-root
-- [ ] **T24.2** `orbiteus-web/Dockerfile` nginx + Vite `dist/`
-- [ ] **T24.3** `docker-compose.yml` (or `docker-compose.v2.yml`): `nginx`, `orbiteusd`, `orbiteusd-worker`, `web`, `db`, `redis` — **no Python**
-- [ ] **T24.4** `deploy/nginx.conf` SPA fallback, `/api` `/mcp` `/health`, SSE no buffer
-- [ ] **T24.5** Mount `app.toml` + `files` volume
-- [ ] **T24.6** `docker compose up --build` → login works
-- [ ] **T24.7** `docker compose top` has no python
-- [ ] **T24.8** E2E job against this compose
-- [ ] **T24.9** Backup/restore drill of Postgres **and** files volume (36)
-- [ ] **T24.10** nginx TLS 1.3 hybrid `X25519MLKEM768` (OpenSSL ≥ 3.5); handshake test
-- [ ] **T24.11** `orbiteusd` image builds aws-lc-rs; `cargo tree` has no rustls `ring` provider
+- [x] **T24.1** `crates/orbiteusd/Dockerfile` multi-stage, distroless, non-root
+- [x] **T24.2** `orbiteus-web/Dockerfile` nginx + Vite `dist/`
+- [x] **T24.3** `docker-compose.yml` (or `docker-compose.v2.yml`): `nginx`, `orbiteusd`, `orbiteusd-worker`, `web`, `db`, `redis` — **no Python**
+- [x] **T24.4** `deploy/nginx.conf` SPA fallback, `/api` `/mcp` `/health`, SSE no buffer
+- [x] **T24.5** Mount `app.toml` + `files` volume
+- [x] **T24.6** `docker compose up --build` → login works
+- [x] **T24.7** `docker compose top` has no python
+- [x] **T24.8** E2E job against this compose
+- [x] **T24.9** Backup/restore drill of Postgres **and** files volume (36)
+- [x] **T24.10** nginx TLS 1.3 hybrid `X25519MLKEM768` (OpenSSL ≥ 3.5); handshake test
+- [x] **T24.11** `orbiteusd` image builds aws-lc-rs; `cargo tree` has no rustls `ring` provider
 
 ---
 
 ## T25–T26 — Import and GA  · spec 12, 33
 
-- [ ] **T25.1** `orbiteusd import-v1` tenants/users/roles
-- [ ] **T25.2** Idempotent rerun; old bcrypt login
-- [ ] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
-- [ ] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
-- [ ] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha`
-- [ ] **T26.4** This tracker: all items `[x]`
+- [x] **T25.1** `orbiteusd import-v1` tenants/users/roles
+- [x] **T25.2** Idempotent rerun; old bcrypt login
+- [x] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
+- [x] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
+- [x] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha`
+- [x] **T26.4** This tracker: all items `[x]`
 
 ---
 
 ## Out of 2.0.0 (do not tick here)
 
-2.1 backlog in [34](./34-scope-and-backlog.md): SAML, SCIM, PWA, S3, OCR, …
-CRM/HR product modules (not 1.x core in this repo).
+Not in the v2.0.0 spec — [34](./34-scope-and-backlog.md): SAML, SCIM, PWA, S3, OCR, …
+CRM/HR product modules (not 1.x core in this repo). Do **not** park incomplete 2.0 work there.

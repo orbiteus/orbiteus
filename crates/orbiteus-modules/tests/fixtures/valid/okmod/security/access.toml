@@ -6,3 +6,22 @@ title = "Clerk"
 role   = "okmod.clerk"
 object = "okmod.item"
 ops    = ["read", "create", "update"]
+
+[[role]]
+code  = "okmod.own"
+title = "Own rows"
+
+[[grant]]
+role   = "okmod.own"
+object = "okmod.item"
+ops    = ["read", "create", "update"]
+
+[[rule]]
+role   = "okmod.own"
+object = "okmod.item"
+ops    = ["read", "update"]
+
+[[rule.filter]]
+field = "created_by"
+op    = "eq"
+value = "$user_id"

@@ -31,10 +31,13 @@ is decided ([ADR-0040](./adr/0040-post-quantum-cryptography.md)).
 
 Parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
 
-## Backlog 2.1 (do not build in 2.0.0)
+## Out of v2.0.0 product scope
 
-| Item | Notes for later |
-|------|-----------------|
+These items are **not** incomplete 2.0 work. They are features the 2.0.0
+spec never included. Do not treat them as deferred 2.0 bugs.
+
+| Item | Notes |
+|------|-------|
 | Per-tenant grant editing UI | Overlay table on top of `access.toml` grants |
 | SAML, SCIM | After OIDC is proven in production |
 | Per-tenant OIDC issuers | Move OIDC config from env to `kernel_settings` |

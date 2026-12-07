@@ -241,3 +241,72 @@ async fn unauthenticated_rate_limit_returns_429() {
     }
     panic!("expected 429 after 121 unauthenticated requests, last={last}");
 }
+
+#[tokio::test]
+async fn pat_uses_user_bucket_not_ip() {
+    let (app, pool) = app(true).await;
+    let tenant = new_id();
+    sqlx::query("INSERT INTO kernel_tenants (id, slug, name) VALUES ($1,$2,$3)")
+        .bind(tenant)
+        .bind(format!("t{}", tenant.as_simple()))
+        .bind("Acme")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let uid = new_id();
+    let email = format!("{uid}@acme.test");
+    sqlx::query(
+        "INSERT INTO kernel_users (id, tenant_id, email, name, password_hash, is_superadmin) VALUES ($1,$2,$3,'Ada',$4,true)",
+    )
+    .bind(uid)
+    .bind(tenant)
+    .bind(&email)
+    .bind(hash_sync("correct-horse").unwrap())
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (cookies, csrf, app) = login(app, &email).await;
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v2/auth/tokens")
+                .header(header::CONTENT_TYPE, "application/json")
+                .header(header::COOKIE, &cookies)
+                .header("x-csrf-token", &csrf)
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({"name": "ci", "expires_in_days": 90}))
+                        .unwrap(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let bytes = axum::body::to_bytes(res.into_body(), 64_000).await.unwrap();
+    let created: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    let token = created["token"].as_str().unwrap().to_string();
+    let mut last = StatusCode::OK;
+    for _ in 0..121 {
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v2/auth/me")
+                    .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        last = res.status();
+        assert_ne!(
+            last,
+            StatusCode::TOO_MANY_REQUESTS,
+            "PAT must not share the unauthenticated IP 120/min bucket"
+        );
+        assert_eq!(last, StatusCode::OK);
+    }
+    assert_eq!(last, StatusCode::OK);
+}

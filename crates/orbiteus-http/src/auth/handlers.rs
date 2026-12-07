@@ -69,6 +69,52 @@ pub async fn me(
     }))
 }
 
+#[derive(Deserialize)]
+pub struct PatchMeBody {
+    #[serde(default)]
+    language: Option<String>,
+    #[serde(default)]
+    timezone: Option<String>,
+}
+
+/// `PATCH /api/v2/auth/me`.
+pub async fn patch_me(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Json(body): Json<PatchMeBody>,
+) -> Result<Json<SharedMeUser>, ApiError> {
+    if body.language.is_none() && body.timezone.is_none() {
+        return me(State(state), user).await;
+    }
+    if let Some(lang) = &body.language
+        && lang != "en"
+        && lang != "pl"
+        && lang != "de"
+        && lang != "fr"
+    {
+        return Err(ApiError::Validation(vec![FieldError {
+            pointer: "/language".into(),
+            message: "must be en, pl, de, or fr".into(),
+        }]));
+    }
+    sqlx::query(
+        r#"
+        UPDATE kernel_users SET
+          language = COALESCE($1, language),
+          timezone = COALESCE($2, timezone),
+          updated_at = now()
+        WHERE id = $3
+        "#,
+    )
+    .bind(body.language.as_deref())
+    .bind(body.timezone.as_deref())
+    .bind(user.principal.user_id)
+    .execute(&state.sqlx)
+    .await
+    .map_err(|e| ApiError::Internal(e.to_string()))?;
+    me(State(state), user).await
+}
+
 /// `POST /api/v2/auth/logout`.
 pub async fn logout(
     State(state): State<AppState>,

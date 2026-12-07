@@ -64,8 +64,7 @@ daily prune job; `auth.*` and `admin.*` rows kept ≥ 365 days. Procedure:
 ## Outbox
 
 Used for side effects that must survive crashes: `mail.send`,
-`connector.call` (async mode), `knowledge.ingest`. Outbound webhooks are
-2.1 backlog ([ADR-0030](./adr/0030-scope-2-0-0.md)).
+`connector.call` (async mode), `knowledge.ingest`, `webhook.deliver`.
 
 ### Enqueue
 

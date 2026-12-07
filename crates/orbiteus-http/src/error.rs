@@ -51,10 +51,36 @@ pub enum ApiError {
     },
     /// Bug.
     Internal(String),
+    /// 404 — unknown action id.
+    ActionNotFound,
+    /// 409 — confirm step.
+    ConfirmationRequired {
+        /// Run id.
+        run_id: uuid::Uuid,
+        /// Token.
+        confirm_token: String,
+        /// Dialog text.
+        summary: String,
+    },
+    /// 409 — confirm token reused or input changed.
+    ConfirmationMismatch,
+    /// 504 — handler timeout.
+    ActionTimeout,
+    /// Module/domain code (409).
+    Domain {
+        /// Stable code.
+        code: String,
+        /// Detail.
+        detail: String,
+    },
+    /// 415 — knowledge upload.
+    UnsupportedFormat,
+    /// 400 — password reset token.
+    ResetInvalid,
 }
 
 impl ApiError {
-    fn problem(&self, request_id: &str) -> (StatusCode, Problem) {
+    pub(crate) fn problem(&self, request_id: &str) -> (StatusCode, Problem) {
         match self {
             Self::NotFound => (
                 StatusCode::NOT_FOUND,
@@ -202,6 +228,77 @@ impl ApiError {
                     ),
                 )
             }
+            Self::ActionNotFound => (
+                StatusCode::NOT_FOUND,
+                Problem::new(
+                    "action.not_found",
+                    "Not found",
+                    404,
+                    "No action matches this id.",
+                    request_id,
+                ),
+            ),
+            Self::ConfirmationRequired {
+                run_id,
+                confirm_token,
+                summary,
+            } => {
+                let mut p = Problem::new(
+                    "action.confirmation_required",
+                    "Confirmation required",
+                    409,
+                    "This action requires confirmation.",
+                    request_id,
+                );
+                p.run_id = Some(run_id.to_string());
+                p.confirm_token = Some(confirm_token.clone());
+                p.summary = Some(summary.clone());
+                (StatusCode::CONFLICT, p)
+            }
+            Self::ConfirmationMismatch => (
+                StatusCode::CONFLICT,
+                Problem::new(
+                    "action.confirmation_mismatch",
+                    "Confirmation mismatch",
+                    409,
+                    "Confirm token is invalid, expired, or the input changed.",
+                    request_id,
+                ),
+            ),
+            Self::ActionTimeout => (
+                StatusCode::GATEWAY_TIMEOUT,
+                Problem::new(
+                    "action.timeout",
+                    "Action timed out",
+                    504,
+                    "The action did not finish in time.",
+                    request_id,
+                ),
+            ),
+            Self::Domain { code, detail } => (
+                StatusCode::CONFLICT,
+                Problem::new(code, "Conflict", 409, detail, request_id),
+            ),
+            Self::UnsupportedFormat => (
+                StatusCode::UNSUPPORTED_MEDIA_TYPE,
+                Problem::new(
+                    "knowledge.unsupported_format",
+                    "Unsupported format",
+                    415,
+                    "This file type is not ingested.",
+                    request_id,
+                ),
+            ),
+            Self::ResetInvalid => (
+                StatusCode::BAD_REQUEST,
+                Problem::new(
+                    "auth.reset_invalid",
+                    "Invalid reset token",
+                    400,
+                    "Invalid or expired reset token.",
+                    request_id,
+                ),
+            ),
         }
     }
 }
@@ -216,12 +313,12 @@ impl IntoResponse for ApiError {
             Self::RateLimited { retry_after } => Some(*retry_after),
             _ => None,
         };
-        let request_id = "unknown";
+        let request_id = crate::request_id::current();
         let etag = match &self {
             Self::Precondition { etag } => Some(etag.clone()),
             _ => None,
         };
-        let (status, problem) = self.problem(request_id);
+        let (status, problem) = self.problem(&request_id);
         let mut res = (status, Json(problem)).into_response();
         res.headers_mut().insert(
             header::CONTENT_TYPE,

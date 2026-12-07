@@ -352,6 +352,7 @@ async fn previous_jwt_secret_accepted_only_while_configured() {
             iat: now,
             exp: now + 900,
             jti: new_id(),
+            cid: None,
         },
     )
     .expect("jwt");

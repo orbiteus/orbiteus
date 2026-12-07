@@ -10,31 +10,46 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-axum.workspace = true
+axum = { workspace = true, features = ["multipart"] }
+orbiteus-knowledge = { workspace = true }
 axum-extra.workspace = true
 base64.workspace = true
 cookie = "0.18"
+orbiteus-actions = { workspace = true }
 orbiteus-auth = { workspace = true }
+orbiteus-connectors = { workspace = true }
 orbiteus-core = { workspace = true }
+reqwest.workspace = true
 orbiteus-modules = { workspace = true }
 orbiteus-rbac = { workspace = true }
 orbiteus-store = { workspace = true }
+hmac.workspace = true
 sha2.workspace = true
+futures.workspace = true
 prometheus.workspace = true
 rand = { workspace = true, features = ["std", "sys_rng"] }
 redis.workspace = true
+rmcp.workspace = true
 sea-orm.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
 time.workspace = true
 tokio.workspace = true
+tower.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
+utoipa.workspace = true
 uuid.workspace = true
+jsonwebtoken.workspace = true
+secrecy.workspace = true
 
 [dev-dependencies]
+jsonwebtoken.workspace = true
+http-body-util = "0.1"
+base64.workspace = true
 bcrypt.workspace = true
+sha2.workspace = true
 orbiteus-auth = { workspace = true }
 orbiteus-store = { workspace = true }
 serde_json.workspace = true

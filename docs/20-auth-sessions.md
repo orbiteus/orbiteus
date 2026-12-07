@@ -137,7 +137,7 @@ portal share links / `orb_portal` cookie
 
 One OpenID Connect issuer per instance (Entra ID, Google Workspace, Okta,
 Keycloak, …). Enabled when `ORB_OIDC_ISSUER` is set. Crate: `openidconnect`.
-Per-tenant issuers, SAML, and SCIM are 2.1 backlog ([ADR-0030](./adr/0030-scope-2-0-0.md)).
+Per-tenant issuers, SAML, and SCIM are out of v2.0.0 scope ([ADR-0030](./adr/0030-scope-2-0-0.md)).
 
 ### Configuration
 

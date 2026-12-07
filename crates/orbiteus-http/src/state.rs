@@ -3,6 +3,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use orbiteus_actions::HandlerRegistry;
+use orbiteus_connectors::ConnectorRegistry;
 use orbiteus_core::Config;
 use orbiteus_modules::ModuleRegistry;
 use orbiteus_rbac::{PolicySet, RoleCache};
@@ -12,6 +14,7 @@ use sqlx::PgPool;
 use tokio::time::timeout;
 
 use crate::error::ApiError;
+use crate::realtime::RealtimeHub;
 
 /// Shared by Axum handlers.
 #[derive(Clone)]
@@ -30,6 +33,16 @@ pub struct AppState {
     pub role_cache: Arc<RoleCache>,
     /// Loaded modules (empty in kernel-only tests).
     pub registry: Arc<ModuleRegistry>,
+    /// Compiled `module:` handlers.
+    pub handlers: Arc<HandlerRegistry>,
+    /// Connector types.
+    pub connectors: Arc<ConnectorRegistry>,
+    /// Outbound HTTP (rustls aws-lc-rs).
+    pub http: reqwest::Client,
+    /// Redis pub/sub fan-out for SSE.
+    pub realtime: Arc<RealtimeHub>,
+    /// SSE keep-alive interval (20 s in production).
+    pub sse_keepalive: Duration,
 }
 
 impl AppState {
@@ -51,6 +64,25 @@ impl AppState {
         redis: ConnectionManager,
         registry: Arc<ModuleRegistry>,
     ) -> Self {
+        Self::with_registry_and_handlers(
+            cfg,
+            db,
+            sqlx,
+            redis,
+            registry,
+            Arc::new(HandlerRegistry::product()),
+        )
+    }
+
+    /// Override compiled `module:` handlers (tests).
+    pub fn with_registry_and_handlers(
+        cfg: Arc<Config>,
+        db: DatabaseConnection,
+        sqlx: PgPool,
+        redis: ConnectionManager,
+        registry: Arc<ModuleRegistry>,
+        handlers: Arc<HandlerRegistry>,
+    ) -> Self {
         let policies = Arc::new(
             PolicySet::from_registry(registry.as_ref())
                 .unwrap_or_else(|_| PolicySet::kernel_only()),
@@ -60,6 +92,10 @@ impl AppState {
             redis.clone(),
             policies.clone(),
         ));
+        let http = orbiteus_connectors::http_client()
+            .unwrap_or_else(|e| panic!("outbound HTTP client (aws-lc-rs rustls) failed: {e}"));
+        let realtime = RealtimeHub::new();
+        realtime.spawn_subscriber(cfg.redis_url.clone());
         Self {
             cfg,
             db,
@@ -68,6 +104,11 @@ impl AppState {
             policies,
             role_cache,
             registry,
+            handlers,
+            connectors: Arc::new(ConnectorRegistry::product()),
+            http,
+            realtime,
+            sse_keepalive: Duration::from_secs(20),
         }
     }
 }

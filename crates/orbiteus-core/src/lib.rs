@@ -9,6 +9,7 @@ pub mod identity;
 pub mod ids;
 pub mod principal;
 pub mod problem;
+pub mod realtime;
 pub mod time;
 
 pub use config::{Config, OidcConfig, RuntimeEnv};

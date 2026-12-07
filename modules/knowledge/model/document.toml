@@ -1,0 +1,99 @@
+object = "document"
+label = "Document"
+description = "A company document. Its text is chunked for semantic search."
+title_field = "title"
+default_sort = "-created_at"
+
+[[field]]
+name = "collection_id"
+type = "ref"
+ref = "knowledge.collection"
+required = true
+
+[[field]]
+name = "title"
+type = "string"
+required = true
+max_length = 300
+searchable = true
+
+[[field]]
+name = "source_type"
+type = "enum"
+values = ["upload", "inline", "connector"]
+default = "inline"
+readonly = true
+
+[[field]]
+name = "content_text"
+type = "text"
+description = "Inline text (source_type = inline or connector). Empty for uploads."
+
+[[field]]
+name = "file_id"
+type = "uuid"
+readonly = true
+
+[[field]]
+name = "mime_type"
+type = "string"
+max_length = 100
+readonly = true
+
+[[field]]
+name = "size_bytes"
+type = "int"
+readonly = true
+
+[[field]]
+name = "content_sha256"
+type = "string"
+max_length = 64
+readonly = true
+
+[[field]]
+name = "status"
+type = "enum"
+values = ["pending", "processing", "ready", "failed"]
+default = "pending"
+readonly = true
+
+[[field]]
+name = "error"
+type = "string"
+max_length = 500
+readonly = true
+
+[[field]]
+name = "chunk_count"
+type = "int"
+default = 0
+readonly = true
+
+[[field]]
+name = "indexed_at"
+type = "datetime"
+readonly = true
+
+[[field]]
+name = "related_object"
+type = "string"
+max_length = 120
+description = "Optional link to a canonical object type, e.g. inbound.supplier"
+
+[[field]]
+name = "related_id"
+type = "uuid"
+
+[[field]]
+name = "visibility"
+type = "enum"
+values = ["all", "roles"]
+default = "all"
+readonly = true
+
+[[field]]
+name = "allowed_roles"
+type = "json"
+default = []
+readonly = true

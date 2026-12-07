@@ -329,10 +329,19 @@ fn resolve_json(v: &FilterValue, p: &Principal, roles: &[String]) -> Value {
 }
 
 fn json_eq(a: &Value, b: &Value) -> bool {
+    if a == b {
+        return true;
+    }
     match (a, b) {
-        (Value::String(x), Value::String(y)) => x == y,
         (Value::Null, Value::Null) => true,
-        _ => a == b,
+        (Value::String(x), Value::String(y)) => {
+            x == y
+                || Uuid::parse_str(x)
+                    .ok()
+                    .zip(Uuid::parse_str(y).ok())
+                    .is_some_and(|(l, r)| l == r)
+        }
+        _ => false,
     }
 }
 
@@ -345,7 +354,12 @@ fn cmp_ord(a: &Value, b: &Value, op: FilterOp) -> bool {
         FilterOp::Gte => !ord.is_lt(),
         FilterOp::Lt => ord.is_lt(),
         FilterOp::Lte => !ord.is_gt(),
-        _ => false,
+        FilterOp::Eq
+        | FilterOp::Ne
+        | FilterOp::In
+        | FilterOp::Contains
+        | FilterOp::IsNull
+        | FilterOp::Overlaps => false,
     }
 }
 
@@ -356,5 +370,19 @@ fn partial(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {
             .and_then(|xf| y.as_f64().and_then(|yf| xf.partial_cmp(&yf))),
         (Value::String(x), Value::String(y)) => Some(x.cmp(y)),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod json_eq_tests {
+    use super::*;
+
+    #[test]
+    fn uuid_string_forms_match() {
+        let id = Uuid::nil();
+        assert!(json_eq(
+            &Value::String(id.to_string()),
+            &Value::String(id.simple().to_string())
+        ));
     }
 }

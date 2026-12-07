@@ -27,6 +27,9 @@ pub struct AccessClaims {
     pub exp: i64,
     /// Unique id.
     pub jti: Uuid,
+    /// OAuth client id (`cid`) when this JWT is an MCP access token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cid: Option<String>,
 }
 
 /// Sign an access token with the current `ORB_JWT_SECRET`.
@@ -63,6 +66,7 @@ pub fn actor_from_claim(act: &str) -> Actor {
     match act {
         "ai" => Actor::Ai,
         "system" => Actor::System,
+        "portal" => Actor::Portal,
         _ => Actor::User,
     }
 }
@@ -106,6 +110,7 @@ mod tests {
             iat: now,
             exp: now + 900,
             jti: new_id(),
+            cid: None,
         }
     }
 

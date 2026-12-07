@@ -63,6 +63,7 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
     let _ = PolicySet::from_registry(&registry).context("compile rbac")?;
     let sqlx_cleanup = sqlx.clone();
     let state = AppState::with_registry(Arc::new(cfg.clone()), db, sqlx, redis, Arc::new(registry));
+    state.role_cache.spawn_subscriber(cfg.redis_url.clone());
     tokio::spawn(async move {
         let mut iv = tokio::time::interval(std::time::Duration::from_secs(3600));
         loop {
@@ -72,6 +73,20 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
             }
         }
     });
+    crate::worker::spawn_loops(
+        state.sqlx.clone(),
+        state.redis.clone(),
+        crate::worker::mail_from_config(&cfg),
+        crate::worker::ConnectorRuntime {
+            cfg: std::sync::Arc::new(cfg.clone()),
+            modules: state.registry.clone(),
+            connectors: state.connectors.clone(),
+            http: state.http.clone(),
+            policies: state.policies.clone(),
+            handlers: state.handlers.clone(),
+            redis: state.redis.clone(),
+        },
+    );
     let app = router(state);
     let listener = tokio::net::TcpListener::bind(&cfg.bind)
         .await

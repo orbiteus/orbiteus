@@ -13,7 +13,14 @@ use crate::error::ApiError;
 pub async fn csrf_middleware(req: Request, next: Next) -> Response {
     let path = req.uri().path();
     let method = req.method().clone();
-    if path == "/api/v2/auth/login" || is_safe(&method) {
+    if path == "/api/v2/auth/login"
+        || path == "/api/v2/auth/password/forgot"
+        || path == "/api/v2/auth/password/reset"
+        || path == "/api/v2/portal/exchange"
+        || path == "/oauth/token"
+        || path == "/oauth/register"
+        || is_safe(&method)
+    {
         return next.run(req).await;
     }
     let refresh = path == "/api/v2/auth/refresh";

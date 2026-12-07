@@ -105,7 +105,7 @@ pub async fn system_status(State(state): State<AppState>) -> Result<Json<StatusB
             mode,
             model: state.cfg.embeddings_model.clone(),
         },
-        knowledge: None,
+        knowledge: crate::knowledge::stale_chunks(&state).await,
         outbox: None,
         oidc: state.cfg.oidc.is_some(),
     }))

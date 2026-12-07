@@ -30,6 +30,15 @@ pub struct Problem {
     /// Present only for validation problems.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub errors: Vec<FieldError>,
+    /// Confirmation flow (`action.confirmation_required`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run_id: Option<String>,
+    /// One-time confirm token (`cfm_…`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirm_token: Option<String>,
+    /// Short human summary for the confirm dialog.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
 }
 
 impl Problem {
@@ -50,6 +59,9 @@ impl Problem {
             detail: detail.into(),
             request_id: request_id.into(),
             errors: Vec::new(),
+            run_id: None,
+            confirm_token: None,
+            summary: None,
         }
     }
 }
@@ -68,6 +80,9 @@ mod tests {
             code: "validation.failed".into(),
             detail: "2 fields are invalid.".into(),
             request_id: "0193a8f0-…".into(),
+            run_id: None,
+            confirm_token: None,
+            summary: None,
             errors: vec![
                 FieldError {
                     pointer: "/number".into(),

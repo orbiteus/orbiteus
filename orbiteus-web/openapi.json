@@ -1,0 +1,545 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Instance", "version": "2.0.0" },
+  "paths": {
+    "/api/v2/branding": {
+      "get": {
+        "operationId": "getBranding",
+        "responses": {
+          "200": {
+            "description": "identity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Branding" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/oidc/config": {
+      "get": {
+        "operationId": "oidcConfig",
+        "responses": {
+          "200": {
+            "description": "flag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "enabled": { "type": "boolean" } },
+                  "required": ["enabled"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "totp_code": { "type": "string" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginOk" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": { "204": { "description": "cleared" } }
+      }
+    },
+    "/api/v2/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "responses": { "204": { "description": "rotated" } }
+      }
+    },
+    "/api/v2/auth/me": {
+      "get": {
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "me",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Me" } }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchMe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": { "type": "string" },
+                  "timezone": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "me",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Me" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/password": {
+      "post": {
+        "operationId": "changePassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current_password", "new_password"],
+                "properties": {
+                  "current_password": { "type": "string" },
+                  "new_password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/api/v2/auth/totp/enroll": {
+      "post": {
+        "operationId": "totpEnroll",
+        "responses": {
+          "200": {
+            "description": "secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret_base32": { "type": "string" },
+                    "otpauth_url": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/totp/confirm": {
+      "post": {
+        "operationId": "totpConfirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "code": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "codes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recovery_codes": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/totp/disable": {
+      "post": {
+        "operationId": "totpDisable",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "code": { "type": "string" }, "password": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/api/v2/auth/tokens": {
+      "get": {
+        "operationId": "listTokens",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/TokenListed" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "expires_in_days": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "once",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TokenCreated" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/tokens/{id}": {
+      "delete": {
+        "operationId": "revokeToken",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/api/v2/auth/oauth-grants": {
+      "get": {
+        "operationId": "listOauthGrants",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/OauthGrant" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/oauth-grants/{id}": {
+      "delete": {
+        "operationId": "revokeOauthGrant",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/api/v2/actions/{action_id}": {
+      "post": {
+        "operationId": "invokeAction",
+        "parameters": [
+          { "name": "action_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input": { "type": "object", "additionalProperties": true },
+                  "confirm_token": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/admin/users": {
+      "get": {
+        "operationId": "listUsers",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUser",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UserCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/User" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/admin/users/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "operationId": "getUser",
+        "responses": {
+          "200": {
+            "description": "user",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/User" } }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchUser",
+        "parameters": [
+          { "name": "If-Match", "in": "header", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UserPatch" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "user",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/User" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/admin/audit": {
+      "get": {
+        "operationId": "listAudit",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/v2/admin/connectors": {
+      "get": {
+        "operationId": "listConnectors",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        }
+      }
+    },
+    "/api/v2/system/status": {
+      "get": {
+        "operationId": "systemStatus",
+        "responses": {
+          "200": {
+            "description": "tiles",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/v2/objects/{module}/{object}": {
+      "parameters": [
+        { "name": "module", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "object", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "operationId": "listObjects",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "type": "object" } },
+                    "total": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Branding": {
+        "type": "object",
+        "required": ["name", "slug", "accent", "show_engine_badge", "logo_url"],
+        "properties": {
+          "name": { "type": "string" },
+          "slug": { "type": "string" },
+          "accent": { "type": "string" },
+          "show_engine_badge": { "type": "boolean" },
+          "logo_url": { "type": "string" }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string" },
+          "name": { "type": "string" },
+          "roles": { "type": "array", "items": { "type": "string" } },
+          "is_superadmin": { "type": "boolean" },
+          "language": { "type": "string" },
+          "timezone": { "type": "string" },
+          "tenant": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "slug": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        }
+      },
+      "LoginOk": {
+        "type": "object",
+        "properties": {
+          "requires_totp": { "type": "boolean" },
+          "user": { "$ref": "#/components/schemas/Me" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string" },
+          "name": { "type": "string" },
+          "active": { "type": "boolean" },
+          "roles": { "type": "array", "items": { "type": "string" } },
+          "language": { "type": "string" },
+          "timezone": { "type": "string" },
+          "etag": { "type": "string" }
+        }
+      },
+      "UserCreate": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" },
+          "name": { "type": "string" },
+          "password": { "type": "string" },
+          "roles": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "UserPatch": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "language": { "type": "string" },
+          "timezone": { "type": "string" },
+          "active": { "type": "boolean" }
+        }
+      },
+      "TokenListed": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "prefix": { "type": "string" },
+          "created_at": { "type": "string" }
+        }
+      },
+      "TokenCreated": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "token": { "type": "string" },
+          "prefix": { "type": "string" }
+        }
+      },
+      "OauthGrant": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "client_id": { "type": "string" },
+          "client_name": { "type": "string" },
+          "created_at": { "type": "string" }
+        }
+      }
+    }
+  }
+}

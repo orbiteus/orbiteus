@@ -1,11 +1,19 @@
+//! Files, chunking, embeddings, search (T27).
+
 #![forbid(unsafe_code)]
 
-//! Files, chunking, embeddings, search. Filled in T16.
+mod chunk;
+mod embed;
+mod error;
+mod extract;
+mod files;
+mod ingest;
+mod search;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use chunk::{chunk, normalize, token_estimate};
+pub use embed::{configured, embed_texts};
+pub use error::KnowledgeError;
+pub use extract::{extract, resolve_mime};
+pub use files::{FileRef, LocalFileStore, ensure_root};
+pub use ingest::{embed_record, enqueue_ingest, fail_doc, ingest, IngestResult};
+pub use search::{SearchHit, SearchOut, search, search_records, stale_chunk_count};

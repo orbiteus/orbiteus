@@ -2,7 +2,8 @@
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::IntoResponse;
 use orbiteus_auth::password::{SSO_HASH, hash_password};
 use orbiteus_core::{FieldError, new_id};
 use orbiteus_store::audit::{AuditEntry, Outcome, record_standalone};
@@ -30,6 +31,7 @@ pub struct UserOut {
     sso_only: bool,
     last_login_at: Option<String>,
     created_at: String,
+    etag: String,
 }
 
 #[derive(Deserialize)]
@@ -89,10 +91,9 @@ pub async fn get_user(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
     Path(id): Path<Uuid>,
-) -> Result<Json<UserOut>, ApiError> {
-    load_user(&state, user.principal.tenant_id, id)
-        .await
-        .map(Json)
+) -> Result<impl IntoResponse, ApiError> {
+    let out = load_user(&state, user.principal.tenant_id, id).await?;
+    Ok(user_with_etag(out))
 }
 
 /// `POST /api/v2/admin/users`.
@@ -184,9 +185,19 @@ pub async fn patch_user(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
     Path(id): Path<Uuid>,
+    headers: HeaderMap,
     Json(body): Json<PatchBody>,
-) -> Result<Json<UserOut>, ApiError> {
+) -> Result<impl IntoResponse, ApiError> {
     let existing = load_user(&state, admin.principal.tenant_id, id).await?;
+    if let Some(expected) = if_match(&headers)? {
+        let current = orbiteus_store::objects::parse_etag(&existing.etag)
+            .ok_or_else(|| ApiError::Internal("user etag".into()))?;
+        if expected != current {
+            return Err(ApiError::Precondition {
+                etag: existing.etag,
+            });
+        }
+    }
     if body.active == Some(false) && id == admin.principal.user_id {
         return Err(ApiError::Validation(vec![FieldError {
             pointer: "/active".into(),
@@ -241,6 +252,13 @@ pub async fn patch_user(
         .execute(&state.sqlx)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
+        sqlx::query(
+            "UPDATE kernel_oauth_grants SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+        )
+        .bind(id)
+        .execute(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     }
     record_standalone(
         &state.sqlx,
@@ -257,9 +275,26 @@ pub async fn patch_user(
     )
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
-    load_user(&state, admin.principal.tenant_id, id)
-        .await
-        .map(Json)
+    Ok(user_with_etag(
+        load_user(&state, admin.principal.tenant_id, id).await?,
+    ))
+}
+
+fn if_match(headers: &HeaderMap) -> Result<Option<time::OffsetDateTime>, ApiError> {
+    let Some(v) = headers.get(header::IF_MATCH) else {
+        return Ok(None);
+    };
+    let s = v
+        .to_str()
+        .map_err(|_| ApiError::Query("If-Match is not valid".into()))?;
+    orbiteus_store::objects::parse_etag(s)
+        .ok_or_else(|| ApiError::Query("If-Match is not a valid ETag".into()))
+        .map(Some)
+}
+
+fn user_with_etag(out: UserOut) -> impl IntoResponse {
+    let etag = out.etag.clone();
+    ([(header::ETAG, etag)], Json(out))
 }
 
 /// `PUT /api/v2/admin/users/{id}/roles`.
@@ -319,7 +354,7 @@ async fn load_user(state: &AppState, tenant: Uuid, id: Uuid) -> Result<UserOut, 
     let row = sqlx::query(
         r#"
         SELECT id, email, name, active, is_superadmin, language, timezone, totp_enabled,
-               password_hash, last_login_at, created_at
+               password_hash, last_login_at, created_at, updated_at
         FROM kernel_users WHERE id = $1 AND tenant_id = $2
         "#,
     )
@@ -334,6 +369,9 @@ async fn load_user(state: &AppState, tenant: Uuid, id: Uuid) -> Result<UserOut, 
         .map_err(|e| ApiError::Internal(e.to_string()))?;
     let created: OffsetDateTime = row
         .try_get("created_at")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let updated: OffsetDateTime = row
+        .try_get("updated_at")
         .map_err(|e| ApiError::Internal(e.to_string()))?;
     let last: Option<OffsetDateTime> = row
         .try_get("last_login_at")
@@ -377,5 +415,6 @@ async fn load_user(state: &AppState, tenant: Uuid, id: Uuid) -> Result<UserOut, 
         created_at: created
             .format(&Rfc3339)
             .map_err(|e| ApiError::Internal(e.to_string()))?,
+        etag: orbiteus_store::objects::etag_of(updated),
     })
 }

@@ -7,6 +7,8 @@ use orbiteus_core::Config;
 const AT: &str = "orb_at";
 const RT: &str = "orb_rt";
 const CSRF: &str = "orb_csrf";
+const OIDC: &str = "orb_oidc";
+const OIDC_PATH: &str = "/api/v2/auth/oidc";
 
 /// Attach the three session cookies.
 pub fn set_session(
@@ -29,6 +31,30 @@ pub fn set_session(
             secure,
         ))
         .add(build(CSRF, csrf.to_string(), "/", false, rt_age, secure))
+}
+
+/// Pending OIDC login (HttpOnly, 10 minutes).
+pub fn set_oidc(jar: CookieJar, cfg: &Config, value: String) -> CookieJar {
+    jar.add(build(
+        OIDC,
+        value,
+        OIDC_PATH,
+        true,
+        CookieDuration::seconds(600),
+        cfg.cookie_secure,
+    ))
+}
+
+/// Expire the OIDC pending cookie.
+pub fn clear_oidc(jar: CookieJar, cfg: &Config) -> CookieJar {
+    jar.add(build(
+        OIDC,
+        String::new(),
+        OIDC_PATH,
+        true,
+        CookieDuration::ZERO,
+        cfg.cookie_secure,
+    ))
 }
 
 /// Expire the three cookies.
