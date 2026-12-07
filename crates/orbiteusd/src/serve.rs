@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use anyhow::{Context, bail};
+use anyhow::{Context as _, bail};
 use orbiteus_core::Config;
 use orbiteus_http::{AppState, connect_redis, router};
-use orbiteus_store::migrate::{self as store_migrate, MigrationDirs};
+use orbiteus_store::migrate::{self as store_migrate};
 use tracing_subscriber::EnvFilter;
 
 use crate::bootstrap;
@@ -24,7 +24,7 @@ pub fn init_tracing(cfg: &Config) {
 pub async fn migrate(cfg: &Config) -> anyhow::Result<()> {
     let pool =
         orbiteus_store::connect_sqlx(&cfg.database_url, cfg.database_max_connections).await?;
-    let dirs = MigrationDirs::from_crate_dir();
+    let dirs = crate::modules_check::dirs_for(cfg).context("modules")?;
     let report = store_migrate::run(&pool, &dirs).await?;
     tracing::info!(applied = report.applied.len(), "migrate finished");
     for row in &report.applied {
@@ -48,7 +48,7 @@ pub fn refuse_if_pending(pending: usize) -> anyhow::Result<()> {
 pub async fn run(cfg: Config) -> anyhow::Result<()> {
     let sqlx =
         orbiteus_store::connect_sqlx(&cfg.database_url, cfg.database_max_connections).await?;
-    let dirs = MigrationDirs::from_crate_dir();
+    let dirs = crate::modules_check::dirs_for(&cfg).context("modules")?;
     let pending = store_migrate::pending(&sqlx, &dirs).await?;
     refuse_if_pending(pending.len())?;
     let db = orbiteus_store::connect_sea(&cfg.database_url, cfg.database_max_connections).await?;

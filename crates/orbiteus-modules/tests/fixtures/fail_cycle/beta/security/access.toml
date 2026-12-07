@@ -1,0 +1,8 @@
+[[role]]
+code  = "beta.clerk"
+title = "Clerk"
+
+[[grant]]
+role   = "beta.clerk"
+object = "beta.item"
+ops    = ["read", "create", "update"]

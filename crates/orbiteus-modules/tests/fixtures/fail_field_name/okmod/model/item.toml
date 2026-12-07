@@ -1,0 +1,18 @@
+object       = "item"
+label        = "Item"
+description  = "A thing."
+title_field  = "number"
+default_sort = "-created_at"
+
+[[field]]
+name       = "number"
+type       = "string"
+label      = "Number"
+required   = true
+unique     = true
+max_length = 64
+searchable = true
+
+[[field]]
+name = "id"
+type = "string"

@@ -1,11 +1,17 @@
+//! Parse and validate module TOML (`deny_unknown_fields`).
+
 #![forbid(unsafe_code)]
 
-//! Parse and validate module TOML. Filled in T08.
+mod error;
+mod parse;
+mod registry;
+mod types;
+mod validate;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use error::ModuleError;
+pub use registry::ModuleRegistry;
+pub use types::{
+    AccessFile, ActionDef, ConnectorMapping, FieldDef, FieldType, ModuleManifest, ObjectModel,
+    postgres_udt,
+};
+pub use validate::{LoadedModule, system_columns, table_name};

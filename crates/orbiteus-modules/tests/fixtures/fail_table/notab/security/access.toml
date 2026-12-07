@@ -1,0 +1,8 @@
+[[role]]
+code  = "notab.clerk"
+title = "Clerk"
+
+[[grant]]
+role   = "notab.clerk"
+object = "notab.item"
+ops    = ["read", "create", "update"]

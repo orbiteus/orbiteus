@@ -33,7 +33,7 @@ enum Command {
     },
     /// Apply kernel migrations.
     Migrate,
-    /// Validate modules (stub until T08).
+    /// Validate modules (TOML + object tables).
     Check,
     /// Serve HTTP + background loops.
     Serve,
@@ -74,10 +74,7 @@ async fn main() -> anyhow::Result<()> {
             serve::init_tracing(&cfg);
             serve::migrate(&cfg).await
         }
-        Command::Check => {
-            println!("check: ok (module validation lands in T08)");
-            Ok(())
-        }
+        Command::Check => orbiteusd::modules_check::run().await,
         Command::Serve => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             serve::init_tracing(&cfg);

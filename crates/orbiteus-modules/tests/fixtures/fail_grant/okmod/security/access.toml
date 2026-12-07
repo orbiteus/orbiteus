@@ -1,0 +1,8 @@
+[[role]]
+code  = "okmod.clerk"
+title = "Clerk"
+
+[[grant]]
+role   = "okmod.clerk"
+object = "okmod.nope"
+ops    = ["read", "create", "update"]

@@ -1,0 +1,13 @@
+[[action]]
+id          = "alpha.list_items"
+title       = "List items"
+description = "Lists items."
+runtime     = "rust"
+handler     = "builtin:search"
+object      = "alpha.item"
+requires    = ["alpha.item:read"]
+confirm     = false
+
+[action.input_schema]
+type = "object"
+additionalProperties = false

@@ -1,6 +1,6 @@
 # 44 — Implementation tracker (100% of 2.0.0)
 
-**This is the board.** Specs stay in 00–43 and ADRs 0025–0039. Cards stay
+**This is the board.** Specs stay in 00–45 and ADRs 0025–0040. Cards stay
 in [32](./32-implementation-plan.md). **Here** we mark work **done**.
 
 How to tick:
@@ -102,9 +102,9 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T08–T12 — Modules, RBAC, objects  · spec 18, 19, 21, 17, 22, 23
 
-- [ ] **T08.1** Parse `module.toml`, `model/*.toml`, `access.toml`, `actions.toml`
-- [ ] **T08.2** Registry topological order + validations 1–6
-- [ ] **T08.3** `orbiteusd check`
+- [x] **T08.1** Parse `module.toml`, `model/*.toml`, `access.toml`, `actions.toml`
+- [x] **T08.2** Registry topological order + validations 1–6
+- [x] **T08.3** `orbiteusd check`
 - [ ] **T09.1** `PolicySet`, `can`, `row_filter` SQL
 - [ ] **T09.2** Role cache + Redis invalidation
 - [ ] **T09.3** `kernel.admin`; deactivate user revokes sessions/PATs
@@ -130,7 +130,7 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [ ] **T14.2** `mail.send` lettre; empty SMTP ⇒ log
 - [ ] **T14.3** Audit prune CLI + daily job
 - [ ] **T15.1** `module:` Rust handlers; no Python
-- [ ] **T16.1** `http_json` connector + secrets AES-GCM
+- [ ] **T16.1** `http_json` connector + secrets AES-GCM; outbound rustls hybrid KEM (aws-lc-rs, not ring)
 - [ ] **T16.2** Sync scheduler Redis lock
 - [ ] **T16.3** `/admin/connectors*` API
 - [ ] **T16.4** `rotate-secrets`
@@ -242,6 +242,8 @@ and on a server.
 - [ ] **T24.7** `docker compose top` has no python
 - [ ] **T24.8** E2E job against this compose
 - [ ] **T24.9** Backup/restore drill of Postgres **and** files volume (36)
+- [ ] **T24.10** nginx TLS 1.3 hybrid `X25519MLKEM768` (OpenSSL ≥ 3.5); handshake test
+- [ ] **T24.11** `orbiteusd` image builds aws-lc-rs; `cargo tree` has no rustls `ring` provider
 
 ---
 

@@ -51,6 +51,12 @@ impl MigrationDirs {
         }
         Self::kernel_only("/usr/share/orbiteus/migrations")
     }
+
+    /// Attach module SQL directories (dependency order).
+    pub fn with_modules(mut self, modules: Vec<(String, PathBuf)>) -> Self {
+        self.modules = modules;
+        self
+    }
 }
 
 /// One applied (or would-apply) file.

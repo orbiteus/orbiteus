@@ -58,6 +58,7 @@ LLM server. `anyhow` is allowed in tests.
 | SSO | the cases in task T28 ([32-implementation-plan.md](./32-implementation-plan.md)) — mock OIDC provider in `test-support` |
 | Operations | `init`, `create-tenant`, `rotate-secrets`, `audit prune` CLI integration tests |
 | White-label | `app.toml` / `ORB_APP_NAME` on OpenAPI title, public `/branding`, MCP `serverInfo.name`; production without identity ⇒ startup error ([40](./40-white-label.md)) |
+| PQC | rustls aws-lc-rs not `ring`; nginx/OpenSSL ≥ 3.5; handshake group `X25519MLKEM768` ([45](./45-pqc.md)) |
 | Parity (1.x) | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files; agents use a mock LLM server in `test-support` |
 
 ## Frontend
@@ -119,7 +120,17 @@ cargo test -p orbiteus-http -p orbiteusd -- --nocapture
 | `refuse_serve_when_pending` / `pending_then_refuse` | same | `serve` gate: pending SQL ⇒ error; after migrate ⇒ ok |
 | `create_tenant_rejects_invalid_and_duplicate` | same | slug regex + unique slug |
 | `bootstrap_creates_admin_once` | same | `ORB_BOOTSTRAP_*` inserts one admin; second serve is a no-op |
-| `check_subcommand_ok` | same | `orbiteusd check` exits 0 (T08 stub) |
+| `check_subcommand_ok` | same | `orbiteusd check` exits 0 (`check: ok`) |
+
+## T08 — module loader
+
+| Test | File | Must prove |
+|------|------|------------|
+| `valid_fixture_loads_topo` | `orbiteus-modules/tests/t08_modules.rs` | valid TOML loads; order is dependency order |
+| `fail_name_mismatch` … `fail_python` | same | each rule 1–2, 4–6 has a precise error |
+| `fail_unknown_key` | same | `deny_unknown_fields` |
+| `check_tables_valid_and_missing` | `orbiteusd/tests/t08_check.rs` | rule 3: columns match; missing `m_*` ⇒ error |
+| `check_ok_empty_modules_without_db` | same | empty `ORB_MODULES_PATH` ⇒ `check: ok (0 modules)` |
 | `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
 | `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs |
 | `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |
