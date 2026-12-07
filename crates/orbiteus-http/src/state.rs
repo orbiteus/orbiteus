@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use orbiteus_core::Config;
+use orbiteus_modules::ModuleRegistry;
 use orbiteus_rbac::{PolicySet, RoleCache};
 use redis::aio::ConnectionManager;
 use sea_orm::DatabaseConnection;
@@ -27,6 +28,8 @@ pub struct AppState {
     pub policies: Arc<PolicySet>,
     /// User role cache.
     pub role_cache: Arc<RoleCache>,
+    /// Loaded modules (empty in kernel-only tests).
+    pub registry: Arc<ModuleRegistry>,
 }
 
 impl AppState {
@@ -37,7 +40,21 @@ impl AppState {
         sqlx: PgPool,
         redis: ConnectionManager,
     ) -> Self {
-        let policies = Arc::new(PolicySet::kernel_only());
+        Self::with_registry(cfg, db, sqlx, redis, Arc::new(ModuleRegistry::default()))
+    }
+
+    /// State with a loaded module registry and compiled grants.
+    pub fn with_registry(
+        cfg: Arc<Config>,
+        db: DatabaseConnection,
+        sqlx: PgPool,
+        redis: ConnectionManager,
+        registry: Arc<ModuleRegistry>,
+    ) -> Self {
+        let policies = Arc::new(
+            PolicySet::from_registry(registry.as_ref())
+                .unwrap_or_else(|_| PolicySet::kernel_only()),
+        );
         let role_cache = Arc::new(RoleCache::new(
             sqlx.clone(),
             redis.clone(),
@@ -50,6 +67,7 @@ impl AppState {
             redis,
             policies,
             role_cache,
+            registry,
         }
     }
 }

@@ -7,6 +7,7 @@ pub mod db;
 pub mod error;
 pub mod idempotency;
 pub mod migrate;
+pub mod objects;
 pub mod outbox;
 
 pub use audit::{AuditEntry, Outcome, record, record_standalone};

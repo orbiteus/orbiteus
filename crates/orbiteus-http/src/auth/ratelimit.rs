@@ -22,16 +22,21 @@ return n
 
 /// Client IP for login buckets.
 pub fn client_ip(parts: &Parts, trusted_proxies: &[String]) -> String {
-    let peer = parts
-        .extensions
+    client_ip_from_headers(&parts.headers, &parts.extensions, trusted_proxies)
+}
+
+/// Same as `client_ip` without `Parts`.
+pub fn client_ip_from_headers(
+    headers: &axum::http::HeaderMap,
+    extensions: &axum::http::Extensions,
+    trusted_proxies: &[String],
+) -> String {
+    let peer = extensions
         .get::<ConnectInfo<SocketAddr>>()
         .map(|c| c.0.ip());
     let peer = peer.unwrap_or_else(|| IpAddr::from([127, 0, 0, 1]));
     if peer_trusted(peer, trusted_proxies)
-        && let Some(xff) = parts
-            .headers
-            .get("x-forwarded-for")
-            .and_then(|v| v.to_str().ok())
+        && let Some(xff) = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok())
     {
         let first = xff.split(',').next().unwrap_or("").trim();
         if !first.is_empty() {
@@ -109,5 +114,6 @@ async fn incr_expire(
 /// Login: 10/email/min and 30/IP/min.
 pub async fn login_buckets(state: &AppState, email: &str, ip: &str) -> Result<(), ApiError> {
     hit(state, "login_email", &email.to_lowercase(), 10, 60).await?;
-    hit(state, "login_ip", ip, 30, 60).await
+    hit(state, "login_ip", ip, 30, 60).await?;
+    hit(state, "ip", ip, 120, 60).await
 }

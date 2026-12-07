@@ -26,6 +26,17 @@ pub enum ApiError {
     Csrf,
     /// 403 — missing permission.
     Forbidden,
+    /// 400 — list query.
+    Query(String),
+    /// 412 — stale If-Match.
+    Precondition {
+        /// Current ETag.
+        etag: String,
+    },
+    /// 409 — Idempotency-Key reused with another body.
+    IdempotencyConflict,
+    /// 409 — same key still running.
+    IdempotencyInProgress,
     /// 429 — rate bucket exhausted.
     RateLimited {
         /// Seconds until the window ends.
@@ -117,7 +128,7 @@ impl ApiError {
             Self::Forbidden => (
                 StatusCode::FORBIDDEN,
                 Problem::new(
-                    "rbac.denied",
+                    "rbac.forbidden",
                     "Forbidden",
                     403,
                     "You do not have permission for this operation.",
@@ -141,6 +152,40 @@ impl ApiError {
                     "Not ready",
                     503,
                     "A dependency is down.",
+                    request_id,
+                ),
+            ),
+            Self::Query(detail) => (
+                StatusCode::BAD_REQUEST,
+                Problem::new("validation.query", "Invalid query", 400, detail, request_id),
+            ),
+            Self::Precondition { .. } => (
+                StatusCode::PRECONDITION_FAILED,
+                Problem::new(
+                    "precondition.failed",
+                    "Precondition failed",
+                    412,
+                    "If-Match does not match the current ETag.",
+                    request_id,
+                ),
+            ),
+            Self::IdempotencyConflict => (
+                StatusCode::CONFLICT,
+                Problem::new(
+                    "idempotency.conflict",
+                    "Idempotency conflict",
+                    409,
+                    "Idempotency-Key was reused with a different request.",
+                    request_id,
+                ),
+            ),
+            Self::IdempotencyInProgress => (
+                StatusCode::CONFLICT,
+                Problem::new(
+                    "idempotency.in_progress",
+                    "Idempotency in progress",
+                    409,
+                    "The original request with this key is still running.",
                     request_id,
                 ),
             ),
@@ -172,12 +217,21 @@ impl IntoResponse for ApiError {
             _ => None,
         };
         let request_id = "unknown";
+        let etag = match &self {
+            Self::Precondition { etag } => Some(etag.clone()),
+            _ => None,
+        };
         let (status, problem) = self.problem(request_id);
         let mut res = (status, Json(problem)).into_response();
         res.headers_mut().insert(
             header::CONTENT_TYPE,
             HeaderValue::from_static("application/problem+json"),
         );
+        if let Some(tag) = etag
+            && let Ok(v) = HeaderValue::from_str(&tag)
+        {
+            res.headers_mut().insert(header::ETAG, v);
+        }
         if let Some(secs) = retry_after
             && let Ok(v) = HeaderValue::from_str(&secs.to_string())
         {

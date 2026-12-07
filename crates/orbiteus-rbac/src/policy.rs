@@ -6,8 +6,8 @@ use orbiteus_core::Principal;
 use orbiteus_modules::ModuleRegistry;
 
 use crate::error::RbacError;
-use crate::filter::{Filter, RowFilter, SqlFrag, and_sql, compile_clause, eval_and, or_sql};
-use crate::op::{Op, OpSet};
+use crate::filter::{Filter, RowFilter, and_sql, compile_clause, eval_and, or_sql};
+use crate::op::{Op, OpSet, Scope};
 
 /// Compiled grants and rules (immutable after boot).
 #[derive(Debug, Clone, Default)]
@@ -98,16 +98,10 @@ impl PolicySet {
         principal.is_superadmin || roles.iter().any(|r| r == "kernel.admin")
     }
 
-    /// Chapter 21 `row_filter`.
-    pub fn row_filter(
-        &self,
-        principal: &Principal,
-        roles: &[String],
-        object: &str,
-        op: Op,
-    ) -> RowFilter {
+    /// Structured scope for SQL builders.
+    pub fn scope(&self, principal: &Principal, roles: &[String], object: &str, op: Op) -> Scope {
         if principal.is_superadmin {
-            return RowFilter::Unrestricted;
+            return Scope::Unrestricted;
         }
         let allowed: Vec<&String> = roles
             .iter()
@@ -118,9 +112,9 @@ impl PolicySet {
             })
             .collect();
         if allowed.is_empty() {
-            return RowFilter::Deny;
+            return Scope::Deny;
         }
-        let mut branches: Vec<SqlFrag> = Vec::new();
+        let mut branches: Vec<Vec<Filter>> = Vec::new();
         for r in allowed {
             let rs = self
                 .rules
@@ -128,13 +122,31 @@ impl PolicySet {
                 .cloned()
                 .unwrap_or_default();
             if rs.is_empty() {
-                return RowFilter::Unrestricted;
+                return Scope::Unrestricted;
             }
-            for filters in rs {
-                branches.push(and_sql(&filters, principal, roles));
-            }
+            branches.extend(rs);
         }
-        RowFilter::Sql(or_sql(branches))
+        Scope::Restricted(branches)
+    }
+
+    /// Chapter 21 `row_filter`.
+    pub fn row_filter(
+        &self,
+        principal: &Principal,
+        roles: &[String],
+        object: &str,
+        op: Op,
+    ) -> RowFilter {
+        match self.scope(principal, roles, object, op) {
+            Scope::Unrestricted => RowFilter::Unrestricted,
+            Scope::Deny => RowFilter::Deny,
+            Scope::Restricted(branches) => RowFilter::Sql(or_sql(
+                branches
+                    .into_iter()
+                    .map(|f| and_sql(&f, principal, roles))
+                    .collect(),
+            )),
+        }
     }
 
     /// Create/update payload must stay in scope.

@@ -5,6 +5,8 @@ use std::sync::Arc;
 use anyhow::{Context as _, bail};
 use orbiteus_core::Config;
 use orbiteus_http::{AppState, connect_redis, router};
+use orbiteus_modules::ModuleRegistry;
+use orbiteus_rbac::PolicySet;
 use orbiteus_store::migrate::{self as store_migrate};
 use tracing_subscriber::EnvFilter;
 
@@ -56,7 +58,20 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
         .await
         .with_context(|| format!("redis {}", cfg.redis_url))?;
     bootstrap::maybe_bootstrap(&cfg, &sqlx).await?;
-    let state = AppState::with_pools(Arc::new(cfg.clone()), db, sqlx, redis);
+    let registry = ModuleRegistry::load(&cfg.modules_path, cfg.modules_enabled.as_deref())
+        .context("load modules")?;
+    let _ = PolicySet::from_registry(&registry).context("compile rbac")?;
+    let sqlx_cleanup = sqlx.clone();
+    let state = AppState::with_registry(Arc::new(cfg.clone()), db, sqlx, redis, Arc::new(registry));
+    tokio::spawn(async move {
+        let mut iv = tokio::time::interval(std::time::Duration::from_secs(3600));
+        loop {
+            iv.tick().await;
+            if let Err(e) = orbiteus_store::idempotency::cleanup_expired(&sqlx_cleanup).await {
+                tracing::warn!(error = %e, "idempotency cleanup failed");
+            }
+        }
+    });
     let app = router(state);
     let listener = tokio::net::TcpListener::bind(&cfg.bind)
         .await

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use crate::error::ModuleError;
 use crate::parse::{ParsedModule, parse_modules_dir};
+use crate::types::ObjectModel;
 use crate::validate::{self, LoadedModule};
 
 /// Parsed modules in dependency order.
@@ -77,6 +78,13 @@ impl ModuleRegistry {
             order,
             modules: loaded,
         })
+    }
+
+    /// Lookup `module` / `object`.
+    pub fn object(&self, module: &str, object: &str) -> Option<(&LoadedModule, &ObjectModel)> {
+        let m = self.modules.get(module)?;
+        let model = m.models.iter().find(|o| o.object == object)?;
+        Some((m, model))
     }
 
     /// `(module name, migrations dir)` in topo order.

@@ -20,6 +20,10 @@ use crate::auth::{
 use crate::error::ApiError;
 use crate::health::{live, ready};
 use crate::metrics::metrics;
+use crate::objects::{
+    create_object, delete_object, get_object, list_objects, patch_object, schema_objects,
+};
+use crate::openapi::openapi_json;
 use crate::state::AppState;
 use crate::status::system_status;
 
@@ -62,6 +66,16 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v2/admin/roles", get(list_roles))
         .route("/api/v2/admin/settings", get(get_settings))
         .route("/api/v2/admin/settings/{key}", put(put_setting))
+        .route("/api/v2/schema/objects", get(schema_objects))
+        .route("/api/v2/openapi.json", get(openapi_json))
+        .route(
+            "/api/v2/objects/{module}/{object}",
+            get(list_objects).post(create_object),
+        )
+        .route(
+            "/api/v2/objects/{module}/{object}/{id}",
+            get(get_object).patch(patch_object).delete(delete_object),
+        )
         .fallback(not_found)
         .with_state(state)
         .layer(middleware::from_fn(csrf_middleware))

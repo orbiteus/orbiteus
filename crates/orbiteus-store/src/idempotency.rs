@@ -110,3 +110,13 @@ pub async fn delete_key(
     .await?;
     Ok(())
 }
+
+/// Drop keys older than 24 h (hourly job).
+pub async fn cleanup_expired(pool: &sqlx::PgPool) -> Result<u64, StoreError> {
+    let res = sqlx::query(
+        "DELETE FROM kernel_idempotency WHERE created_at < now() - interval '24 hours'",
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected())
+}

@@ -19,6 +19,7 @@ orbiteus-auth = { workspace = true }
 orbiteus-core = { workspace = true }
 orbiteus-http = { workspace = true }
 orbiteus-modules = { workspace = true }
+orbiteus-rbac = { workspace = true }
 orbiteus-store = { workspace = true }
 secrecy.workspace = true
 sqlx.workspace = true

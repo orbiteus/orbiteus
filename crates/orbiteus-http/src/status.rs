@@ -55,7 +55,17 @@ pub async fn system_status(State(state): State<AppState>) -> Result<Json<StatusB
     };
     Ok(Json(StatusBody {
         version: env!("CARGO_PKG_VERSION"),
-        modules: Vec::new(),
+        modules: state
+            .registry
+            .order
+            .iter()
+            .filter_map(|n| {
+                state.registry.modules.get(n).map(|m| ModuleInfo {
+                    name: m.name.clone(),
+                    version: m.version.clone(),
+                })
+            })
+            .collect(),
         components: vec![
             Component {
                 id: "rust",

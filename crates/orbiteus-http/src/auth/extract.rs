@@ -48,16 +48,46 @@ impl FromRequestParts<AppState> for AuthUser {
                 return Err(ApiError::Unauthenticated);
             };
             if token.starts_with("orb_pat_") {
-                return resolve_pat(state, parts.uri.path(), token, request_id).await;
+                let user = resolve_pat(state, parts.uri.path(), token, request_id).await?;
+                charge_user(state, &user, parts.uri.path()).await?;
+                return Ok(user);
             }
-            return resolve_jwt(state, token, AuthMethod::Bearer, request_id).await;
+            let user = resolve_jwt(state, token, AuthMethod::Bearer, request_id).await?;
+            charge_user(state, &user, parts.uri.path()).await?;
+            return Ok(user);
         }
         let jar = CookieJar::from_headers(&parts.headers);
         let Some(c) = jar.get("orb_at") else {
             return Err(ApiError::Unauthenticated);
         };
-        resolve_jwt(state, c.value(), AuthMethod::Cookie, request_id).await
+        let user = resolve_jwt(state, c.value(), AuthMethod::Cookie, request_id).await?;
+        charge_user(state, &user, parts.uri.path()).await?;
+        Ok(user)
     }
+}
+
+async fn charge_user(state: &AppState, user: &AuthUser, path: &str) -> Result<(), ApiError> {
+    crate::auth::ratelimit::hit(state, "user", &user.principal.user_id.to_string(), 600, 60)
+        .await?;
+    crate::auth::ratelimit::hit(
+        state,
+        "tenant",
+        &user.principal.tenant_id.to_string(),
+        6000,
+        60,
+    )
+    .await?;
+    if path.starts_with("/mcp") {
+        crate::auth::ratelimit::hit(
+            state,
+            "mcp_user",
+            &user.principal.user_id.to_string(),
+            120,
+            60,
+        )
+        .await?;
+    }
+    Ok(())
 }
 
 impl FromRequestParts<AppState> for CookieSession {

@@ -307,5 +307,5 @@ async fn non_admin_forbidden() {
     let (cookie, _, app) = login_cookies(app, &email).await;
     let (st, json, _) = req(app, "GET", "/api/v2/admin/roles", None, &cookie, None).await;
     assert_eq!(st, StatusCode::FORBIDDEN, "{json}");
-    assert_eq!(json["code"], "rbac.denied");
+    assert_eq!(json["code"], "rbac.forbidden");
 }

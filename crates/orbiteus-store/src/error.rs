@@ -42,6 +42,18 @@ pub enum StoreError {
         /// Path that failed to parse.
         path: String,
     },
+    /// Identifier is not `[a-z][a-z0-9_]*`.
+    #[error("invalid identifier")]
+    InvalidIdent,
+    /// Unique constraint.
+    #[error("unique violation")]
+    Unique,
+    /// `If-Match` lost the race.
+    #[error("precondition failed")]
+    Precondition,
+    /// No matching row in this tenant/scope.
+    #[error("object row not found")]
+    ObjectNotFound,
 }
 
 /// sqlx transaction used by audit/outbox/idempotency.

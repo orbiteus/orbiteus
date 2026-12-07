@@ -41,6 +41,17 @@ impl Op {
     }
 }
 
+/// Row visibility after `can`.
+#[derive(Debug, Clone)]
+pub enum Scope {
+    /// Superadmin or a role with a bare grant.
+    Unrestricted,
+    /// No matching grant.
+    Deny,
+    /// OR of AND-clauses.
+    Restricted(Vec<Vec<crate::filter::Filter>>),
+}
+
 /// Bitset of ops.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct OpSet(u8);

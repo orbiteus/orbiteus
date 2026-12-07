@@ -10,6 +10,6 @@ mod policy;
 
 pub use cache::{INVALIDATE_CHANNEL, RoleCache};
 pub use error::RbacError;
-pub use filter::{RowFilter, SqlFrag, SqlValue};
-pub use op::{Op, OpSet};
+pub use filter::{Filter, FilterOp, FilterValue, RowFilter, SqlFrag, SqlValue};
+pub use op::{Op, OpSet, Scope};
 pub use policy::PolicySet;

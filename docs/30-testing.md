@@ -143,9 +143,28 @@ cargo test -p orbiteus-http -p orbiteusd -- --nocapture
 | `update_escape_scope_denied` | same | 21.7 |
 | `no_role_deny` | same | no grant ⇒ Deny (HTTP 403/404 in T10) |
 | `admin_users_roles_settings_and_deactivate` | `orbiteus-http/tests/t09_admin.rs` | `kernel.admin` list; cache after PUT roles; PAT revoked on deactivate; cannot self-deactivate |
-| `non_admin_forbidden` | same | 403 `rbac.denied` |
+| `non_admin_forbidden` | same | 403 `rbac.forbidden` |
 
-Remaining of 21: **1, 6, 8 → T10**; **9 → T13**. |
+Remaining of 21: **9 → T13**. |
+
+## T10 — generic objects
+
+| Test | File | Must prove |
+|------|------|------------|
+| `crud_query_etag_schema_and_rbac` | `orbiteus-http/tests/t10_objects.rs` | CRUD; every list operator; unknown/injection field 400 `validation.query`; unique 409; stale If-Match 412 and row unchanged; audit on update; schema lists `okmod.item`; clerk cannot delete (403); no-role list 403 / get 404; other-tenant superadmin get 404; soft-delete + `active=false` |
+
+## T11 — OpenAPI
+
+| Test | File | Must prove |
+|------|------|------------|
+| `openapi_31_has_okmod_paths_and_instance_title` | `orbiteus-http/tests/t11_openapi.rs` | `openapi: 3.1.0`; `info.title` = instance name; object + action paths |
+
+## T12 — idempotency and rate limits
+
+| Test | File | Must prove |
+|------|------|------------|
+| `idempotency_replay_conflict_and_in_progress` | `orbiteus-http/tests/t12_idempotency.rs` | replay header + same id; different body 409 `idempotency.conflict`; in-progress 409 |
+| `unauthenticated_rate_limit_returns_429` | same | 121st unauthenticated request 429 `Retry-After` |
 | `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
 | `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs |
 | `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |

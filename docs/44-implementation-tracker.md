@@ -108,15 +108,15 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T09.1** `PolicySet`, `can`, `row_filter` SQL
 - [x] **T09.2** Role cache + Redis invalidation
 - [x] **T09.3** `kernel.admin`; deactivate user revokes sessions/PATs
-- [ ] **T10.1** Generic CRUD `/api/v2/objects/{m}/{o}`
-- [ ] **T10.2** All query operators from 19
-- [ ] **T10.3** ETag / If-Match 412
-- [ ] **T10.4** Tenant isolation 404; audit per mutation
-- [ ] **T10.5** `/schema/objects`
-- [ ] **T10.6** Ten RBAC tests from 21 green
-- [ ] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name
-- [ ] **T12.1** Idempotency-Key
-- [ ] **T12.2** Rate limits; Redis down fail-open
+- [x] **T10.1** Generic CRUD `/api/v2/objects/{m}/{o}`
+- [x] **T10.2** All query operators from 19
+- [x] **T10.3** ETag / If-Match 412
+- [x] **T10.4** Tenant isolation 404; audit per mutation
+- [x] **T10.5** `/schema/objects`
+- [x] **T10.6** Ten RBAC tests from 21 green
+- [x] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name
+- [x] **T12.1** Idempotency-Key
+- [x] **T12.2** Rate limits; Redis down fail-open
 
 ---
 
