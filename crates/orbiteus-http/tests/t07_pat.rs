@@ -50,12 +50,12 @@ async fn state_with() -> AppState {
     migrate::run(&sqlx, &MigrationDirs::from_crate_dir())
         .await
         .expect("migrate");
-    AppState {
-        cfg: Arc::new(test_vars()),
-        db: orbiteus_store::connect_sea(&url, 5).await.expect("sea"),
+    AppState::with_pools(
+        Arc::new(test_vars()),
+        orbiteus_store::connect_sea(&url, 5).await.expect("sea"),
         sqlx,
-        redis: connect_redis(&redis_url()).await.expect("redis"),
-    }
+        connect_redis(&redis_url()).await.expect("redis"),
+    )
 }
 
 async fn seed_user(pool: &PgPool, email: &str) {

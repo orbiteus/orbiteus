@@ -1,11 +1,15 @@
+//! Compile and evaluate RBAC grants (chapter 21).
+
 #![forbid(unsafe_code)]
 
-//! Compile and evaluate RBAC grants. Filled in T05.
+mod cache;
+mod error;
+mod filter;
+mod op;
+mod policy;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use cache::{INVALIDATE_CHANNEL, RoleCache};
+pub use error::RbacError;
+pub use filter::{RowFilter, SqlFrag, SqlValue};
+pub use op::{Op, OpSet};
+pub use policy::PolicySet;

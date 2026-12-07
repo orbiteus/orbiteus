@@ -56,12 +56,7 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
         .await
         .with_context(|| format!("redis {}", cfg.redis_url))?;
     bootstrap::maybe_bootstrap(&cfg, &sqlx).await?;
-    let state = AppState {
-        cfg: Arc::new(cfg.clone()),
-        db,
-        sqlx,
-        redis,
-    };
+    let state = AppState::with_pools(Arc::new(cfg.clone()), db, sqlx, redis);
     let app = router(state);
     let listener = tokio::net::TcpListener::bind(&cfg.bind)
         .await

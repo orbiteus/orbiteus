@@ -131,6 +131,21 @@ cargo test -p orbiteus-http -p orbiteusd -- --nocapture
 | `fail_unknown_key` | same | `deny_unknown_fields` |
 | `check_tables_valid_and_missing` | `orbiteusd/tests/t08_check.rs` | rule 3: columns match; missing `m_*` ⇒ error |
 | `check_ok_empty_modules_without_db` | same | empty `ORB_MODULES_PATH` ⇒ `check: ok (0 modules)` |
+
+## T09 — RBAC
+
+| Test | File | Must prove |
+|------|------|------------|
+| `grant_no_rule_is_unrestricted` | `orbiteus-rbac` policy | 21.2 |
+| `own_rows_rule` | same | 21.3 SQL bind `$user_id` |
+| `unrestricted_role_wins` | same | 21.4 |
+| `two_rules_union` | same | 21.5 OR |
+| `update_escape_scope_denied` | same | 21.7 |
+| `no_role_deny` | same | no grant ⇒ Deny (HTTP 403/404 in T10) |
+| `admin_users_roles_settings_and_deactivate` | `orbiteus-http/tests/t09_admin.rs` | `kernel.admin` list; cache after PUT roles; PAT revoked on deactivate; cannot self-deactivate |
+| `non_admin_forbidden` | same | 403 `rbac.denied` |
+
+Remaining of 21: **1, 6, 8 → T10**; **9 → T13**. |
 | `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
 | `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs |
 | `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |

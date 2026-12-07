@@ -24,6 +24,8 @@ pub enum ApiError {
     SessionExpired,
     /// 403 — CSRF header missing or mismatch.
     Csrf,
+    /// 403 — missing permission.
+    Forbidden,
     /// 429 — rate bucket exhausted.
     RateLimited {
         /// Seconds until the window ends.
@@ -109,6 +111,16 @@ impl ApiError {
                     "CSRF failed",
                     403,
                     "X-CSRF-Token is missing or does not match.",
+                    request_id,
+                ),
+            ),
+            Self::Forbidden => (
+                StatusCode::FORBIDDEN,
+                Problem::new(
+                    "rbac.denied",
+                    "Forbidden",
+                    403,
+                    "You do not have permission for this operation.",
                     request_id,
                 ),
             ),

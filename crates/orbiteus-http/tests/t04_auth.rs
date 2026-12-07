@@ -59,12 +59,7 @@ async fn state_with(cfg: Config) -> AppState {
         .expect("migrate");
     let db = orbiteus_store::connect_sea(&url, 5).await.expect("sea");
     let redis = connect_redis(&redis_url()).await.expect("redis");
-    AppState {
-        cfg: Arc::new(cfg),
-        db,
-        sqlx,
-        redis,
-    }
+    AppState::with_pools(Arc::new(cfg), db, sqlx, redis)
 }
 
 async fn seed_user(pool: &PgPool, email: &str, password_hash: &str, active: bool) -> Uuid {

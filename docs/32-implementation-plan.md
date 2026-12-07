@@ -157,6 +157,9 @@ invalidation subscriber, `kernel.admin` role, `/admin/users*` (JSON shapes from 
 `/admin/roles`, `/admin/settings*`; deactivating a user revokes sessions and PATs.
 **Acceptance:** the 10 RBAC tests from 21 (some can be completed in T10 when objects exist —
 mark which in the MR).
+T09 covers 21.2, 21.3, 21.4, 21.5, 21.7 (unit) and 21.10 (role cache).
+T10: 21.1 list 403 / get 404, 21.6 cross-tenant 404, 21.8 superadmin tenant isolation.
+T13: 21.9 action missing permission.
 
 ### T10 — Generic object CRUD
 **Depends on:** T09  **Read:** 19, 17, 22

@@ -3,13 +3,16 @@
 use axum::Router;
 use axum::http::{HeaderName, HeaderValue, Request};
 use axum::middleware;
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use orbiteus_core::new_id;
 use tower_http::request_id::{
     MakeRequestId, PropagateRequestIdLayer, RequestId, SetRequestIdLayer,
 };
 use tower_http::trace::TraceLayer;
 
+use crate::admin::{
+    create_user, get_settings, get_user, list_roles, list_users, patch_user, put_roles, put_setting,
+};
 use crate::auth::{
     change_password, create_token, csrf_middleware, list_tokens, login, logout, me, refresh,
     revoke_token, totp_confirm, totp_disable, totp_enroll,
@@ -53,6 +56,12 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v2/auth/totp/disable", post(totp_disable))
         .route("/api/v2/auth/tokens", get(list_tokens).post(create_token))
         .route("/api/v2/auth/tokens/{id}", delete(revoke_token))
+        .route("/api/v2/admin/users", get(list_users).post(create_user))
+        .route("/api/v2/admin/users/{id}", get(get_user).patch(patch_user))
+        .route("/api/v2/admin/users/{id}/roles", put(put_roles))
+        .route("/api/v2/admin/roles", get(list_roles))
+        .route("/api/v2/admin/settings", get(get_settings))
+        .route("/api/v2/admin/settings/{key}", put(put_setting))
         .fallback(not_found)
         .with_state(state)
         .layer(middleware::from_fn(csrf_middleware))

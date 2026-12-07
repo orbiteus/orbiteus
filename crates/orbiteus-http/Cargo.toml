@@ -16,6 +16,7 @@ base64.workspace = true
 cookie = "0.18"
 orbiteus-auth = { workspace = true }
 orbiteus-core = { workspace = true }
+orbiteus-rbac = { workspace = true }
 orbiteus-store = { workspace = true }
 prometheus.workspace = true
 rand = { workspace = true, features = ["std", "sys_rng"] }

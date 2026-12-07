@@ -53,12 +53,7 @@ async fn state_ok() -> AppState {
         .expect("migrate");
     let db = orbiteus_store::connect_sea(&url, 5).await.expect("sea");
     let redis = connect_redis(&redis_url).await.expect("redis");
-    AppState {
-        cfg: Arc::new(cfg),
-        db,
-        sqlx,
-        redis,
-    }
+    AppState::with_pools(Arc::new(cfg), db, sqlx, redis)
 }
 
 #[tokio::test]
@@ -191,12 +186,7 @@ async fn ready_503_when_redis_stops_responding() {
         Ok(Ok(c)) => c,
         _ => return,
     };
-    let app = router(AppState {
-        cfg: Arc::new(cfg),
-        db,
-        sqlx,
-        redis,
-    });
+    let app = router(AppState::with_pools(Arc::new(cfg), db, sqlx, redis));
     let res = app
         .oneshot(
             Request::builder()

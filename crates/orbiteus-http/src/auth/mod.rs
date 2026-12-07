@@ -2,7 +2,7 @@
 
 mod cookies;
 mod csrf;
-mod extract;
+pub(crate) mod extract;
 mod handlers;
 mod login;
 mod meta;

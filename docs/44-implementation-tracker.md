@@ -105,9 +105,9 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T08.1** Parse `module.toml`, `model/*.toml`, `access.toml`, `actions.toml`
 - [x] **T08.2** Registry topological order + validations 1–6
 - [x] **T08.3** `orbiteusd check`
-- [ ] **T09.1** `PolicySet`, `can`, `row_filter` SQL
-- [ ] **T09.2** Role cache + Redis invalidation
-- [ ] **T09.3** `kernel.admin`; deactivate user revokes sessions/PATs
+- [x] **T09.1** `PolicySet`, `can`, `row_filter` SQL
+- [x] **T09.2** Role cache + Redis invalidation
+- [x] **T09.3** `kernel.admin`; deactivate user revokes sessions/PATs
 - [ ] **T10.1** Generic CRUD `/api/v2/objects/{m}/{o}`
 - [ ] **T10.2** All query operators from 19
 - [ ] **T10.3** ETag / If-Match 412
