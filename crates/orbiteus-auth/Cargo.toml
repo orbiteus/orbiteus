@@ -10,4 +10,24 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+argon2.workspace = true
+base64.workspace = true
+bcrypt.workspace = true
+jsonwebtoken.workspace = true
+orbiteus-core = { workspace = true }
 orbiteus-store = { workspace = true }
+rand = { workspace = true, features = ["std", "sys_rng"] }
+secrecy.workspace = true
+serde.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+orbiteus-core = { workspace = true }
+secrecy.workspace = true
+serde_json.workspace = true

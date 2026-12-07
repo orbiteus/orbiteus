@@ -125,6 +125,29 @@ cargo test -p orbiteus-http -p orbiteusd -- --nocapture
 | `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |
 | `ready_503_when_redis_stops_responding` | same | ready 503 when Redis does not PING |
 
+## T04 — auth / cookies / CSRF
+
+Postgres + Redis = **test** compose. Rate-limit test needs Redis.
+
+```bash
+export DATABASE_URL=postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test
+export ORB_REDIS_URL=redis://127.0.0.1:6380/0
+cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
+```
+
+| Test | File | Must prove |
+|------|------|------------|
+| `argon2_round_trip` / `bcrypt_verifies_and_asks_rehash` | `orbiteus-auth` password | argon2id match; `$2b$` ⇒ `OkRehash` |
+| `previous_secret_verifies_until_removed` | `orbiteus-auth` jwt | previous HS256 verifies only while `ORB_JWT_SECRET_PREVIOUS` is set |
+| `login_ok_sets_cookies_and_me` | `orbiteus-http/tests/t04_auth.rs` | login 200; `orb_at`/`orb_rt` HttpOnly; `orb_csrf` not HttpOnly; `/me` 200; logout 204 |
+| `wrong_password_401_and_audit` | same | 401 `auth.invalid_credentials` + `auth.login_failed` audit |
+| `bcrypt_hash_rehashed_to_argon2id` | same | stored hash becomes `$argon2id$` after login |
+| `csrf_missing_on_logout_is_403` | same | cookie POST without `X-CSRF-Token` ⇒ 403 `auth.csrf` |
+| `inactive_user_401` | same | inactive user ⇒ 401 `auth.unauthenticated` |
+| `eleventh_login_per_minute_is_429` | same | 11th login/email/min ⇒ 429 `rate_limit.exceeded` |
+| `previous_jwt_secret_accepted_only_while_configured` | same | Bearer signed with previous secret works, then 401 |
+| `change_password_then_old_fails` | same | `/auth/password` then old password 401 |
+
 ## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
 
 | Job | Commands | Blocks merge |

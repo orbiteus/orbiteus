@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+mod auth;
 pub mod error;
 mod health;
 mod metrics;

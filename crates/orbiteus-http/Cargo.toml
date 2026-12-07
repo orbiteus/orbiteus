@@ -11,6 +11,9 @@ workspace = true
 
 [dependencies]
 axum.workspace = true
+axum-extra.workspace = true
+cookie = "0.18"
+orbiteus-auth = { workspace = true }
 orbiteus-core = { workspace = true }
 orbiteus-store = { workspace = true }
 prometheus.workspace = true
@@ -19,12 +22,19 @@ sea-orm.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
+time.workspace = true
 tokio.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+bcrypt.workspace = true
+orbiteus-auth = { workspace = true }
 orbiteus-store = { workspace = true }
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
 tokio.workspace = true
 tower.workspace = true
+uuid.workspace = true

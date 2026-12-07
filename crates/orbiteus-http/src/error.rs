@@ -16,6 +16,17 @@ pub enum ApiError {
     Validation(Vec<FieldError>),
     /// 409 — unique constraint (tenant slug, …).
     Unique(String),
+    /// 401 — missing/invalid session.
+    Unauthenticated,
+    /// 401 — login failed.
+    InvalidCredentials,
+    /// 403 — CSRF header missing or mismatch.
+    Csrf,
+    /// 429 — rate bucket exhausted.
+    RateLimited {
+        /// Seconds until the window ends.
+        retry_after: u64,
+    },
     /// 503 — dependency down (`/health/ready`).
     NotReady {
         /// `ok` or `down`.
@@ -59,6 +70,46 @@ impl ApiError {
                 StatusCode::CONFLICT,
                 Problem::new("unique.violation", "Conflict", 409, detail, request_id),
             ),
+            Self::Unauthenticated => (
+                StatusCode::UNAUTHORIZED,
+                Problem::new(
+                    "auth.unauthenticated",
+                    "Unauthenticated",
+                    401,
+                    "No or invalid credentials.",
+                    request_id,
+                ),
+            ),
+            Self::InvalidCredentials => (
+                StatusCode::UNAUTHORIZED,
+                Problem::new(
+                    "auth.invalid_credentials",
+                    "Invalid credentials",
+                    401,
+                    "Email or password is wrong.",
+                    request_id,
+                ),
+            ),
+            Self::Csrf => (
+                StatusCode::FORBIDDEN,
+                Problem::new(
+                    "auth.csrf",
+                    "CSRF failed",
+                    403,
+                    "X-CSRF-Token is missing or does not match.",
+                    request_id,
+                ),
+            ),
+            Self::RateLimited { retry_after } => (
+                StatusCode::TOO_MANY_REQUESTS,
+                Problem::new(
+                    "rate_limit.exceeded",
+                    "Rate limit exceeded",
+                    429,
+                    format!("Retry after {retry_after} seconds."),
+                    request_id,
+                ),
+            ),
             Self::NotReady { .. } => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 Problem::new(
@@ -92,6 +143,10 @@ impl IntoResponse for ApiError {
             let body = serde_json::json!({ "db": db, "redis": redis });
             return (StatusCode::SERVICE_UNAVAILABLE, Json(body)).into_response();
         }
+        let retry_after = match &self {
+            Self::RateLimited { retry_after } => Some(*retry_after),
+            _ => None,
+        };
         let request_id = "unknown";
         let (status, problem) = self.problem(request_id);
         let mut res = (status, Json(problem)).into_response();
@@ -99,6 +154,11 @@ impl IntoResponse for ApiError {
             header::CONTENT_TYPE,
             HeaderValue::from_static("application/problem+json"),
         );
+        if let Some(secs) = retry_after
+            && let Ok(v) = HeaderValue::from_str(&secs.to_string())
+        {
+            res.headers_mut().insert(header::RETRY_AFTER, v);
+        }
         res
     }
 }

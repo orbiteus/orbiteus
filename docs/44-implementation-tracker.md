@@ -87,11 +87,11 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T04–T07 — Auth  · spec 20, 23
 
-- [ ] **T04.1** Login password argon2id; bcrypt verify + rehash
-- [ ] **T04.2** Cookies `orb_at` / `orb_rt` / `orb_csrf` httpOnly
-- [ ] **T04.3** `/auth/me`, logout, change password
-- [ ] **T04.4** CSRF on cookie mutations
-- [ ] **T04.5** Login rate limit
+- [x] **T04.1** Login password argon2id; bcrypt verify + rehash
+- [x] **T04.2** Cookies `orb_at` / `orb_rt` HttpOnly; `orb_csrf` readable (D23)
+- [x] **T04.3** `/auth/me`, logout, change password
+- [x] **T04.4** CSRF on cookie mutations
+- [x] **T04.5** Login rate limit
 - [ ] **T05.1** Refresh rotate
 - [ ] **T05.2** Refresh reuse ⇒ revoke family + audit
 - [ ] **T06.1** TOTP enroll/confirm/disable

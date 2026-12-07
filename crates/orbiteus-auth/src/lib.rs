@@ -1,11 +1,18 @@
+//! Passwords, JWT, sessions. HTTP glue lives in `orbiteus-http`.
+
 #![forbid(unsafe_code)]
 
-//! Passwords, JWT, sessions, TOTP, PAT. Filled in T04.
+pub mod error;
+pub mod jwt;
+pub mod password;
+pub mod session;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use error::AuthError;
+pub use jwt::{AccessClaims, decode_access, encode_access};
+pub use password::{
+    MIN_PASSWORD_LEN, VerifyOutcome, dummy_verify, hash_password, hash_sync, verify_password,
+    verify_sync,
+};
+pub use session::{
+    NewSession, constant_eq, create_session, family_of, random_csrf, refresh_hash, revoke_family,
+};

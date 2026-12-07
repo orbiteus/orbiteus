@@ -51,7 +51,7 @@ thiserror = "2.0"
 anyhow = "1.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
-jsonwebtoken = "12"
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
 argon2 = "0.6"
 bcrypt = "0.19"
 totp-rs = "6"

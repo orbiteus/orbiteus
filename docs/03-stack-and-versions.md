@@ -35,7 +35,7 @@ Anything not listed here needs an ADR before it is added.
 | `thiserror` | 2.0 | library errors |
 | `anyhow` | 1.0 | `orbiteusd` main only |
 | `tracing` / `tracing-subscriber` | 0.1 / 0.3 | logs (`json`, `env-filter`) |
-| `jsonwebtoken` | 12 | JWT HS256 |
+| `jsonwebtoken` | 12 | JWT HS256 (`rust_crypto`, no AWS-LC) |
 | `argon2` | 0.6 | password + recovery code hashing |
 | `bcrypt` | 0.19 | **verify only** legacy 1.x hashes |
 | `totp-rs` | 6 | TOTP |
