@@ -11,3 +11,17 @@ workspace = true
 
 [dependencies]
 orbiteus-core = { workspace = true }
+sea-orm.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+orbiteus-core = { workspace = true }
+sea-orm.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true

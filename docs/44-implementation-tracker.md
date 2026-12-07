@@ -65,11 +65,11 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T02 — Store, migrate, kernel DDL  · spec 17, 22
 
-- [ ] **T02.1** SeaORM pool from `ORB_DATABASE_URL` (compose `db`)
-- [ ] **T02.2** Migration runner: checksum, advisory lock, one tx per file
-- [ ] **T02.3** `0001_kernel.sql` exact [17](./17-data-model.md)
-- [ ] **T02.4** Audit + outbox + idempotency repos
-- [ ] **T02.5** Integration tests on compose-test Postgres
+- [x] **T02.1** SeaORM pool from `ORB_DATABASE_URL` (compose `db`)
+- [x] **T02.2** Migration runner: checksum, advisory lock, one tx per file
+- [x] **T02.3** `0001_kernel.sql` exact [17](./17-data-model.md)
+- [x] **T02.4** Audit + outbox + idempotency repos
+- [x] **T02.5** Integration tests on compose-test Postgres
 
 ---
 

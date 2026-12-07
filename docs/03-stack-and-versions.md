@@ -26,7 +26,7 @@ Anything not listed here needs an ADR before it is added.
 | `tower-http` | 0.7 | trace, request-id, CORS, compression, timeouts |
 | `sea-orm` | **2.0** | ORM (SQLAlchemy analogue; Postgres). Entities, relations, ActiveModel. [ADR-0034](./adr/0034-axum-seaorm-substrate.md) |
 | `sea-orm-migration` | **2.0** | Alembic analogue; used by `orbiteusd migrate` |
-| `sqlx` | 0.9 | Driver under SeaORM; raw SQL / `COPY` / bulk upsert only |
+| `sqlx` | 0.9 | Driver under SeaORM; raw SQL / `COPY` / bulk upsert only. Features: `runtime-tokio`, `tls-rustls` (0.9 dropped `runtime-tokio-rustls`). |
 | `redis` | 1.8 | async + `connection-manager` |
 | `serde` / `serde_json` | 1.0 | JSON |
 | `toml` | 1.2 | module files |

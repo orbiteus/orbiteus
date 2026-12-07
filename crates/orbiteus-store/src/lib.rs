@@ -1,11 +1,16 @@
+//! SeaORM/sqlx store: pool, migrations, audit, outbox, idempotency.
+
 #![forbid(unsafe_code)]
 
-//! SeaORM pool, migrations, audit, outbox, idempotency. Filled in T02.
+pub mod audit;
+pub mod db;
+pub mod error;
+pub mod idempotency;
+pub mod migrate;
+pub mod outbox;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_links() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use audit::{AuditEntry, Outcome, record, record_standalone};
+pub use db::{connect_sea, connect_sqlx};
+pub use error::{PgTransaction, StoreError};
+pub use migrate::{MigrateReport, MigrationDirs, pending, run as migrate};
+pub use outbox::enqueue;

@@ -76,6 +76,30 @@ pnpm --dir orbiteus-web build
   matches instance `name` from `app.toml`. Runs against
   `docker-compose.v2.yml` with seeded data.
 
+## T02 — store / migrations (run after the card)
+
+Postgres must be the **test** compose (or CI service), not a random host cluster:
+
+```bash
+docker compose -f docker-compose.v2.test.yml up -d
+export DATABASE_URL=postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test
+export ORB_DATABASE_URL="$DATABASE_URL"
+cargo test -p orbiteus-store -- --nocapture
+```
+
+| Test | File | Must prove |
+|------|------|------------|
+| `fresh_db_migrates` | `tests/t02_store.rs` | Empty DB applies `0001_kernel.sql`; `kernel_tenants` exists |
+| `second_run_is_noop` | same | Second `migrate::run` applies 0 files; `applied_at` unchanged |
+| `edited_applied_file_checksum_error` | same | Tampering `0001_kernel.sql` after apply ⇒ `StoreError::ChecksumMismatch` |
+| `concurrent_runners_one_applies` | same | Two concurrent `run`s: exactly one applies; one row in `kernel_schema_migrations` |
+| `audit_row_rolls_back_with_tx` | same | `record` in a rolled-back tx leaves 0 rows; `record_standalone` commits 1 |
+| `audit_sanitizes_password_keys` | same | `password` / `token` in diff/metadata stored as `"***"` |
+| `outbox_enqueue_and_idempotency` | same | Outbox row `pending`; idempotency start + store + fetch replay fields |
+| `seaorm_and_sqlx_connect_to_compose` | same | SeaORM + sqlx pools `SELECT 1` on `DATABASE_URL` |
+
+Also still run the workspace gate: `cargo fmt --check`, `clippy -D warnings`, `cargo test --workspace`, `cargo deny check licenses sources`.
+
 ## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
 
 | Job | Commands | Blocks merge |
