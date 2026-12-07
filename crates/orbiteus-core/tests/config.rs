@@ -120,6 +120,104 @@ fn production_with_app_name_without_toml_ok() {
     assert!(cfg.cookie_secure);
 }
 
+#[test]
+fn jwt_secret_must_be_at_least_32_decoded_bytes() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_JWT_SECRET".into(), STANDARD.encode([0x44u8; 16]));
+    let err = Config::from_map(vars).expect_err("short jwt");
+    match err {
+        ConfigError::JwtSecretLength { name, got } => {
+            assert_eq!(name, "ORB_JWT_SECRET");
+            assert_eq!(got, 16);
+        }
+        other => panic!("{other}"),
+    }
+}
+
+#[test]
+fn smtp_requires_mail_from() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let mut vars = base_vars(&toml);
+    vars.insert(
+        "ORB_SMTP_URL".into(),
+        "smtps://u:p@smtp.example.com:465".into(),
+    );
+    let err = Config::from_map(vars).expect_err("mail from");
+    assert!(
+        matches!(err, ConfigError::MissingVar("ORB_MAIL_FROM")),
+        "{err}"
+    );
+}
+
+#[test]
+fn embeddings_url_requires_model() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let mut vars = base_vars(&toml);
+    vars.insert(
+        "ORB_EMBEDDINGS_URL".into(),
+        "https://api.openai.com/v1".into(),
+    );
+    let err = Config::from_map(vars).expect_err("model");
+    assert!(
+        matches!(err, ConfigError::MissingVar("ORB_EMBEDDINGS_MODEL")),
+        "{err}"
+    );
+}
+
+#[test]
+fn oidc_issuer_requires_client_fields() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_OIDC_ISSUER".into(), "https://idp.example.com".into());
+    let err = Config::from_map(vars).expect_err("oidc");
+    assert!(
+        matches!(err, ConfigError::MissingVar("ORB_OIDC_CLIENT_ID")),
+        "{err}"
+    );
+}
+
+#[test]
+fn production_bootstrap_password_min_16() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_ENV".into(), "production".into());
+    vars.insert("ORB_BOOTSTRAP_PASSWORD".into(), "short".into());
+    let err = Config::from_map(vars).expect_err("bootstrap");
+    match err {
+        ConfigError::InvalidValue { name, reason } => {
+            assert_eq!(name, "ORB_BOOTSTRAP_PASSWORD");
+            assert!(reason.contains("16"), "{reason}");
+        }
+        other => panic!("{other}"),
+    }
+}
+
+#[test]
+fn committed_app_toml_and_example_secrets_load() {
+    let crate_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let root = crate_dir.join("../..");
+    let toml = root.join("app.toml");
+    let mut vars = base_vars(&toml);
+    vars.insert(
+        "ORB_JWT_SECRET".into(),
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".into(),
+    );
+    vars.insert(
+        "ORB_SECRETS_KEY".into(),
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=".into(),
+    );
+    let cfg = Config::from_map(vars).expect("repo app.toml");
+    assert_eq!(cfg.identity.name, "Orbiteus");
+    assert_eq!(cfg.identity.slug, "orbiteus");
+    assert!(cfg.identity.show_engine_badge);
+}
+
 fn tempfile_dir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!("orbiteus-t01-{}", orbiteus_core::new_id()));
     fs::create_dir_all(&dir).expect("tmpdir");
