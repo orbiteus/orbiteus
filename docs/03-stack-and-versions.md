@@ -89,7 +89,7 @@ CalTraining lockfile versions are **not** used.
 | `@tanstack/react-virtual` | — | not installed (no kanban) |
 | `@dnd-kit/core` / `@dnd-kit/sortable` | — | not installed (no kanban) |
 | `cmdk` | 1.0 (CalTraining) | Command palette in SPA (no extra cmdk pin) |
-| `recharts` | — | not installed |
+| `recharts` | — | **2.15.4** (F10 `orbiteus-chart` fences, [ADR-0041](./adr/0041-recharts-agent-charts.md)) |
 | Node.js | — | active LTS |
 | `react-hook-form` | 7.53 | **7.71.1** |
 | `@hookform/resolvers` | 3.9 | **7.0.0** |
@@ -135,7 +135,7 @@ legal accepts RSALv2 on `redis:7`.
 | Artifact | Version | Date |
 |----------|---------|------|
 | Rust stable | 1.100.1 | 2026-12-07 |
-| Workspace `orbiteusd` | 2.0.0-dev (`CHANGELOG` 2.0.0-alpha) | 2026-12-07 |
+| Workspace `orbiteusd` | **2.0.0-alpha.1** (`CHANGELOG`) | 2026-12-08 |
 | `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-07 |
 | `sqlx` | 0.9 | 2026-12-07 |
 | `sea-orm` | 2.0 | 2026-12-07 |

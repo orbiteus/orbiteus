@@ -142,3 +142,28 @@ fn read_toml<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, ModuleErr
         message: e.to_string(),
     })
 }
+
+#[cfg(test)]
+mod needs_llm_parse {
+    use super::*;
+    use crate::types::ActionsFile;
+
+    #[test]
+    fn fixture_ping_sets_needs_llm() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/valid/okmod/actions.toml");
+        let file: ActionsFile = read_toml(&path).expect("toml");
+        let ping = file
+            .action
+            .iter()
+            .find(|a| a.id == "okmod.ping")
+            .expect("ping");
+        assert!(ping.needs_llm);
+        let list = file
+            .action
+            .iter()
+            .find(|a| a.id == "okmod.list_items")
+            .expect("list");
+        assert!(!list.needs_llm);
+    }
+}

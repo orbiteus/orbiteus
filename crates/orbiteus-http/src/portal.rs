@@ -83,10 +83,7 @@ pub async fn create_share(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let url = format!(
-        "{}/s/{token}",
-        state.cfg.public_url.trim_end_matches('/')
-    );
+    let url = format!("{}/s/{token}", state.cfg.public_url.trim_end_matches('/'));
     Ok((StatusCode::CREATED, Json(json!({ "id": id, "url": url }))))
 }
 
@@ -157,12 +154,18 @@ pub async fn exchange(
     .map_err(|e| ApiError::Internal(e.to_string()))?
     .ok_or(ApiError::Unauthenticated)?;
     let revoked: Option<OffsetDateTime> = row.try_get("revoked_at").ok().flatten();
-    let exp: OffsetDateTime = row.try_get("expires_at").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let exp: OffsetDateTime = row
+        .try_get("expires_at")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     if revoked.is_some() || exp < OffsetDateTime::now_utc() {
         return Err(ApiError::Unauthenticated);
     }
-    let sid: Uuid = row.try_get("id").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let tid: Uuid = row.try_get("tenant_id").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let sid: Uuid = row
+        .try_get("id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let tid: Uuid = row
+        .try_get("tenant_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let now = OffsetDateTime::now_utc().unix_timestamp();
     let jwt = encode_access(
         &state.cfg,
@@ -211,12 +214,18 @@ async fn portal_link(
     .map_err(|e| ApiError::Internal(e.to_string()))?
     .ok_or(ApiError::Unauthenticated)?;
     let revoked: Option<OffsetDateTime> = row.try_get("revoked_at").ok().flatten();
-    let exp: OffsetDateTime = row.try_get("expires_at").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let exp: OffsetDateTime = row
+        .try_get("expires_at")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     if revoked.is_some() || exp < OffsetDateTime::now_utc() {
         return Err(ApiError::Unauthenticated);
     }
-    let object: String = row.try_get("object").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let rec: Uuid = row.try_get("record_id").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let object: String = row
+        .try_get("object")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let rec: Uuid = row
+        .try_get("record_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let perms: Vec<String> = row.try_get("permissions").unwrap_or_default();
     Ok((claims.tid, claims.sub, object, perms, rec))
 }
@@ -272,7 +281,9 @@ pub async fn comments_get(
     if !perms.iter().any(|p| p == "read" || p == "comment") {
         return Err(ApiError::Forbidden);
     }
-    Ok(Json(json!({ "items": list_comments(&state, tid, &object, rec).await? })))
+    Ok(Json(
+        json!({ "items": list_comments(&state, tid, &object, rec).await? }),
+    ))
 }
 
 /// Post portal comment.
@@ -285,8 +296,17 @@ pub async fn comments_post(
     if !perms.iter().any(|p| p == "comment") {
         return Err(ApiError::Forbidden);
     }
-    let id = insert_comment(&state, tid, &object, rec, "portal", Some(sid), "Portal", &body.body)
-        .await?;
+    let id = insert_comment(
+        &state,
+        tid,
+        &object,
+        rec,
+        "portal",
+        Some(sid),
+        "Portal",
+        &body.body,
+    )
+    .await?;
     Ok((StatusCode::CREATED, Json(json!({ "id": id }))))
 }
 

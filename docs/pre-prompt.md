@@ -9,12 +9,15 @@ ask** instead of guessing.
 
 ## 1. What you are building
 
-An **operational layer** beside ERP/CRM/WMS. It stores canonical objects,
-enforces RBAC and audit, exposes **actions** to humans (SPA) and assistants
-(MCP), and talks to source systems through **connectors**.
+An **AI-agents-first operational layer** beside ERP/CRM/WMS, and a full-stack
+framework for that layer. It stores canonical objects, enforces RBAC and
+audit, exposes **actions** to humans (SPA) and assistants (MCP), and talks
+to source systems through **connectors**. Staff should work through **their
+own AIs** attached at `/mcp`. Built-in agents are prompt + allowlist +
+trigger — **not** a visual workflow canvas ([47](./47-ai-surface.md)).
 
 It is **not** an ERP. Do not add accounting, tax, or generic "enable a module
-and a CRUD screen appears" behaviour.
+and a CRUD screen appears" behaviour. Do not add a node/DAG workflow editor.
 
 ## 2. Two deployables
 

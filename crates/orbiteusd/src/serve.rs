@@ -53,7 +53,7 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
     let dirs = crate::modules_check::dirs_for(&cfg).context("modules")?;
     let pending = store_migrate::pending(&sqlx, &dirs).await?;
     refuse_if_pending(pending.len())?;
-    let db = orbiteus_store::connect_sea(&cfg.database_url, cfg.database_max_connections).await?;
+    let db = orbiteus_store::connect_sea(&cfg.database_url, cfg.sea_pool_size()).await?;
     let redis = connect_redis(&cfg.redis_url)
         .await
         .with_context(|| format!("redis {}", cfg.redis_url))?;

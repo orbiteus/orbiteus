@@ -88,6 +88,15 @@ pub async fn hit(
     let window = now / window_secs;
     let key = format!("orb:rl:{bucket}:{id}:{window}");
     let retry_after = ((window + 1) * window_secs - now).max(1) as u64;
+    let local_key = format!("{bucket}:{id}:{window}");
+    let local_n = {
+        let mut e = state.rate_local.entry(local_key).or_insert(0);
+        *e += 1;
+        *e
+    };
+    if local_n > limit {
+        return Err(ApiError::RateLimited { retry_after });
+    }
     match incr_expire(&mut state.redis.clone(), &key, window_secs).await {
         Ok(n) if n > limit => Err(ApiError::RateLimited { retry_after }),
         Ok(_) => Ok(()),

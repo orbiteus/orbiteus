@@ -111,13 +111,15 @@ async fn seed_user(pool: &PgPool, tenant: Uuid, roles: &[&str]) -> String {
     .await
     .expect("u");
     for role in roles {
-        sqlx::query("INSERT INTO kernel_user_roles (tenant_id, user_id, role_code) VALUES ($1,$2,$3)")
-            .bind(tenant)
-            .bind(uid)
-            .bind(role)
-            .execute(pool)
-            .await
-            .expect("role");
+        sqlx::query(
+            "INSERT INTO kernel_user_roles (tenant_id, user_id, role_code) VALUES ($1,$2,$3)",
+        )
+        .bind(tenant)
+        .bind(uid)
+        .bind(role)
+        .execute(pool)
+        .await
+        .expect("role");
     }
     email
 }
@@ -364,15 +366,7 @@ async fn upload_txt_html_pdf_ready_docx_415() {
     let email = seed_user(&pool, tenant, &["knowledge.editor"]).await;
     let app = router(st.clone());
     let (cookie, csrf, app) = login(app, &email).await;
-    let (cid, _, app) = create_collection(
-        app,
-        &cookie,
-        &csrf,
-        "ops",
-        "all",
-        json!([]),
-    )
-    .await;
+    let (cid, _, app) = create_collection(app, &cookie, &csrf, "ops", "all", json!([])).await;
 
     let (st_txt, j_txt, app) = upload(
         app,
@@ -386,7 +380,10 @@ async fn upload_txt_html_pdf_ready_docx_415() {
     .await;
     assert_eq!(st_txt, StatusCode::CREATED, "{j_txt}");
     let did = Uuid::parse_str(j_txt["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, did).await,
+        IngestResult::Ready
+    ));
 
     let (st_html, j_html, app) = upload(
         app,
@@ -400,7 +397,10 @@ async fn upload_txt_html_pdf_ready_docx_415() {
     .await;
     assert_eq!(st_html, StatusCode::CREATED, "{j_html}");
     let hid = Uuid::parse_str(j_html["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, hid).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, hid).await,
+        IngestResult::Ready
+    ));
 
     let (st_pdf, j_pdf, app) = upload(
         app,
@@ -433,11 +433,12 @@ async fn upload_txt_html_pdf_ready_docx_415() {
     assert_eq!(st_docx, StatusCode::UNSUPPORTED_MEDIA_TYPE, "{j_docx}");
     assert_eq!(j_docx["code"], "knowledge.unsupported_format");
 
-    let status: String = sqlx::query_scalar("SELECT status FROM m_knowledge_document WHERE id = $1")
-        .bind(did)
-        .fetch_one(&pool)
-        .await
-        .expect("st");
+    let status: String =
+        sqlx::query_scalar("SELECT status FROM m_knowledge_document WHERE id = $1")
+            .bind(did)
+            .fetch_one(&pool)
+            .await
+            .expect("st");
     assert_eq!(status, "ready");
     let n: i64 = sqlx::query_scalar("SELECT count(*) FROM kernel_doc_chunks WHERE record_id = $1")
         .bind(did)
@@ -468,7 +469,10 @@ async fn full_text_search_without_embeddings() {
     .await;
     assert_eq!(st_u, StatusCode::CREATED, "{j}");
     let did = Uuid::parse_str(j["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, did).await,
+        IngestResult::Ready
+    ));
     let (st_s, body, _) = json_req(
         app,
         "POST",
@@ -515,7 +519,10 @@ async fn vector_search_against_mock_embeddings() {
     .await;
     assert_eq!(st_u, StatusCode::CREATED, "{j}");
     let did = Uuid::parse_str(j["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, did).await,
+        IngestResult::Ready
+    ));
     let (st_s, body, _) = json_req(
         app,
         "POST",
@@ -537,23 +544,11 @@ async fn reader_rbac_and_collection_role_copy() {
     let tenant = seed_tenant(&pool).await;
     let editor = seed_user(&pool, tenant, &["knowledge.editor"]).await;
     let reader = seed_user(&pool, tenant, &["knowledge.reader"]).await;
-    let clerk = seed_user(
-        &pool,
-        tenant,
-        &["knowledge.reader", "inbound.clerk"],
-    )
-    .await;
+    let clerk = seed_user(&pool, tenant, &["knowledge.reader", "inbound.clerk"]).await;
     let app = router(st.clone());
     let (ec, et, app) = login(app, &editor).await;
-    let (cid, etag, app) = create_collection(
-        app,
-        &ec,
-        &et,
-        "secret",
-        "roles",
-        json!(["inbound.clerk"]),
-    )
-    .await;
+    let (cid, etag, app) =
+        create_collection(app, &ec, &et, "secret", "roles", json!(["inbound.clerk"])).await;
     let (st_u, j, app) = upload(
         app,
         &ec,
@@ -566,7 +561,10 @@ async fn reader_rbac_and_collection_role_copy() {
     .await;
     assert_eq!(st_u, StatusCode::CREATED, "{j}");
     let did = Uuid::parse_str(j["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, did).await,
+        IngestResult::Ready
+    ));
 
     let vis: String =
         sqlx::query_scalar("SELECT visibility FROM m_knowledge_document WHERE id = $1")
@@ -674,7 +672,10 @@ async fn model_change_excludes_stale_then_reindex() {
     .await;
     let did = Uuid::parse_str(j["id"].as_str().unwrap()).unwrap();
     assert_eq!(st_u, StatusCode::CREATED);
-    assert!(matches!(run_ingest(&st_a, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st_a, tenant, did).await,
+        IngestResult::Ready
+    ));
 
     let mut cfg_b = cfg_map(&[
         ("ORB_EMBEDDINGS_URL", url),
@@ -712,7 +713,10 @@ async fn model_change_excludes_stale_then_reindex() {
     )
     .await;
     assert_eq!(st_ri, StatusCode::ACCEPTED);
-    assert!(matches!(run_ingest(&st_b, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st_b, tenant, did).await,
+        IngestResult::Ready
+    ));
     let (st_s2, body2, _) = json_req(
         app_b,
         "POST",
@@ -758,11 +762,12 @@ async fn provider_500_retry_then_failed() {
     orbiteus_knowledge::fail_doc(&pool, tenant, did, "knowledge.embedding_unavailable")
         .await
         .expect("fail");
-    let status: String = sqlx::query_scalar("SELECT status FROM m_knowledge_document WHERE id = $1")
-        .bind(did)
-        .fetch_one(&pool)
-        .await
-        .expect("st");
+    let status: String =
+        sqlx::query_scalar("SELECT status FROM m_knowledge_document WHERE id = $1")
+            .bind(did)
+            .fetch_one(&pool)
+            .await
+            .expect("st");
     assert_eq!(status, "failed");
 }
 
@@ -775,15 +780,8 @@ async fn mcp_search_knowledge_respects_rbac() {
     let reader = seed_user(&pool, tenant, &["knowledge.reader"]).await;
     let app = router(st.clone());
     let (ec, et, app) = login(app, &editor).await;
-    let (cid, _, app) = create_collection(
-        app,
-        &ec,
-        &et,
-        "mcp",
-        "roles",
-        json!(["knowledge.editor"]),
-    )
-    .await;
+    let (cid, _, app) =
+        create_collection(app, &ec, &et, "mcp", "roles", json!(["knowledge.editor"])).await;
     let (_, j, app) = upload(
         app,
         &ec,
@@ -795,7 +793,10 @@ async fn mcp_search_knowledge_respects_rbac() {
     )
     .await;
     let did = Uuid::parse_str(j["id"].as_str().unwrap()).unwrap();
-    assert!(matches!(run_ingest(&st, tenant, did).await, IngestResult::Ready));
+    assert!(matches!(
+        run_ingest(&st, tenant, did).await,
+        IngestResult::Ready
+    ));
 
     async fn pat(app: axum::Router, cookie: &str, csrf: &str) -> (String, axum::Router) {
         let res = app
@@ -841,7 +842,10 @@ async fn mcp_search_knowledge_respects_rbac() {
         }
         let res = app
             .clone()
-            .oneshot(b.body(Body::from(serde_json::to_vec(&body).expect("j"))).expect("r"))
+            .oneshot(
+                b.body(Body::from(serde_json::to_vec(&body).expect("j")))
+                    .expect("r"),
+            )
             .await
             .expect("mcp");
         let sid = res
@@ -930,7 +934,10 @@ async fn mcp_search_knowledge_respects_rbac() {
     )
     .await;
     let text = format!("{call}");
-    assert!(text.contains("pallets") || text.contains("photograph"), "{call}");
+    assert!(
+        text.contains("pallets") || text.contains("photograph"),
+        "{call}"
+    );
 
     let (rc, rt, app) = login(app, &reader).await;
     let (tok_r, app) = pat(app, &rc, &rt).await;

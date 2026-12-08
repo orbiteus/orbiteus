@@ -7,7 +7,9 @@
     "totpSubmit": "Potwierdź",
     "sso": "Kontynuuj przez SSO",
     "poweredBy": "Powered by Orbiteus",
-    "failed": "Logowanie nie powiodło się"
+    "failed": "Logowanie nie powiodło się",
+    "forgot": "Nie pamiętam hasła",
+    "signInWithAccount": "Zaloguj się na swoje konto"
   },
   "oidc": {
     "state": "Logowanie przerwane. Spróbuj ponownie.",
@@ -21,20 +23,54 @@
     "system": "SYSTEM",
     "ai": "AI",
     "settings": "Ustawienia",
-    "technical": "Techniczne"
+    "technical": "Techniczne",
+    "inbound": "Inbound",
+    "knowledge": "Wiedza",
+    "aiIntegration": "Integracja AI",
+    "agentConsole": "Konsola agenta",
+    "agents": "Agenci",
+    "agentRuns": "Uruchomienia",
+    "roles": "Role",
+    "access": "Uprawnienia",
+    "mail": "Poczta",
+    "webhooks": "Webhooki",
+    "modules": "Katalog modułów",
+    "tokens": "Tokeny dostępu",
+    "connectors": "Konektory",
+    "partners": "Partnerzy",
+    "systemStatus": "Status systemu",
+    "attachments": "Załączniki",
+    "models": "Modele",
+    "rules": "Reguły",
+    "parameters": "Parametry",
+    "audit": "Dziennik audytu",
+    "languages": "Języki",
+    "sequences": "Sekwencje"
   },
   "dash": {
     "companies": "Firmy",
+    "partners": "Partnerzy",
     "users": "Użytkownicy",
     "modules": "Moduły",
+    "open": "Otwórz",
+    "engineReady": "Stanowisko gotowe. Otwórz moduły, żeby zobaczyć instalację.",
     "aiStrip": "Asystent AI",
     "aiEmpty": "Brak rozmowy z asystentem.",
+    "askPlaceholder": "Zapytaj asystenta…",
+    "ask": "Pytaj",
     "quick": "Szybkie skróty"
   },
   "shell": {
     "logout": "Wyloguj",
     "language": "Język",
-    "security": "Bezpieczeństwo"
+    "security": "Bezpieczeństwo",
+    "search": "Szukaj",
+    "collapse": "Zwiń",
+    "expand": "Rozwiń"
+  },
+  "welcome": {
+    "title": "Witamy w {{name}}",
+    "body": "Stanowisko jest gotowe. Zaloguj się, żeby zarządzać firmami, użytkownikami i modułami."
   },
   "conflict": "Ten rekord zmienił ktoś inny",
   "reload": "Odśwież",

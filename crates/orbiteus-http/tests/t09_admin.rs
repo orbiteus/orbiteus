@@ -357,3 +357,69 @@ async fn redis_pubsub_invalidates_other_cache() {
     }
     assert!(fresh.is_empty(), "subscriber did not evict: {fresh:?}");
 }
+
+#[tokio::test]
+async fn agent_crud_and_system_agent_protected() {
+    let state = state_with().await;
+    let pool = state.sqlx.clone();
+    let email = format!("ada-ag-{}@acme.test", new_id());
+    let _ = seed_admin(&pool, &email).await;
+    let app = router(state);
+    let (cookie, csrf, app) = login_cookies(app, &email).await;
+
+    let (st, json, app) = req(
+        app,
+        "POST",
+        "/api/v2/agents",
+        Some(serde_json::json!({
+            "code": "support",
+            "name": "Support",
+            "instructions": "Be brief."
+        })),
+        &cookie,
+        Some(&csrf),
+    )
+    .await;
+    assert_eq!(st, StatusCode::CREATED, "{json}");
+    assert_eq!(json["code"], "support");
+
+    let (st, json, app) = req(
+        app,
+        "PATCH",
+        "/api/v2/agents/support",
+        Some(serde_json::json!({ "name": "Support desk", "active": false })),
+        &cookie,
+        Some(&csrf),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{json}");
+    assert_eq!(json["name"], "Support desk");
+    assert_eq!(json["active"], false);
+
+    let (st, json, app) = req(app, "GET", "/api/v2/agents", None, &cookie, None).await;
+    assert_eq!(st, StatusCode::OK, "{json}");
+    let items = json["items"].as_array().expect("items");
+    assert!(items.iter().any(|a| a["code"] == "support"));
+
+    let (st, _, app) = req(
+        app,
+        "DELETE",
+        "/api/v2/agents/support",
+        None,
+        &cookie,
+        Some(&csrf),
+    )
+    .await;
+    assert_eq!(st, StatusCode::NO_CONTENT);
+
+    let (st, json, _) = req(
+        app,
+        "DELETE",
+        "/api/v2/agents/assistant",
+        None,
+        &cookie,
+        Some(&csrf),
+    )
+    .await;
+    assert_eq!(st, StatusCode::FORBIDDEN, "{json}");
+}

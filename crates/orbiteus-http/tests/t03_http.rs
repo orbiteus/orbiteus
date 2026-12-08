@@ -147,6 +147,15 @@ async fn ready_ok_metrics_and_status_tiles() {
     assert!(ids.contains(&"rust"));
     assert!(ids.contains(&"axum"));
     assert!(ids.contains(&"vite"));
+    let rust = v["components"]
+        .as_array()
+        .expect("components")
+        .iter()
+        .find(|c| c["id"] == "rust")
+        .expect("rust tile");
+    assert_eq!(rust["name"], "Rust");
+    assert_eq!(rust["group"], "runtime");
+    assert!(v["checked_at"].as_str().is_some());
     assert!(
         !ids.iter()
             .any(|id| id.contains("python") || *id == "nextjs")

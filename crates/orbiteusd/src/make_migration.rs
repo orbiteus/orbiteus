@@ -7,7 +7,8 @@ use anyhow::{Context, Result, bail};
 use orbiteus_modules::{CatalogColumn, ModuleRegistry, migration_plan, table_name};
 /// Diff module models vs Postgres and write the next `NNNN_<name>.sql`.
 pub async fn run(module: &str, name: &str) -> Result<()> {
-    let path = PathBuf::from(std::env::var("ORB_MODULES_PATH").unwrap_or_else(|_| "./modules".into()));
+    let path =
+        PathBuf::from(std::env::var("ORB_MODULES_PATH").unwrap_or_else(|_| "./modules".into()));
     let registry = ModuleRegistry::load(&path, None)?;
     let loaded = registry
         .modules
@@ -39,7 +40,8 @@ pub async fn run(module: &str, name: &str) -> Result<()> {
             );
         }
     }
-    let plan = migration_plan(module, &loaded.models, &catalog).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let plan =
+        migration_plan(module, &loaded.models, &catalog).map_err(|e| anyhow::anyhow!("{e}"))?;
     for w in &plan.warnings {
         eprintln!("warning: {w}");
     }

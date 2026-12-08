@@ -74,6 +74,8 @@ pub struct Config {
     pub database_url: String,
     /// SeaORM / sqlx pool size.
     pub database_max_connections: u32,
+    /// SeaORM pool size (`0` = auto: max(4, sqlx/4)).
+    pub database_sea_max_connections: u32,
     /// Redis URL.
     pub redis_url: String,
     /// JWT HS256 key (≥ 32 decoded bytes).
@@ -137,6 +139,17 @@ pub struct Config {
 }
 
 impl Config {
+    /// SeaORM pool (smaller than sqlx; object CRUD is not the hot path).
+    pub fn sea_pool_size(&self) -> u32 {
+        if self.database_sea_max_connections > 0 {
+            self.database_sea_max_connections
+        } else {
+            (self.database_max_connections / 4)
+                .max(4)
+                .min(self.database_max_connections)
+        }
+    }
+
     /// Load from process environment.
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::from_map(std::env::vars().collect())
@@ -232,6 +245,11 @@ impl Config {
                 "ORB_DATABASE_MAX_CONNECTIONS",
                 get("ORB_DATABASE_MAX_CONNECTIONS").as_deref(),
                 20,
+            )?,
+            database_sea_max_connections: parse_u32(
+                "ORB_DATABASE_SEA_MAX_CONNECTIONS",
+                get("ORB_DATABASE_SEA_MAX_CONNECTIONS").as_deref(),
+                0,
             )?,
             redis_url: require("ORB_REDIS_URL")?,
             jwt_secret,

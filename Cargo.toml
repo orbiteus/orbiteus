@@ -16,7 +16,7 @@ members = [
 ]
 
 [workspace.package]
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
@@ -37,7 +37,7 @@ tokio = { version = "1.54", default-features = false, features = ["macros", "rt-
 axum = "0.8.9"
 axum-extra = { version = "0.12", features = ["cookie"] }
 tower = "0.5"
-tower-http = { version = "0.7", features = ["trace", "request-id", "cors", "compression-gzip", "timeout"] }
+tower-http = { version = "0.7", features = ["trace", "request-id", "cors", "compression-gzip", "timeout", "fs"] }
 sea-orm = { version = "2.0", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
 sea-orm-migration = { version = "2.0", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "time", "macros", "json", "migrate"] }

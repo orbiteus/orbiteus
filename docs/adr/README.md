@@ -22,5 +22,6 @@ Accepted for `v1.1.x`. Where a 2.0 ADR supersedes a 1.x ADR, that applies
 | 0038 | [One Orbiteus; public is Rust; 1.x in git](./0038-one-orbiteus-rust-public.md) | Accepted | dual-product marketing |
 | 0039 | [Core ship set = 1.x core modules and screens](./0039-core-ship-set-matches-1x.md) | Accepted | kernel-only GA |
 | 0040 | [Post-quantum TLS (hybrid ML-KEM)](./0040-post-quantum-cryptography.md) | Accepted | classical-only public TLS at GA |
+| 0041 | [Recharts for agent chart fences](./0041-recharts-agent-charts.md) | Accepted | F10 charts without a BI module |
 
 Template: [`docs/adr/_template.md`](../../adr/_template.md).

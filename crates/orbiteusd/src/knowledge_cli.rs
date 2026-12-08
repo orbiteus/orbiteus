@@ -51,7 +51,9 @@ pub async fn reindex(cfg: &Config, tenant: Option<&str>, all: bool, stale: bool)
         let id: Uuid = row.try_get("id")?;
         let tid: Uuid = row.try_get("tenant_id")?;
         let mut tx = pool.begin().await?;
-        enqueue_ingest(&mut tx, tid, id).await.map_err(|e| anyhow::anyhow!("{e}"))?;
+        enqueue_ingest(&mut tx, tid, id)
+            .await
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
         tx.commit().await?;
         n += 1;
     }

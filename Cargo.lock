@@ -1630,6 +1630,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "http-range-header"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9171a2ea8a68358193d15dd5d70c1c10a2afc3e7e4c5bc92bc9f025cebd7359c"
+
+[[package]]
 name = "httparse"
 version = "1.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2263,6 +2269,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
+name = "mime_guess"
+version = "2.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f7c44f8e672c00fe5308fa235f821cb4198414e1c77935c1ab6948d3fd78550e"
+dependencies = [
+ "mime",
+ "unicase",
+]
+
+[[package]]
 name = "miniz_oxide"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2463,7 +2479,7 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
 name = "orbiteus-actions"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "async-trait",
  "jsonschema",
@@ -2487,7 +2503,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-auth"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -2512,7 +2528,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-connectors"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -2536,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-core"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "base64 0.23.1",
  "secrecy",
@@ -2550,13 +2566,14 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-http"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "axum",
  "axum-extra",
  "base64 0.23.1",
  "bcrypt",
  "cookie",
+ "dashmap",
  "futures",
  "hmac",
  "http-body-util",
@@ -2582,6 +2599,7 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "toml",
  "tower",
  "tower-http 0.7.1",
  "tracing",
@@ -2591,7 +2609,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-knowledge"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "html2text",
  "orbiteus-core",
@@ -2614,7 +2632,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-mcp"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "orbiteus-actions",
  "orbiteus-knowledge",
@@ -2623,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-modules"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "jsonschema",
  "orbiteus-core",
@@ -2638,7 +2656,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-rbac"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "dashmap",
  "futures",
@@ -2656,7 +2674,7 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-store"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "orbiteus-core",
  "sea-orm",
@@ -2671,14 +2689,14 @@ dependencies = [
 
 [[package]]
 name = "orbiteus-test-support"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "orbiteus-core",
 ]
 
 [[package]]
 name = "orbiteusd"
-version = "2.0.0-dev"
+version = "2.0.0-alpha.1"
 dependencies = [
  "anyhow",
  "argon2",
@@ -4612,8 +4630,14 @@ dependencies = [
  "bitflags",
  "bytes",
  "futures-core",
+ "futures-util",
  "http",
  "http-body",
+ "http-body-util",
+ "http-range-header",
+ "httpdate",
+ "mime",
+ "mime_guess",
  "percent-encoding",
  "pin-project-lite",
  "tokio",
@@ -4731,6 +4755,12 @@ name = "typenum"
 version = "1.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+
+[[package]]
+name = "unicase"
+version = "2.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f"
 
 [[package]]
 name = "unicode-bidi"

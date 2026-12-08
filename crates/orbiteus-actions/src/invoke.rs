@@ -45,6 +45,8 @@ pub struct InvokeContext<'a> {
     pub mcp_client: Option<Value>,
     /// Redis for post-commit realtime (cloned `ConnectionManager`).
     pub redis: redis::aio::ConnectionManager,
+    /// Decrypted BYOK payload when the action sets `needs_llm` (never logged).
+    pub llm: Option<Value>,
 }
 
 /// Success body.
@@ -60,6 +62,38 @@ pub struct InvokeOk {
 struct HandlerOut {
     output: Value,
     status: &'static str,
+}
+
+async fn load_tenant_llm(ctx: &InvokeContext<'_>) -> Option<Value> {
+    let row = sqlx::query(
+        r#"
+        SELECT provider, base_url, api_key_enc, default_model
+        FROM kernel_ai_credentials
+        WHERE tenant_id = $1 AND is_active
+        ORDER BY is_default DESC, created_at ASC
+        LIMIT 1
+        "#,
+    )
+    .bind(ctx.principal.tenant_id)
+    .fetch_optional(ctx.pool)
+    .await
+    .ok()??;
+    use sqlx::Row;
+    let provider: String = row.try_get("provider").ok()?;
+    let base_url: Option<String> = row.try_get("base_url").ok().flatten();
+    let enc: Option<Vec<u8>> = row.try_get("api_key_enc").ok().flatten();
+    let api_key = enc.and_then(|b| {
+        orbiteus_auth::crypto::decrypt(ctx.cfg, &b)
+            .ok()
+            .and_then(|p| String::from_utf8(p).ok())
+    });
+    let model: String = row.try_get("default_model").unwrap_or_default();
+    Some(json!({
+        "provider": provider,
+        "base_url": base_url,
+        "api_key": api_key,
+        "model": model,
+    }))
 }
 
 fn actor_str(actor: Actor) -> &'static str {
@@ -128,10 +162,14 @@ async fn audit_invoke(
 }
 
 fn mcp_meta(ctx: &InvokeContext<'_>) -> Value {
-    match &ctx.mcp_client {
-        Some(c) => json!({ "mcp_client": c }),
-        None => json!({}),
+    let mut m = serde_json::Map::new();
+    if let Some(c) = &ctx.mcp_client {
+        m.insert("mcp_client".into(), c.clone());
+        if let Some(id) = c.get("run_id") {
+            m.insert("agent_run_id".into(), id.clone());
+        }
     }
+    Value::Object(m)
 }
 
 /// `GET /actions` items.
@@ -280,6 +318,14 @@ pub async fn invoke(
     let action_id_owned = action.id.clone();
 
     persist_running(ctx, run_id, &action_id_owned, &input, !action.confirm).await?;
+    let llm = if action.needs_llm {
+        match &ctx.llm {
+            Some(v) => Some(v.clone()),
+            None => load_tenant_llm(ctx).await,
+        }
+    } else {
+        None
+    };
     let work = execute_handler(
         ctx,
         run_id,
@@ -289,6 +335,7 @@ pub async fn invoke(
         &params,
         &input,
         output_schema.as_ref(),
+        llm.as_ref(),
     );
     match tokio::time::timeout(timeout, work).await {
         Ok(Ok(out)) => Ok(InvokeOk {
@@ -370,6 +417,7 @@ async fn execute_handler(
     params: &Value,
     input: &Value,
     output_schema: Option<&Value>,
+    llm: Option<&Value>,
 ) -> Result<HandlerOut, ActionError> {
     let mut tx = ctx
         .pool
@@ -430,6 +478,7 @@ async fn execute_handler(
                         input,
                         run_id,
                         action_id,
+                        llm,
                     },
                 )
                 .await?;

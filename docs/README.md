@@ -6,10 +6,12 @@
 > **1.x docs** (`docs/01-*.md` … `docs/40-*.md`) stay the source of truth for
 > tags `v1.1.x`. Do not mix the two lines in one merge request.
 
-Orbiteus 2.0 is a **development engine** one layer above web frameworks: it
-sits **beside** ERP / CRM / WMS, unifies data and actions, and is the
-surface through which **people and AI** work (MCP, REST, hand-built screens).
-It is **not** an ERP, **not** a web framework, and **not** an ORM.
+Orbiteus 2.0 is an **AI-agents-first operational layer** and a development
+engine one layer above web frameworks: it sits **beside** ERP / CRM / WMS,
+unifies data and actions, and is the surface through which **people and
+their assistants** work (MCP, REST, built-in agents, hand-built screens).
+It is **not** an ERP, **not** a visual workflow canvas, **not** a web
+framework, and **not** an ORM. See [47](./47-ai-surface.md).
 
 **Frozen stack (ADR-0033–0040):** `orbiteusd` on **Axum + SeaORM + Tokio**;
 `orbiteus-web` is a **CalTraining Vite SPA** (React, React Router, Tailwind,
@@ -88,15 +90,16 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 44 | [44-implementation-tracker.md](./44-implementation-tracker.md) | Atomic done/not-done board for 100% of 2.0.0 |
 | 45 | [45-pqc.md](./45-pqc.md) | Post-quantum TLS: hybrid ML-KEM (`X25519MLKEM768`) |
 | 46 | [46-to-be-solved.md](./46-to-be-solved.md) | Open defects in **completed** tracker stages |
+| 47 | [47-ai-surface.md](./47-ai-surface.md) | Agents-first SSOT: MCP, built-in loop, no canvas, T41 |
 
 **Decisions:** [adr/](./adr/README.md) (0025–0040). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md). PQC: [45](./45-pqc.md).
 
-**Precedence when documents disagree:** ADRs > Part B (13–45) > Part A (00–12). Tracker ticks do not override specs.
+**Precedence when documents disagree:** ADRs > Part B (13–47) > Part A (00–12). Tracker ticks do not override specs.
 
 ## One-line architecture
 
 ```
-Assistants (MCP) + Humans (Vite SPA)
+Assistants (MCP) + built-in agents + Humans (Vite SPA)
         │
         ▼
    orbiteusd      (Rust)   ── PostgreSQL 16 + Redis 7

@@ -355,6 +355,8 @@ export interface components {
             accent: string;
             show_engine_badge: boolean;
             logo_url: string;
+            mark_url?: string;
+            mcp_url?: string;
         };
         Me: {
             id?: string;

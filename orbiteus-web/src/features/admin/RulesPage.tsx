@@ -1,31 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { CatalogNote, QueryTable } from "@/components/admin/QueryTable";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { apiFetch } from "@/lib/http";
+import { asItems } from "@/lib/json";
+
+type Row = { role: string; object: string; op: string };
 
 export function RulesPage() {
   const q = useQuery({
     queryKey: ["admin-rules"],
-    queryFn: async () => {
-      const r = await apiFetch("/api/v2/admin/rules");
-      if (!r.ok) return { items: [] as { role: string; object: string; op: string }[] };
-      return r.json();
-    },
+    queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/admin/rules")).json()),
   });
-  const items = (q.data?.items ?? []) as { role: string; object: string; op: string }[];
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">Rules</h1>
-      {items.length === 0 ? (
-        <p className="text-sm text-zinc-500">No row-filter rules.</p>
-      ) : (
-        <ul className="space-y-1 text-sm">
-          {items.map((row) => (
-            <li key={`${row.role}:${row.object}:${row.op}`} className="font-mono text-xs">
-              {row.role} · {row.object} · {row.op}
-            </li>
-          ))}
-        </ul>
-      )}
+      <PageHeader
+        title="Rules"
+        description="Row filters (record rules) compiled from module security TOML."
+      />
+      <CatalogNote>
+        Record rules are compiled from module security TOML (read-only in the workplace).
+      </CatalogNote>
+      <QueryTable
+        query={q}
+        empty="No row-filter rules."
+        rowKey={(r) => `${r.role}:${r.object}:${r.op}`}
+        columns={[
+          { key: "role", header: "Role", cell: (r) => <code className="text-xs">{r.role}</code> },
+          { key: "obj", header: "Object", cell: (r) => <code className="text-xs">{r.object}</code> },
+          { key: "op", header: "Op", cell: (r) => r.op },
+        ]}
+      />
     </div>
   );
 }

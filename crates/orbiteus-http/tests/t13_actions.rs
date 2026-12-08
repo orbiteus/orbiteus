@@ -434,14 +434,8 @@ async fn search_action_honours_q() {
     .await;
     assert_eq!(st, StatusCode::OK, "{json}");
     let items = json["output"]["items"].as_array().expect("items");
-    assert!(
-        items.iter().any(|i| i["number"] == "QFIND-1"),
-        "{json}"
-    );
-    assert!(
-        items.iter().all(|i| i["number"] != "OTHER-9"),
-        "{json}"
-    );
+    assert!(items.iter().any(|i| i["number"] == "QFIND-1"), "{json}");
+    assert!(items.iter().all(|i| i["number"] != "OTHER-9"), "{json}");
 }
 
 #[tokio::test]

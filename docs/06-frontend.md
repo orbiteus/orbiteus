@@ -30,6 +30,10 @@ Implementation rules:
    `GET /api/v2/branding` ([40](./40-white-label.md)). Never hardcode
    `Orbiteus` in layout. `/admin/branding` is the **tenant overlay**, not
    the instance name.
+7. **Workplace screens own CRUD states.** Every admin/feature list has
+   loading, empty, error+retry, and (where the API allows) create, read,
+   update, and delete. Compiled catalogs (roles, access, rules, models)
+   stay read-only with those load states — they are not JSON dumps.
 
 ## Auth
 
@@ -61,7 +65,8 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | `/settings/languages` | en / pl / de / fr |
 | `/oauth/consent` | MCP OAuth consent |
 | `/inbound` | Reference module (extra, [31](./31-recipe-new-module.md)) |
-| `/assistant` | Chat / agent console ([39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat)) |
+| `/assistant` | Agent console ([39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat), [47](./47-ai-surface.md)) |
+| `/admin/ai` | Connect: BYOK + MCP URL + budget ([47](./47-ai-surface.md)) |
 | `/forgot-password`, `/reset/:token` | Password reset |
 | `/welcome` | Public welcome |
 | `/s/:token`, `/portal` | Partner portal (F11) |

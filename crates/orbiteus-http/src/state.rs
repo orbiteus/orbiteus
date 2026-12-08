@@ -13,8 +13,10 @@ use sea_orm::DatabaseConnection;
 use sqlx::PgPool;
 use tokio::time::timeout;
 
+use crate::auth::pat_cache::PatCache;
 use crate::error::ApiError;
 use crate::realtime::RealtimeHub;
+use dashmap::DashMap;
 
 /// Shared by Axum handlers.
 #[derive(Clone)]
@@ -43,6 +45,10 @@ pub struct AppState {
     pub realtime: Arc<RealtimeHub>,
     /// SSE keep-alive interval (20 s in production).
     pub sse_keepalive: Duration,
+    /// PAT + user-flag cache (rate layer + extractor).
+    pub pat_cache: Arc<PatCache>,
+    /// In-process rate-limit windows (`bucket:id:window` → count).
+    pub rate_local: Arc<DashMap<String, i64>>,
 }
 
 impl AppState {
@@ -109,6 +115,8 @@ impl AppState {
             http,
             realtime,
             sse_keepalive: Duration::from_secs(20),
+            pat_cache: Arc::new(PatCache::default()),
+            rate_local: Arc::new(DashMap::new()),
         }
     }
 }

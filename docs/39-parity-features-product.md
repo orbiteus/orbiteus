@@ -28,11 +28,12 @@ CREATE TABLE kernel_ai_credentials (
 - Admin: `GET/POST /api/v2/admin/ai/credentials`, `PATCH/DELETE /…/{id}`,
   `POST /…/{id}/test` (sends a 1-token prompt through the worker, returns
   latency or the provider error). Keys are never returned (`"key_set": true`).
-- Used by agents and chat (F10) and by python actions that declare
+- Used by agents and chat (F10) and by Rust actions that declare
   `needs_llm = true` in `actions.toml`: the kernel decrypts the tenant's
   default credential (or the agent's) and passes it to the worker in the
   execute request field `llm = { provider, base_url, api_key, model }`.
-  The worker keeps it in memory for that call only and never logs it.
+  The kernel keeps it in memory for that call only and never logs it.
+  Product shape: [47-ai-surface.md](./47-ai-surface.md).
 - Embeddings stay instance-level (`ORB_EMBEDDINGS_*`) so vector dimensions
   are uniform.
 - Monthly token budget per tenant: setting `ai.monthly_token_budget`
@@ -43,9 +44,11 @@ CREATE TABLE kernel_ai_credentials (
 
 ## F10 — Agents, agent runs, chat
 
-The kernel (`orbiteus-ai`) runs the LLM loop
-([ADR-0033](./adr/0033-system-status-rust-next.md)). No Python sidecar.
+The kernel runs the LLM loop
+([ADR-0033](./adr/0033-system-status-rust-next.md), T41). No Python sidecar.
 The kernel owns definitions, permissions, audit, and streaming.
+An agent is an **identity** (prompt, allowlist, trigger), not a visual
+workflow canvas ([47](./47-ai-surface.md)).
 
 ### Tables
 

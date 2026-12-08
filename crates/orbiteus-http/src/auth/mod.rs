@@ -6,6 +6,7 @@ pub(crate) mod extract;
 mod handlers;
 mod login;
 pub(crate) mod meta;
+pub(crate) mod pat_cache;
 pub(crate) mod ratelimit;
 mod refresh;
 mod tokens;

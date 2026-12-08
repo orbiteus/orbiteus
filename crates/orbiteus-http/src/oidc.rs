@@ -220,8 +220,15 @@ async fn callback_inner(
             return Err("auth.oidc_domain");
         }
     }
-    let user = resolve_user(state, oidc, &oidc.issuer, &claims.sub, &email, claims.name.as_deref())
-        .await?;
+    let user = resolve_user(
+        state,
+        oidc,
+        &oidc.issuer,
+        &claims.sub,
+        &email,
+        claims.name.as_deref(),
+    )
+    .await?;
     if !user.3 || !user.4 {
         return Err("auth.unauthenticated");
     }
@@ -297,16 +304,16 @@ async fn resolve_user(
     if !oidc.jit {
         return Err("auth.oidc_no_account");
     }
-    let tenant = sqlx::query(
-        "SELECT id, active FROM kernel_tenants WHERE slug = $1",
-    )
-    .bind(&oidc.tenant_slug)
-    .fetch_optional(&state.sqlx)
-    .await
-    .map_err(|_| "auth.unauthenticated")?
-    .ok_or("auth.oidc_no_account")?;
+    let tenant = sqlx::query("SELECT id, active FROM kernel_tenants WHERE slug = $1")
+        .bind(&oidc.tenant_slug)
+        .fetch_optional(&state.sqlx)
+        .await
+        .map_err(|_| "auth.unauthenticated")?
+        .ok_or("auth.oidc_no_account")?;
     let tid: Uuid = tenant.try_get("id").map_err(|_| "auth.unauthenticated")?;
-    let t_active: bool = tenant.try_get("active").map_err(|_| "auth.unauthenticated")?;
+    let t_active: bool = tenant
+        .try_get("active")
+        .map_err(|_| "auth.unauthenticated")?;
     let uid = new_id();
     sqlx::query(
         r#"
@@ -473,14 +480,23 @@ async fn verify_id_token(
                 .await
                 .map_err(|_| "auth.unauthenticated")?;
             let kid = header.kid.as_deref();
-            let keys = jwks.get("keys").and_then(Value::as_array).ok_or("auth.unauthenticated")?;
+            let keys = jwks
+                .get("keys")
+                .and_then(Value::as_array)
+                .ok_or("auth.unauthenticated")?;
             let k = keys
                 .iter()
                 .find(|k| kid.is_none_or(|id| k.get("kid").and_then(Value::as_str) == Some(id)))
                 .or_else(|| keys.first())
                 .ok_or("auth.unauthenticated")?;
-            let n = k.get("n").and_then(Value::as_str).ok_or("auth.unauthenticated")?;
-            let e = k.get("e").and_then(Value::as_str).ok_or("auth.unauthenticated")?;
+            let n = k
+                .get("n")
+                .and_then(Value::as_str)
+                .ok_or("auth.unauthenticated")?;
+            let e = k
+                .get("e")
+                .and_then(Value::as_str)
+                .ok_or("auth.unauthenticated")?;
             DecodingKey::from_rsa_components(n, e).map_err(|_| "auth.unauthenticated")?
         }
         _ => return Err("auth.unauthenticated"),
@@ -513,10 +529,11 @@ async fn discover(state: &AppState, issuer: &str) -> Result<Value, ApiError> {
 }
 
 fn pending_from_jar(state: &AppState, jar: &CookieJar) -> Result<Pending, &'static str> {
-    let raw = jar.get("orb_oidc").map(|c| c.value()).ok_or("auth.oidc_state")?;
-    let blob = URL_SAFE_NO_PAD
-        .decode(raw)
-        .map_err(|_| "auth.oidc_state")?;
+    let raw = jar
+        .get("orb_oidc")
+        .map(|c| c.value())
+        .ok_or("auth.oidc_state")?;
+    let blob = URL_SAFE_NO_PAD.decode(raw).map_err(|_| "auth.oidc_state")?;
     let plain = orbiteus_auth::crypto::decrypt(&state.cfg, &blob).map_err(|_| "auth.oidc_state")?;
     serde_json::from_slice(&plain).map_err(|_| "auth.oidc_state")
 }
@@ -571,4 +588,3 @@ mod tests {
         assert_eq!(safe_next(None), "/");
     }
 }
-

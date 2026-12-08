@@ -258,6 +258,20 @@ and on a server.
 
 ---
 
+## T41 — AI surface (agents-first)  · spec 47, 39 F9/F10
+
+- [x] **T41.1** [47](./47-ai-surface.md) + index + 10/39/43/06/01/pre-prompt
+- [x] **T41.2** LLM adapters (`reqwest`; OpenAI-compatible + Anthropic)
+- [x] **T41.3** `execute_run` real loop, allowlists, tokens, mock fallback
+- [x] **T41.4** Worker `AgentLoopEnv`; `schedule_cron` tick
+- [x] **T41.5** Credential test hits provider; `ai.monthly_token_budget`
+- [x] **T41.6** Agent CRUD: credential, tools, actions, cron, run-as
+- [x] **T41.7** SPA Connect / Agents / Console / Runs (no canvas)
+- [x] **T41.8** Tests: mock LLM tool call, allowlist deny, budget, mock fallback
+- [x] **T41.9** F10 close-out: SSE deltas, conversations, Recharts, `actor=ai`, cron, `needs_llm`
+
+---
+
 ## Out of 2.0.0 (do not tick here)
 
 Not in the v2.0.0 spec — [34](./34-scope-and-backlog.md): SAML, SCIM, PWA, S3, OCR, …

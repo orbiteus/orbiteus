@@ -1,11 +1,15 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
+import { BrandLogo } from "@/components/branding/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { meQuery } from "@/lib/auth";
 import { applyBranding, useBranding } from "@/lib/branding";
 import { toProblem } from "@/lib/problem";
 
@@ -13,6 +17,7 @@ export function LoginPage() {
   const branding = useBranding();
   const { t } = useTranslation();
   const nav = useNavigate();
+  const qc = useQueryClient();
   const [params] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,6 +59,10 @@ export function LoginPage() {
       setNeedsTotp(true);
       return;
     }
+    if (data?.user) {
+      qc.setQueryData(meQuery.queryKey, data.user);
+    }
+    void qc.invalidateQueries({ queryKey: meQuery.queryKey });
     nav(next);
   }
 
@@ -73,72 +82,84 @@ export function LoginPage() {
               : null;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{heading}</h1>
-      {oidcMsg ? (
-        <p role="alert" className="text-sm text-red-600">
-          {oidcMsg}
-        </p>
-      ) : null}
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(needsTotp);
-        }}
-      >
-        <Label htmlFor="email">{t("login.email")}</Label>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Label htmlFor="password">{t("login.password")}</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {needsTotp ? (
-          <>
-            <Label htmlFor="totp">{t("login.totp")}</Label>
-            <Input
-              id="totp"
-              inputMode="numeric"
-              value={totp}
-              onChange={(e) => setTotp(e.target.value)}
-            />
-          </>
-        ) : null}
-        {error ? (
+    <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-6">
+      <Card className="w-full max-w-sm space-y-6 p-8 shadow-md">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <BrandLogo
+            mark
+            src={branding.data?.mark_url ?? "/branding/mark.svg"}
+            alt=""
+            className="h-12 w-12"
+          />
+          <h1 className="text-xl font-semibold tracking-tight">{heading}</h1>
+          <p className="text-sm text-zinc-500">{t("login.signInWithAccount")}</p>
+        </div>
+        {oidcMsg ? (
           <p role="alert" className="text-sm text-red-600">
-            {error}
+            {oidcMsg}
           </p>
         ) : null}
-        <Button type="submit">{needsTotp ? t("login.totpSubmit") : t("login.submit")}</Button>
-        <Link className="text-center text-sm underline" to="/forgot-password">
-          Forgot password
-        </Link>
-      </form>
-      {sso ? (
-        <Button
-          variant="outline"
-          onClick={() => {
-            window.location.assign(
-              `/api/v2/auth/oidc/start?next=${encodeURIComponent(next)}`,
-            );
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit(needsTotp);
           }}
         >
-          {ssoLabel || t("login.sso")}
-        </Button>
-      ) : null}
-      {branding.data?.show_engine_badge ? (
-        <p className="text-center text-xs text-zinc-500">{t("login.poweredBy")}</p>
-      ) : null}
+          <Label htmlFor="email">{t("login.email")}</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Label htmlFor="password">{t("login.password")}</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {needsTotp ? (
+            <>
+              <Label htmlFor="totp">{t("login.totp")}</Label>
+              <Input
+                id="totp"
+                inputMode="numeric"
+                value={totp}
+                onChange={(e) => setTotp(e.target.value)}
+              />
+            </>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          ) : null}
+          <Button type="submit">{needsTotp ? t("login.totpSubmit") : t("login.submit")}</Button>
+          <Link className="text-center text-sm text-zinc-600 underline" to="/forgot-password">
+            {t("login.forgot")}
+          </Link>
+        </form>
+        {sso ? (
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => {
+              window.location.assign(
+                `/api/v2/auth/oidc/start?next=${encodeURIComponent(next)}`,
+              );
+            }}
+          >
+            {ssoLabel || t("login.sso")}
+          </Button>
+        ) : null}
+        {branding.data?.show_engine_badge ? (
+          <p className="text-center text-xs text-zinc-400">{t("login.poweredBy")}</p>
+        ) : null}
+      </Card>
     </div>
   );
 }

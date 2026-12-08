@@ -14,6 +14,8 @@ CREATE TABLE m_inbound_supplier (
 );
 CREATE INDEX ON m_inbound_supplier (tenant_id, created_at DESC) WHERE active;
 CREATE INDEX ON m_inbound_supplier USING gin (name gin_trgm_ops);
+CREATE INDEX ON m_inbound_supplier (tenant_id, name);
+CREATE INDEX ON m_inbound_supplier (tenant_id, email);
 
 CREATE TABLE m_inbound_delivery (
   id uuid PRIMARY KEY,
@@ -55,4 +57,5 @@ CREATE INDEX ON m_inbound_shortage (tenant_id, created_at DESC) WHERE active;
 CREATE INDEX ON m_inbound_shortage (delivery_id);
 CREATE INDEX ON m_inbound_shortage (supplier_id);
 CREATE INDEX ON m_inbound_shortage USING gin (sku gin_trgm_ops);
+CREATE INDEX ON m_inbound_shortage (tenant_id, sku);
 

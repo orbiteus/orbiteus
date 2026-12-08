@@ -120,11 +120,12 @@ impl ServerHandler for OrbiteusMcp {
             tools.extend(read_tools());
             tools.push(semantic_tool());
         }
-        if self
-            .state
-            .policies
-            .can(&user.principal, &roles, "knowledge.document", orbiteus_rbac::Op::Read)
-        {
+        if self.state.policies.can(
+            &user.principal,
+            &roles,
+            "knowledge.document",
+            orbiteus_rbac::Op::Read,
+        ) {
             tools.push(knowledge_search_tool());
         }
         Ok(ListToolsResult::with_all_items(tools))
@@ -311,6 +312,7 @@ impl OrbiteusMcp {
             cfg: &self.state.cfg,
             mcp_client,
             redis: self.state.redis.clone(),
+            llm: None,
         };
         match invoke(&ctx, &action_id, args, confirm_token.as_deref()).await {
             Ok(ok) => tool_ok(json!({

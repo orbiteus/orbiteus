@@ -23,6 +23,7 @@ const HREFS = [
   "/settings/languages",
   "/admin/sequences",
   "/admin/companies",
+  "/admin/partners",
   "/knowledge",
   "/inbound",
   "/welcome",
@@ -59,11 +60,34 @@ test.beforeEach(async ({ page }) => {
       return;
     }
     if (url.includes("/branding/logo")) {
-      await route.fulfill({ status: 404, body: "" });
+      await route.fulfill({
+        contentType: "image/svg+xml",
+        body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#18181b"/></svg>`,
+      });
       return;
     }
     if (url.includes("/admin/users") || url.includes("/auth/tokens")) {
       await route.fulfill({ json: [] });
+      return;
+    }
+    if (url.includes("/system/status")) {
+      await route.fulfill({
+        json: {
+          status: "ok",
+          version: "2.0.0-dev",
+          checked_at: "2026-12-07T21:00:00Z",
+          modules: [{ name: "base", version: "0.1.0" }],
+          components: [
+            {
+              id: "rust",
+              name: "Rust",
+              group: "runtime",
+              status: "ok",
+              message: "stable · rust-toolchain.toml",
+            },
+          ],
+        },
+      });
       return;
     }
     await route.fulfill({ json: { items: [] } });
@@ -82,4 +106,15 @@ test("module catalog three core cards", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Base" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Locales" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Authentication" })).toBeVisible();
+});
+
+test("sidebar has SYSTEM AI Settings Technical", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Workplace" });
+  await expect(nav.getByText("SYSTEM")).toBeVisible();
+  await expect(nav.getByText("AI", { exact: true })).toBeVisible();
+  await expect(nav.getByText("Settings", { exact: true })).toBeVisible();
+  await expect(nav.getByText("Technical", { exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Users" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Mail" })).toBeVisible();
 });

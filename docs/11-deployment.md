@@ -7,15 +7,26 @@ repo, copy `.env.example` → `.env`, `docker compose up`. Do not document
 Day 0: compose **db + redis** (tracker **D0**). Host ports **55432**
 (Postgres) and **56379** (Redis); inside the network `db:5432` /
 `redis:6379`. GA: full stack **T24** (`nginx`, `orbiteusd`, worker, web,
-db, redis). Redis image **7.2-alpine** ([42](./42-licenses.md)).
+db, redis). Nginx is published on **18080** (HTTP) and **18443** (HTTPS) —
+not **8080**, which collides with too many local tools. The kernel still
+binds **8080 only inside the compose network**. Redis image **7.2-alpine**
+([42](./42-licenses.md)).
+
+Size the stack with `./scripts/compose-host-env.sh`. The script asks **Docker
+Engine** for CPU and memory (`docker info`) so Docker Desktop’s VM budget is
+used, not the laptop’s raw RAM; if Docker is down it falls back to
+`sysctl`/`nproc`. It then takes **80%** of that **memory** budget and splits `mem_limit`,
+Postgres `shared_buffers`, Redis `maxmemory`, sqlx/SeaORM pools, and Tokio
+workers. It does **not** set per-service CFS `cpus` quotas — those throttle
+the request path (nginx / kernel) under concurrent load.
 
 ## Default (Rust-native story)
 
 ```mermaid
 flowchart TB
   subgraph host["Docker host"]
-    NGX["nginx :443\nTLS 1.3 hybrid ML-KEM, SPA / proxy"]
-    KD["orbiteusd :8080\nRust · Axum · SeaORM"]
+    NGX["nginx :18080/:18443\nTLS 1.3 hybrid ML-KEM, SPA / proxy"]
+    KD["orbiteusd :8080 in-network\nRust · Axum · SeaORM"]
     PG[("PostgreSQL 16\n+ pgvector")]
     RD[("Redis 7")]
   end

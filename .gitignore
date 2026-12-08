@@ -1,4 +1,5 @@
 .env
+.env.host
 *.env.local
 target/
 node_modules/

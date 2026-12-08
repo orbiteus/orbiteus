@@ -81,11 +81,17 @@ three core cards.
 | Parameters (`/base/config-param`) | `/admin/parameters` |
 | Audit log | `/admin/audit` |
 | Languages | `/settings/languages` |
-| AI Integration | `/admin/ai` |
-| Agents / Agent runs | `/admin/agents`, `/admin/agent-runs` |
+| AI Integration | `/admin/ai` — **Connect**: BYOK, token budget, MCP URL ([47](./47-ai-surface.md)) |
+| Agents / Agent runs | `/admin/agents` (identity + allowlist + cron, not a canvas), `/admin/agent-runs` |
 | Agent Console | `/assistant` |
 
 No catch-all `[module]/[model]`. No Mantine JSON-view renderer.
+
+Each workplace page implements loading, empty, and error states. Mutable
+objects (companies, partners, users, webhooks, connectors, agents, tokens,
+attachments, knowledge, AI credentials, mail, parameters, modules) expose
+create/update/delete (or deactivate) against the kernel API. Compiled
+catalogs (roles, access, rules, models) are read-only.
 
 ## 2.0 extras (do not drop the tree above)
 

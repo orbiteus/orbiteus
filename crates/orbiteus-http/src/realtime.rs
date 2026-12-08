@@ -47,6 +47,11 @@ impl RealtimeHub {
         let _ = self.tx.send(v);
     }
 
+    /// Same-process SSE (HTTP replica) without waiting for Redis round-trip.
+    pub fn emit(&self, envelope: &Value) {
+        self.fanout(Arc::new(envelope.clone()));
+    }
+
     /// Subscribe to `orb:rt:*` until the process exits.
     pub fn spawn_subscriber(self: &Arc<Self>, redis_url: String) {
         let hub = Arc::clone(self);
@@ -187,11 +192,24 @@ fn sse_event(env: &Value) -> Option<Event> {
             }
             o
         }
-        "action-run.updated" | "agent-run.updated" => json!({
+        "action-run.updated" => json!({
             "id": env.get("run_id"),
             "status": env.get("status"),
             "at": env.get("at"),
         }),
+        "agent-run.updated" => {
+            let mut o = json!({
+                "id": env.get("run_id"),
+                "status": env.get("status"),
+                "at": env.get("at"),
+            });
+            for k in ["kind", "text", "name", "code", "tokens_in", "tokens_out"] {
+                if let Some(v) = env.get(k) {
+                    o[k] = v.clone();
+                }
+            }
+            o
+        }
         _ => return None,
     };
     let text = serde_json::to_string(&data).ok()?;

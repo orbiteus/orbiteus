@@ -1,0 +1,225 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { QueryTable } from "@/components/admin/QueryTable";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useBranding } from "@/lib/branding";
+import { apiFetch } from "@/lib/http";
+import { asItems } from "@/lib/json";
+
+type Row = {
+  id: string;
+  provider: string;
+  label: string;
+  default_model: string;
+  is_default: boolean;
+  key_set: boolean;
+};
+
+const PROVIDERS = [
+  { value: "anthropic", model: "claude-3-5-sonnet-latest" },
+  { value: "openai", model: "gpt-4o-mini" },
+  { value: "gemini", model: "gemini-2.0-flash" },
+  { value: "ollama", model: "llama3.1" },
+  { value: "openai_compatible", model: "local-model" },
+];
+
+export function AiCredentialsPage() {
+  const branding = useBranding();
+  const mcpUrl = branding.data?.mcp_url ?? `${window.location.origin}/mcp`;
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["admin", "ai-credentials"],
+    queryFn: async () =>
+      asItems<Row>(await (await apiFetch("/api/v2/admin/ai/credentials")).json()),
+  });
+  const [provider, setProvider] = useState("anthropic");
+  const [label, setLabel] = useState("Default");
+  const [model, setModel] = useState(PROVIDERS[0].model);
+  const [apiKey, setApiKey] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [budget, setBudget] = useState("");
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const r = await apiFetch("/api/v2/admin/ai/credentials", {
+        method: "POST",
+        body: JSON.stringify({
+          provider,
+          label,
+          default_model: model,
+          api_key: apiKey || undefined,
+          base_url: baseUrl || undefined,
+        }),
+      });
+      if (!r.ok) throw new Error("save failed");
+    },
+    onSuccess: () => {
+      setApiKey("");
+      toast.success("Credential stored");
+      void qc.invalidateQueries({ queryKey: ["admin", "ai-credentials"] });
+    },
+    onError: () => toast.error("Could not store credential"),
+  });
+
+  const test = useMutation({
+    mutationFn: async (id: string) => {
+      const r = await apiFetch(`/api/v2/admin/ai/credentials/${id}/test`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (!r.ok) throw new Error("test failed");
+    },
+    onSuccess: () => toast.success("Provider responded"),
+    onError: () => toast.error("Provider test failed"),
+  });
+
+  const saveBudget = useMutation({
+    mutationFn: async () => {
+      const value = budget.trim() === "" ? null : Number(budget);
+      const r = await apiFetch("/api/v2/admin/settings/ai.monthly_token_budget", {
+        method: "PUT",
+        body: JSON.stringify({ value }),
+      });
+      if (!r.ok) throw new Error("budget failed");
+    },
+    onSuccess: () => toast.success("Token budget saved"),
+    onError: () => toast.error("Could not save budget"),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const r = await apiFetch(`/api/v2/admin/ai/credentials/${id}`, { method: "DELETE" });
+      if (!r.ok && r.status !== 204) throw new Error("delete failed");
+    },
+    onSuccess: () => {
+      toast.success("Credential deleted");
+      void qc.invalidateQueries({ queryKey: ["admin", "ai-credentials"] });
+    },
+    onError: () => toast.error("Could not delete credential"),
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="AI Integration"
+        description="Connect external assistants over MCP. Built-in agents use BYOK. This is not a visual workflow canvas."
+      />
+      <Card className="max-w-xl space-y-3">
+        <p className="text-sm font-medium">Connect (MCP)</p>
+        <p className="text-sm text-zinc-600">
+          Point your own assistant at this URL with a personal access token. Tools are the same
+          actions as REST, with your RBAC.
+        </p>
+        <Label htmlFor="mcp-url">MCP URL</Label>
+        <Input id="mcp-url" readOnly value={mcpUrl} />
+        <pre className="overflow-x-auto rounded-md bg-zinc-50 p-2 text-xs">
+          {JSON.stringify(
+            { mcpServers: { orbiteus: { url: mcpUrl, headers: { Authorization: "Bearer orb_pat_…" } } } },
+            null,
+            2,
+          )}
+        </pre>
+        <p className="text-xs text-zinc-500">
+          Create a token under Settings → Personal access tokens.
+        </p>
+        <Label htmlFor="ai-budget">Monthly token budget (empty = unlimited)</Label>
+        <div className="flex gap-2">
+          <Input
+            id="ai-budget"
+            inputMode="numeric"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            placeholder="e.g. 500000"
+          />
+          <Button type="button" variant="outline" onClick={() => saveBudget.mutate()}>
+            Save budget
+          </Button>
+        </div>
+      </Card>
+      <Card className="max-w-xl space-y-3">
+        <div>
+          <Label htmlFor="ai-provider">Provider</Label>
+          <select
+            id="ai-provider"
+            className="mt-1 h-9 w-full rounded-md border border-zinc-200 px-2 text-sm"
+            value={provider}
+            onChange={(e) => {
+              const p = e.target.value;
+              setProvider(p);
+              setModel(PROVIDERS.find((x) => x.value === p)?.model ?? "");
+            }}
+          >
+            {PROVIDERS.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.value}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="ai-label">Label</Label>
+          <Input id="ai-label" value={label} onChange={(e) => setLabel(e.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor="ai-model">Default model</Label>
+          <Input id="ai-model" value={model} onChange={(e) => setModel(e.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor="ai-base">Base URL (Ollama / compatible)</Label>
+          <Input
+            id="ai-base"
+            value={baseUrl}
+            onChange={(e) => setBaseUrl(e.target.value)}
+            placeholder="http://127.0.0.1:11434"
+          />
+        </div>
+        <div>
+          <Label htmlFor="ai-key">API key</Label>
+          <Input
+            id="ai-key"
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+          />
+        </div>
+        <Button
+          type="button"
+          onClick={() => save.mutate()}
+          disabled={provider !== "ollama" && !apiKey.trim()}
+        >
+          Save credential
+        </Button>
+      </Card>
+      <QueryTable
+        query={q}
+        empty="No providers configured."
+        rowKey={(r) => r.id}
+        columns={[
+          { key: "p", header: "Provider", cell: (r) => r.provider },
+          { key: "l", header: "Label", cell: (r) => r.label },
+          { key: "m", header: "Model", cell: (r) => r.default_model },
+          { key: "k", header: "Key", cell: (r) => (r.key_set ? "set" : "missing") },
+          {
+            key: "t",
+            header: "",
+            cell: (r) => (
+              <div className="flex gap-1">
+                <Button size="sm" variant="outline" onClick={() => test.mutate(r.id)}>
+                  Test
+                </Button>
+                <ConfirmDelete onConfirm={() => remove.mutate(r.id)} />
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}

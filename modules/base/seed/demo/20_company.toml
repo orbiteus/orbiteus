@@ -1,0 +1,13 @@
+[[record]]
+key = "northwind"
+name = "Northwind GmbH"
+tax_id = "DE123456789"
+country = "DE"
+currency = "EUR"
+
+[[record]]
+key = "contoso"
+name = "Contoso Ltd"
+tax_id = "GB987654321"
+country = "GB"
+currency = "GBP"

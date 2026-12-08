@@ -98,6 +98,22 @@ show_engine_badge = true
 }
 
 #[test]
+fn sea_pool_defaults_to_quarter_of_sqlx() {
+    let dir = tempfile_dir();
+    let toml = write_toml(
+        &dir,
+        r#"
+name = "From File"
+slug = "from-file"
+"#,
+    );
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_DATABASE_MAX_CONNECTIONS".into(), "32".into());
+    let cfg = Config::from_map(vars).expect("config");
+    assert_eq!(cfg.sea_pool_size(), 8);
+}
+
+#[test]
 fn production_without_toml_and_without_app_name_fails() {
     let missing = PathBuf::from("/tmp/orbiteus-missing-app-toml-does-not-exist.toml");
     let mut vars = base_vars(&missing);

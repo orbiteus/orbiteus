@@ -7,7 +7,9 @@
     "totpSubmit": "Verify",
     "sso": "Continue with SSO",
     "poweredBy": "Powered by Orbiteus",
-    "failed": "Sign-in failed"
+    "failed": "Sign-in failed",
+    "forgot": "Forgot password",
+    "signInWithAccount": "Sign in with your account"
   },
   "oidc": {
     "state": "Sign-in was interrupted. Try again.",
@@ -21,20 +23,54 @@
     "system": "SYSTEM",
     "ai": "AI",
     "settings": "Settings",
-    "technical": "Technical"
+    "technical": "Technical",
+    "inbound": "Inbound",
+    "knowledge": "Knowledge",
+    "aiIntegration": "AI Integration",
+    "agentConsole": "Agent Console",
+    "agents": "Agents",
+    "agentRuns": "Agent runs",
+    "roles": "Roles",
+    "access": "Access rights",
+    "mail": "Mail",
+    "webhooks": "Webhooks",
+    "modules": "Module catalog",
+    "tokens": "Personal access tokens",
+    "connectors": "Connectors",
+    "partners": "Partners",
+    "systemStatus": "System status",
+    "attachments": "Attachments",
+    "models": "Models",
+    "rules": "Rules",
+    "parameters": "Parameters",
+    "audit": "Audit log",
+    "languages": "Languages",
+    "sequences": "Sequences"
   },
   "dash": {
     "companies": "Companies",
+    "partners": "Partners",
     "users": "Users",
     "modules": "Modules",
+    "open": "Open",
+    "engineReady": "Workplace is ready. Open modules to see what is installed.",
     "aiStrip": "AI assistant",
     "aiEmpty": "No assistant conversation yet.",
+    "askPlaceholder": "Ask the assistant…",
+    "ask": "Ask",
     "quick": "Quick links"
   },
   "shell": {
     "logout": "Log out",
     "language": "Language",
-    "security": "Security"
+    "security": "Security",
+    "search": "Search",
+    "collapse": "Collapse",
+    "expand": "Expand"
+  },
+  "welcome": {
+    "title": "Welcome to {{name}}",
+    "body": "Workplace is ready. Sign in to manage companies, users, and modules."
   },
   "conflict": "This record was changed by someone else",
   "reload": "Reload",

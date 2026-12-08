@@ -1,8 +1,14 @@
 # 10 — MCP and AI
 
 MCP is **how** external assistants attach. It is not the product name.
-Server spec: [25-mcp-server.md](./25-mcp-server.md). Agents and chat inside
-Orbiteus: [39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat).
+Product identity (agents-first SSOT, no visual workflow canvas):
+[47-ai-surface.md](./47-ai-surface.md). Server spec:
+[25-mcp-server.md](./25-mcp-server.md). Agents and chat inside Orbiteus:
+[39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat).
+
+Most employees should use **their own** assistant over `/mcp` (Connect
+screen). Built-in agents are for scheduled analysis, operators without an
+external client, and governed write-back with the same tools.
 
 ## Tool = action
 
@@ -23,7 +29,7 @@ permissions.
 | LLM | Runs where | Credentials |
 |-----|-----------|-------------|
 | The user's own assistant (Claude, ChatGPT, …) | Outside Orbiteus, connected over MCP | User / company subscription |
-| Built-in agents and chat (`/assistant`) | `orbiteus-ai` in `orbiteusd`; tools = kernel actions | Tenant BYOK (F9) |
+| Built-in agents and chat (`/assistant`) | Kernel loop in `orbiteusd` (T41); tools = MCP tools ∩ allowlist | Tenant BYOK (F9) |
 | LLM inside an action (`needs_llm = true`) | Rust action + kernel provider adapters | Tenant BYOK (F9) |
 | Embeddings (knowledge, record search) | `orbiteusd` → OpenAI-compatible `/embeddings` | Instance config `ORB_EMBEDDINGS_*` |
 

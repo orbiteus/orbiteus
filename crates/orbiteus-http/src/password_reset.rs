@@ -12,8 +12,8 @@ use sqlx::Row;
 
 use crate::error::ApiError;
 use crate::state::AppState;
-use orbiteus_store::{AuditEntry, Outcome};
 use orbiteus_core::{Actor, AuthMethod, Principal};
+use orbiteus_store::{AuditEntry, Outcome};
 
 #[derive(Deserialize)]
 pub struct Forgot {
@@ -41,8 +41,12 @@ pub async fn forgot(
     if let Some(row) = row {
         let active: bool = row.try_get("active").unwrap_or(false);
         let hash: String = row.try_get("password_hash").unwrap_or_default();
-        let uid: uuid::Uuid = row.try_get("id").map_err(|e| ApiError::Internal(e.to_string()))?;
-        let tid: uuid::Uuid = row.try_get("tenant_id").map_err(|e| ApiError::Internal(e.to_string()))?;
+        let uid: uuid::Uuid = row
+            .try_get("id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        let tid: uuid::Uuid = row
+            .try_get("tenant_id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
         let recent: (i64,) = sqlx::query_as(
             "SELECT count(*) FROM kernel_password_resets WHERE user_id = $1 AND created_at > now() - interval '1 hour'",
         )
@@ -64,7 +68,11 @@ pub async fn forgot(
             .execute(&state.sqlx)
             .await
             .map_err(|e| ApiError::Internal(e.to_string()))?;
-            let mut tx = state.sqlx.begin().await.map_err(|e| ApiError::Internal(e.to_string()))?;
+            let mut tx = state
+                .sqlx
+                .begin()
+                .await
+                .map_err(|e| ApiError::Internal(e.to_string()))?;
             let link = format!(
                 "{}/reset/{token}",
                 state.cfg.public_url.trim_end_matches('/')
@@ -121,7 +129,9 @@ pub async fn reset(
     Json(body): Json<Reset>,
 ) -> Result<StatusCode, ApiError> {
     if body.password.chars().count() < 12 {
-        return Err(ApiError::Query("password must be at least 12 characters".into()));
+        return Err(ApiError::Query(
+            "password must be at least 12 characters".into(),
+        ));
     }
     let th = refresh_hash(&body.token);
     let row = sqlx::query(
@@ -135,12 +145,18 @@ pub async fn reset(
         return Err(ApiError::ResetInvalid);
     };
     let used: Option<time::OffsetDateTime> = row.try_get("used_at").ok().flatten();
-    let exp: time::OffsetDateTime = row.try_get("expires_at").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let exp: time::OffsetDateTime = row
+        .try_get("expires_at")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     if used.is_some() || exp < time::OffsetDateTime::now_utc() {
         return Err(ApiError::ResetInvalid);
     }
-    let uid: uuid::Uuid = row.try_get("user_id").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let rid: uuid::Uuid = row.try_get("id").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let uid: uuid::Uuid = row
+        .try_get("user_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let rid: uuid::Uuid = row
+        .try_get("id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let hashed = hash_password(body.password.clone())
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
@@ -155,16 +171,21 @@ pub async fn reset(
         .execute(&state.sqlx)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    sqlx::query("UPDATE kernel_sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-        .bind(uid)
-        .execute(&state.sqlx)
-        .await
-        .ok();
-    sqlx::query("UPDATE kernel_api_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-        .bind(uid)
-        .execute(&state.sqlx)
-        .await
-        .ok();
+    sqlx::query(
+        "UPDATE kernel_sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(uid)
+    .execute(&state.sqlx)
+    .await
+    .ok();
+    sqlx::query(
+        "UPDATE kernel_api_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(uid)
+    .execute(&state.sqlx)
+    .await
+    .ok();
+    state.pat_cache.invalidate_user(uid);
     Ok(StatusCode::NO_CONTENT)
 }
 

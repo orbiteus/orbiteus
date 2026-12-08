@@ -2,6 +2,8 @@
 
 use std::task::{Context, Poll};
 
+use crate::auth::ratelimit::{client_ip_from_headers, hit};
+use crate::state::AppState;
 use axum::extract::Request;
 use axum::response::{IntoResponse, Response};
 use axum_extra::extract::cookie::CookieJar;
@@ -9,10 +11,6 @@ use futures::future::BoxFuture;
 use orbiteus_auth::jwt::decode_access;
 use orbiteus_auth::refresh_hash;
 use tower::{Layer, Service};
-use uuid::Uuid;
-
-use crate::auth::ratelimit::{client_ip_from_headers, hit};
-use crate::state::AppState;
 
 /// Cloned `AppState` rate limiter.
 #[derive(Clone)]
@@ -75,6 +73,9 @@ async fn enforce(
     headers: &axum::http::HeaderMap,
     ip: &str,
 ) -> Result<(), crate::error::ApiError> {
+    if !state.cfg.rate_limit_enabled {
+        return Ok(());
+    }
     if path.starts_with("/health") || path == "/metrics" {
         return Ok(());
     }
@@ -119,19 +120,11 @@ async fn peek_ids(
 /// Lookup only; does not touch `last_used_at` (auth extractor owns that).
 async fn pat_ids(state: &AppState, token: &str) -> Option<(String, String)> {
     let hash = refresh_hash(token);
-    let row: Option<(Uuid, Uuid)> = sqlx::query_as(
-        r#"
-        SELECT user_id, tenant_id
-        FROM kernel_api_tokens
-        WHERE token_hash = $1
-          AND revoked_at IS NULL
-          AND (expires_at IS NULL OR expires_at > now())
-        "#,
-    )
-    .bind(&hash)
-    .fetch_optional(&state.sqlx)
-    .await
-    .ok()?;
-    let (user_id, tenant_id) = row?;
-    Some((user_id.to_string(), tenant_id.to_string()))
+    if let Some(c) = state.pat_cache.get(&hash) {
+        return Some((c.user_id.to_string(), c.tenant_id.to_string()));
+    }
+    let row = crate::auth::extract::load_pat_row(state, &hash)
+        .await
+        .ok()?;
+    Some((row.user_id.to_string(), row.tenant_id.to_string()))
 }

@@ -159,5 +159,6 @@ pub async fn revoke_token(
     if n == 0 {
         return Err(ApiError::NotFound);
     }
+    state.pat_cache.invalidate_user(user.principal.user_id);
     Ok(StatusCode::NO_CONTENT)
 }

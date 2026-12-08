@@ -9,6 +9,8 @@ export type Branding = {
   accent: string;
   show_engine_badge: boolean;
   logo_url: string;
+  mark_url?: string;
+  mcp_url?: string;
 };
 
 export const brandingQuery = {
@@ -34,5 +36,5 @@ export function applyBranding(b: Branding) {
     link.rel = "icon";
     document.head.appendChild(link);
   }
-  link.href = b.logo_url;
+  link.href = b.mark_url ?? b.logo_url;
 }

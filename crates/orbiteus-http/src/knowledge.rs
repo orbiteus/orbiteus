@@ -129,12 +129,10 @@ pub async fn upload(
     mut multipart: Multipart,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
     let roles = roles(&state, &user).await?;
-    if !state.policies.can(
-        &user.principal,
-        &roles,
-        "knowledge.document",
-        Op::Create,
-    ) {
+    if !state
+        .policies
+        .can(&user.principal, &roles, "knowledge.document", Op::Create)
+    {
         return Err(ApiError::Forbidden);
     }
     let mut file_bytes: Option<Vec<u8>> = None;
@@ -163,15 +161,36 @@ pub async fn upload(
                 );
             }
             "collection_id" => {
-                let s = field.text().await.map_err(|e| ApiError::BadBody(e.to_string()))?;
-                collection_id = Some(Uuid::parse_str(s.trim()).map_err(|_| ApiError::BadBody("collection_id".into()))?);
+                let s = field
+                    .text()
+                    .await
+                    .map_err(|e| ApiError::BadBody(e.to_string()))?;
+                collection_id = Some(
+                    Uuid::parse_str(s.trim())
+                        .map_err(|_| ApiError::BadBody("collection_id".into()))?,
+                );
             }
-            "title" => title = Some(field.text().await.map_err(|e| ApiError::BadBody(e.to_string()))?),
+            "title" => {
+                title = Some(
+                    field
+                        .text()
+                        .await
+                        .map_err(|e| ApiError::BadBody(e.to_string()))?,
+                )
+            }
             "related_object" => {
-                related_object = Some(field.text().await.map_err(|e| ApiError::BadBody(e.to_string()))?)
+                related_object = Some(
+                    field
+                        .text()
+                        .await
+                        .map_err(|e| ApiError::BadBody(e.to_string()))?,
+                )
             }
             "related_id" => {
-                let s = field.text().await.map_err(|e| ApiError::BadBody(e.to_string()))?;
+                let s = field
+                    .text()
+                    .await
+                    .map_err(|e| ApiError::BadBody(e.to_string()))?;
                 related_id = Uuid::parse_str(s.trim()).ok();
             }
             _ => {}
@@ -182,7 +201,8 @@ pub async fn upload(
         return Err(ApiError::BadBody("file too large".into()));
     }
     let cid = collection_id.ok_or_else(|| ApiError::BadBody("collection_id required".into()))?;
-    let mime = resolve_mime(ctype.as_deref(), &filename).map_err(|_| ApiError::UnsupportedFormat)?;
+    let mime =
+        resolve_mime(ctype.as_deref(), &filename).map_err(|_| ApiError::UnsupportedFormat)?;
     let fs = store(&state);
     let file = fs
         .put(
@@ -226,13 +246,15 @@ pub async fn upload(
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
     if let Some(obj) = related_object {
-        sqlx::query("UPDATE m_knowledge_document SET related_object = $2, related_id = $3 WHERE id = $1")
-            .bind(id)
-            .bind(obj)
-            .bind(related_id)
-            .execute(&mut *tx)
-            .await
-            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        sqlx::query(
+            "UPDATE m_knowledge_document SET related_object = $2, related_id = $3 WHERE id = $1",
+        )
+        .bind(id)
+        .bind(obj)
+        .bind(related_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     }
     after_document_write(&mut tx, user.principal.tenant_id, id, true).await?;
     tx.commit()
@@ -263,21 +285,16 @@ pub async fn search_http(
         return Err(ApiError::Query("query must be 1..=1000 characters".into()));
     }
     let roles = roles(&state, &user).await?;
-    if !state.policies.can(
-        &user.principal,
-        &roles,
-        "knowledge.document",
-        Op::Read,
-    ) {
+    if !state
+        .policies
+        .can(&user.principal, &roles, "knowledge.document", Op::Read)
+    {
         return Err(ApiError::Forbidden);
     }
     let scope = to_sql(
-        state.policies.scope(
-            &user.principal,
-            &roles,
-            "knowledge.document",
-            Op::Read,
-        ),
+        state
+            .policies
+            .scope(&user.principal, &roles, "knowledge.document", Op::Read),
         &user.principal,
         &roles,
     );
@@ -305,21 +322,16 @@ pub async fn download(
     Path(id): Path<Uuid>,
 ) -> Result<Response, ApiError> {
     let roles = roles(&state, &user).await?;
-    if !state.policies.can(
-        &user.principal,
-        &roles,
-        "knowledge.document",
-        Op::Read,
-    ) {
+    if !state
+        .policies
+        .can(&user.principal, &roles, "knowledge.document", Op::Read)
+    {
         return Err(ApiError::NotFound);
     }
     let scope = to_sql(
-        state.policies.scope(
-            &user.principal,
-            &roles,
-            "knowledge.document",
-            Op::Read,
-        ),
+        state
+            .policies
+            .scope(&user.principal, &roles, "knowledge.document", Op::Read),
         &user.principal,
         &roles,
     );
@@ -354,7 +366,8 @@ pub async fn download(
     let mut headers = HeaderMap::new();
     headers.insert(
         header::CONTENT_TYPE,
-        HeaderValue::from_str(&row.2).unwrap_or(HeaderValue::from_static("application/octet-stream")),
+        HeaderValue::from_str(&row.2)
+            .unwrap_or(HeaderValue::from_static("application/octet-stream")),
     );
     let disp = format!("attachment; filename=\"{}\"", row.1.replace('"', ""));
     if let Ok(v) = HeaderValue::from_str(&disp) {
@@ -370,12 +383,10 @@ pub async fn reindex(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
     let roles = roles(&state, &user).await?;
-    if !state.policies.can(
-        &user.principal,
-        &roles,
-        "knowledge.document",
-        Op::Update,
-    ) {
+    if !state
+        .policies
+        .can(&user.principal, &roles, "knowledge.document", Op::Update)
+    {
         return Err(ApiError::NotFound);
     }
     let mut tx = state
@@ -412,11 +423,8 @@ pub fn sha256_hex(s: &str) -> String {
 
 /// Status tile.
 pub async fn stale_chunks(state: &AppState) -> Option<serde_json::Value> {
-    let n = stale_chunk_count(
-        &state.sqlx,
-        state.cfg.embeddings_model.as_deref(),
-    )
-    .await
-    .ok()?;
+    let n = stale_chunk_count(&state.sqlx, state.cfg.embeddings_model.as_deref())
+        .await
+        .ok()?;
     Some(json!({ "stale_chunks": n }))
 }

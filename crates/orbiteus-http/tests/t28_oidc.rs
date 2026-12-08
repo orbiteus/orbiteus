@@ -132,11 +132,11 @@ fn cfg(issuer: &str, domains: &str, jit: bool, tenant_slug: &str) -> Config {
         ("ORB_OIDC_CLIENT_SECRET".into(), "orb-secret".into()),
         ("ORB_OIDC_TENANT_SLUG".into(), tenant_slug.into()),
         ("ORB_OIDC_ALLOWED_DOMAINS".into(), domains.into()),
-        ("ORB_OIDC_JIT".into(), if jit { "true" } else { "false" }.into()),
         (
-            "ORB_OIDC_DEFAULT_ROLES".into(),
-            "knowledge.reader".into(),
+            "ORB_OIDC_JIT".into(),
+            if jit { "true" } else { "false" }.into(),
         ),
+        ("ORB_OIDC_DEFAULT_ROLES".into(), "knowledge.reader".into()),
         ("ORB_OIDC_LABEL".into(), "Sign in with SSO".into()),
     ]))
     .expect("cfg")
@@ -186,10 +186,10 @@ fn cookie_named(res: &axum::http::Response<Body>, name: &str) -> Option<String> 
 }
 
 fn query_param(url: &str, key: &str) -> Option<String> {
-    url.split(['?', '&'])
-        .find_map(|p| p.strip_prefix(&format!("{key}=")).map(|s| {
-            percent_decode(s)
-        }))
+    url.split(['?', '&']).find_map(|p| {
+        p.strip_prefix(&format!("{key}="))
+            .map(|s| percent_decode(s))
+    })
 }
 
 fn percent_decode(s: &str) -> String {
@@ -314,11 +314,12 @@ async fn oidc_jit_creates_user_with_default_roles() {
     .await
     .expect("r");
     assert!(roles.contains(&"knowledge.reader".into()));
-    let hash: String = sqlx::query_scalar("SELECT password_hash FROM kernel_users WHERE email = $1")
-        .bind(&email)
-        .fetch_one(&pool)
-        .await
-        .expect("h");
+    let hash: String =
+        sqlx::query_scalar("SELECT password_hash FROM kernel_users WHERE email = $1")
+            .bind(&email)
+            .fetch_one(&pool)
+            .await
+            .expect("h");
     assert_eq!(hash, SSO_HASH);
 }
 
@@ -347,11 +348,12 @@ async fn oidc_links_existing_email() {
     let state_q = query_param(&loc, "state").expect("state");
     let res = callback(app, &oidc, &code, &state_q).await;
     assert!(res.status().is_redirection());
-    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM kernel_user_identities WHERE user_id = $1")
-        .bind(uid)
-        .fetch_one(&pool)
-        .await
-        .expect("i");
+    let n: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM kernel_user_identities WHERE user_id = $1")
+            .bind(uid)
+            .fetch_one(&pool)
+            .await
+            .expect("i");
     assert_eq!(n, 1);
 }
 
@@ -415,8 +417,10 @@ async fn sso_hash_rejects_password_login() {
                 .uri("/api/v2/auth/login")
                 .header(header::CONTENT_TYPE, "application/json")
                 .body(Body::from(
-                    serde_json::to_vec(&json!({ "email": email, "password": "correct-horse-long" }))
-                        .expect("j"),
+                    serde_json::to_vec(
+                        &json!({ "email": email, "password": "correct-horse-long" }),
+                    )
+                    .expect("j"),
                 ))
                 .expect("r"),
         )

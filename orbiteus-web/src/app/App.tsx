@@ -2,17 +2,27 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { AccessPage } from "@/features/admin/AccessPage";
+import { AgentRunsPage } from "@/features/admin/AgentRunsPage";
+import { AgentsPage } from "@/features/admin/AgentsPage";
+import { AiCredentialsPage } from "@/features/admin/AiCredentialsPage";
+import { AttachmentsPage } from "@/features/admin/AttachmentsPage";
 import { AuditPage } from "@/features/admin/AuditPage";
 import { CompaniesPage } from "@/features/admin/CompaniesPage";
 import { ConnectorsPage } from "@/features/admin/ConnectorsPage";
-import { AccessPage } from "@/features/admin/AccessPage";
-import { KernelListPage } from "@/features/admin/KernelListPage";
-import { RulesPage } from "@/features/admin/RulesPage";
-import { AssistantPage } from "@/features/assistant/AssistantPage";
+import { MailPage } from "@/features/admin/MailPage";
+import { ModelsPage } from "@/features/admin/ModelsPage";
 import { ModulesPage } from "@/features/admin/ModulesPage";
+import { ParametersPage } from "@/features/admin/ParametersPage";
+import { PartnersPage } from "@/features/admin/PartnersPage";
+import { RolesPage } from "@/features/admin/RolesPage";
+import { RulesPage } from "@/features/admin/RulesPage";
+import { SequencesPage } from "@/features/admin/SequencesPage";
 import { SystemPage } from "@/features/admin/SystemPage";
 import { TokensPage } from "@/features/admin/TokensPage";
 import { UsersPage } from "@/features/admin/UsersPage";
+import { WebhooksPage } from "@/features/admin/WebhooksPage";
+import { AssistantPage } from "@/features/assistant/AssistantPage";
 import { ConsentPage } from "@/features/auth/ConsentPage";
 import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
 import { LoginPage } from "@/features/auth/LoginPage";
@@ -55,6 +65,14 @@ export function App() {
           element={
             <AdminOnly>
               <CompaniesPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/partners"
+          element={
+            <AdminOnly>
+              <PartnersPage />
             </AdminOnly>
           }
         />
@@ -106,42 +124,18 @@ export function App() {
             </AdminOnly>
           }
         />
-        <Route
-          path="/admin/ai"
-          element={<KernelListPage title="AI Integration" path="/api/v2/admin/ai/credentials" />}
-        />
-        <Route path="/admin/agents" element={<KernelListPage title="Agents" path="/api/v2/agents" />} />
-        <Route
-          path="/admin/agent-runs"
-          element={<KernelListPage title="Agent runs" path="/api/v2/agent-runs" />}
-        />
-        <Route
-          path="/admin/roles"
-          element={<KernelListPage title="Roles" path="/api/v2/admin/roles" />}
-        />
+        <Route path="/admin/ai" element={<AiCredentialsPage />} />
+        <Route path="/admin/agents" element={<AgentsPage />} />
+        <Route path="/admin/agent-runs" element={<AgentRunsPage />} />
+        <Route path="/admin/roles" element={<RolesPage />} />
         <Route path="/admin/access" element={<AccessPage />} />
-        <Route path="/admin/mail" element={<KernelListPage title="Mail" path="/api/v2/admin/mail" />} />
-        <Route
-          path="/admin/webhooks"
-          element={<KernelListPage title="Webhooks" path="/api/v2/admin/webhooks" />}
-        />
-        <Route
-          path="/admin/attachments"
-          element={<KernelListPage title="Attachments" path="/api/v2/admin/attachments" />}
-        />
-        <Route
-          path="/admin/objects"
-          element={<KernelListPage title="Models" path="/api/v2/schema/objects" />}
-        />
+        <Route path="/admin/mail" element={<MailPage />} />
+        <Route path="/admin/webhooks" element={<WebhooksPage />} />
+        <Route path="/admin/attachments" element={<AttachmentsPage />} />
+        <Route path="/admin/objects" element={<ModelsPage />} />
         <Route path="/admin/rules" element={<RulesPage />} />
-        <Route
-          path="/admin/parameters"
-          element={<KernelListPage title="Parameters" path="/api/v2/admin/settings" />}
-        />
-        <Route
-          path="/admin/sequences"
-          element={<KernelListPage title="Sequences" path="/api/v2/admin/sequences" />}
-        />
+        <Route path="/admin/parameters" element={<ParametersPage />} />
+        <Route path="/admin/sequences" element={<SequencesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

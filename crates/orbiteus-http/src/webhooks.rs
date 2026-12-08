@@ -150,15 +150,20 @@ pub async fn test(
     AdminUser(user): AdminUser,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Value>, ApiError> {
-    let row = sqlx::query("SELECT url, secret_enc FROM kernel_webhooks WHERE id = $1 AND tenant_id = $2")
-        .bind(id)
-        .bind(user.principal.tenant_id)
-        .fetch_optional(&state.sqlx)
-        .await
-        .map_err(|e| ApiError::Internal(e.to_string()))?
-        .ok_or(ApiError::NotFound)?;
-    let url: String = row.try_get("url").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let enc: Vec<u8> = row.try_get("secret_enc").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let row =
+        sqlx::query("SELECT url, secret_enc FROM kernel_webhooks WHERE id = $1 AND tenant_id = $2")
+            .bind(id)
+            .bind(user.principal.tenant_id)
+            .fetch_optional(&state.sqlx)
+            .await
+            .map_err(|e| ApiError::Internal(e.to_string()))?
+            .ok_or(ApiError::NotFound)?;
+    let url: String = row
+        .try_get("url")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let enc: Vec<u8> = row
+        .try_get("secret_enc")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let secret = orbiteus_auth::crypto::decrypt(&state.cfg, &enc)
         .map_err(|e| ApiError::Internal(e.to_string()))?;
     let body = json!({
@@ -184,7 +189,9 @@ pub async fn test(
         .await;
     let ms = started.elapsed().as_millis();
     match resp {
-        Ok(r) => Ok(Json(json!({ "status": r.status().as_u16(), "latency_ms": ms }))),
+        Ok(r) => Ok(Json(
+            json!({ "status": r.status().as_u16(), "latency_ms": ms }),
+        )),
         Err(e) => Ok(Json(json!({ "error": e.to_string(), "latency_ms": ms }))),
     }
 }
@@ -266,8 +273,12 @@ pub async fn enqueue_event(
         {
             continue;
         }
-        let id: Uuid = h.try_get("id").map_err(|e| ApiError::Internal(e.to_string()))?;
-        let url: String = h.try_get("url").map_err(|e| ApiError::Internal(e.to_string()))?;
+        let id: Uuid = h
+            .try_get("id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        let url: String = h
+            .try_get("url")
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
         let body = json!({
             "id": new_id(),
             "event": event,
@@ -288,9 +299,7 @@ pub async fn enqueue_event(
 
 fn event_matches(patterns: &[String], event: &str) -> bool {
     patterns.iter().any(|p| {
-        p == "*"
-            || p == event
-            || (p.ends_with(".*") && event.starts_with(p.trim_end_matches('*')))
+        p == "*" || p == event || (p.ends_with(".*") && event.starts_with(p.trim_end_matches('*')))
     })
 }
 

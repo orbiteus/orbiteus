@@ -304,7 +304,16 @@ async fn create_inner(
         &[],
     )
     .await?;
-    enqueue_embed(&mut tx, model, module, object, id, user.principal.tenant_id, true).await?;
+    enqueue_embed(
+        &mut tx,
+        model,
+        module,
+        object,
+        id,
+        user.principal.tenant_id,
+        true,
+    )
+    .await?;
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
@@ -441,10 +450,7 @@ async fn patch_inner(
         &changed,
     )
     .await?;
-    let embed = model
-        .embed_fields
-        .iter()
-        .any(|f| fields.contains_key(f));
+    let embed = model.embed_fields.iter().any(|f| fields.contains_key(f));
     enqueue_embed(
         &mut tx,
         model,

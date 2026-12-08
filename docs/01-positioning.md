@@ -3,8 +3,10 @@
 ## What customers already do
 
 Successful deployments use Orbiteus **beside** ERP: a central surface that
-integrates other systems, then lets staff work **through AI** (MCP/API), e.g.
-*“count today’s inbound shortages and draft supplier-return proposals + email.”*
+ingests satellite systems, then lets staff and management work **through
+their own assistants** (MCP/API). Built-in agents run the same tools for
+scheduled analysis (e.g. inbound receipt vs order vs returns vs supplier)
+without becoming a visual workflow canvas. See [47](./47-ai-surface.md).
 
 Screens (CRM-like lists, kanban) remain available **when the business wants
 them**. They are not the product identity.

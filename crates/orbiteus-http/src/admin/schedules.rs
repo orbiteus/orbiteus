@@ -122,5 +122,7 @@ pub async fn run_now(
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    Ok(Json(json!({ "schedule_id": id, "queued": true, "outbox_id": oid })))
+    Ok(Json(
+        json!({ "schedule_id": id, "queued": true, "outbox_id": oid }),
+    ))
 }

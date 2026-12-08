@@ -213,7 +213,11 @@ async fn mock_then(pages: Vec<(StatusCode, serde_json::Value)>) -> String {
     format!("http://{addr}")
 }
 
-async fn inst_for(pool: &PgPool, tenant: Uuid, base: &str) -> orbiteus_store::connectors::ConnectorInstance {
+async fn inst_for(
+    pool: &PgPool,
+    tenant: Uuid,
+    base: &str,
+) -> orbiteus_store::connectors::ConnectorInstance {
     let id = new_id();
     let inst = orbiteus_store::connectors::ConnectorInstance {
         id,

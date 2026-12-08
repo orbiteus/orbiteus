@@ -12,12 +12,12 @@ mod sequences;
 mod settings;
 mod users;
 
+pub use access::{list_access, list_rules};
 pub use audit::list_audit;
 pub use connectors::{
     create_connector, delete_connector, get_connector, list_connectors, patch_connector,
     sync_connector, test_connector,
 };
-pub use access::{list_access, list_rules};
 pub use extract::AdminUser;
 pub use mail::{get as get_mail, put as put_mail, test_send as test_mail};
 pub use modules::{list as list_modules, put as put_module};

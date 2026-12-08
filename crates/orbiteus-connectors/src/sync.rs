@@ -106,7 +106,7 @@ pub async fn run_instance(
         http: http.clone(),
         request_id: new_id().to_string(),
     };
-    let mappings = mappings_for(modules, &inst.connector_type);
+    let mappings = mappings_for(modules, &inst.connector_type, &inst.config);
     let mut counts = json!({});
     for block in mappings {
         let page_counts =
@@ -116,15 +116,27 @@ pub async fn run_instance(
     Ok(counts)
 }
 
-fn mappings_for(modules: &ModuleRegistry, connector_type: &str) -> Vec<SyncBlock> {
+fn mappings_for(modules: &ModuleRegistry, connector_type: &str, config: &Value) -> Vec<SyncBlock> {
+    let allow: Option<std::collections::HashSet<&str>> = config
+        .get("resources")
+        .and_then(Value::as_object)
+        .map(|o| o.keys().map(String::as_str).collect());
     let mut out = Vec::new();
     for name in &modules.order {
         let Some(m) = modules.modules.get(name) else {
             continue;
         };
         for (_, c) in &m.connectors {
-            if c.connector_type == connector_type {
-                out.extend(c.sync.clone());
+            if c.connector_type != connector_type {
+                continue;
+            }
+            for block in &c.sync {
+                if let Some(allow) = &allow
+                    && !allow.contains(block.remote.as_str())
+                {
+                    continue;
+                }
+                out.push(block.clone());
             }
         }
     }
@@ -239,6 +251,16 @@ async fn pull_with_429(
         match connector.pull(ctx, remote, cursor.clone()).await {
             Err(ConnectorError::RateLimited { retry_after_secs }) => {
                 tokio::time::sleep(Duration::from_secs(retry_after_secs.unwrap_or(1).max(1))).await;
+            }
+            Err(ConnectorError::Timeout) => {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                match connector.pull(ctx, remote, cursor.clone()).await {
+                    Err(ConnectorError::Timeout) => {
+                        tokio::time::sleep(Duration::from_secs(2)).await;
+                        return connector.pull(ctx, remote, cursor.clone()).await;
+                    }
+                    other => return other,
+                }
             }
             other => return other,
         }
@@ -500,4 +522,23 @@ pub async fn tick(
         let _ = release_lock(redis, inst.id, &token).await;
     }
     Ok(n)
+}
+
+#[cfg(test)]
+mod mapping_tests {
+    use super::*;
+
+    #[test]
+    fn filters_sync_blocks_by_instance_resources() {
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../orbiteus-modules/tests/fixtures/valid");
+        let reg = ModuleRegistry::load(&dir, None).expect("load");
+        let only = mappings_for(&reg, "http_json", &json!({ "resources": { "items": {} } }));
+        assert!(!only.is_empty());
+        assert!(only.iter().all(|b| b.remote == "items"));
+        let none = mappings_for(&reg, "http_json", &json!({ "resources": { "nope": {} } }));
+        assert!(none.is_empty());
+        let all = mappings_for(&reg, "http_json", &json!({}));
+        assert!(all.len() >= only.len());
+    }
 }

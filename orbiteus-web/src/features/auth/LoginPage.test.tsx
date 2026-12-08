@@ -1,10 +1,12 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, vi } from "vitest";
 
 import { LoginPage } from "@/features/auth/LoginPage";
+import { api } from "@/lib/api";
 import "@/lib/i18n";
 import { createQueryClient } from "@/lib/query";
 
@@ -59,5 +61,43 @@ describe("LoginPage", () => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Acme Ops");
     });
     expect(screen.queryByRole("heading", { name: /^Orbiteus$/ })).toBeNull();
+  });
+
+  it("invalidates a cached unauthenticated me so login can leave /login", async () => {
+    const qc = createQueryClient();
+    qc.setQueryData(["auth", "me"], null);
+    vi.mocked(api.POST).mockResolvedValueOnce({
+      data: {
+        requires_totp: false,
+        user: {
+          id: "1",
+          email: "ada@acme.test",
+          name: "Ada",
+          roles: [],
+          is_superadmin: true,
+          language: "en",
+          timezone: "UTC",
+          tenant: { id: "t", slug: "acme", name: "Acme" },
+        },
+      },
+      error: undefined,
+    } as never);
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/login?next=/"]}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<h1>Dashboard</h1>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await userEvent.type(screen.getByLabelText(/email/i), "ada@acme.test");
+    await userEvent.type(screen.getByLabelText(/password/i), "change-me-in-dev-16chars");
+    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    });
+    expect(qc.getQueryData(["auth", "me"])).toMatchObject({ email: "ada@acme.test" });
   });
 });

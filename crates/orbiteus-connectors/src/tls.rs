@@ -20,7 +20,8 @@ pub fn http_client() -> Result<reqwest::Client, ConnectorError> {
     reqwest::Client::builder()
         .use_rustls_tls()
         .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(30))
+        .pool_idle_timeout(Duration::from_secs(90))
+        .tcp_nodelay(true)
         .build()
         .map_err(|e| ConnectorError::Internal(e.to_string()))
 }

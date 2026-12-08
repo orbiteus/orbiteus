@@ -1,18 +1,31 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
-import { CONFLICT_MESSAGE, isConflict, toProblem } from "@/lib/problem";
+import { apiFetch } from "@/lib/http";
+import { asItems } from "@/lib/json";
+import { CONFLICT_MESSAGE } from "@/lib/problem";
 
 export type UserRow = {
   id: string;
   email: string;
   name: string;
   etag?: string;
+  active?: boolean;
+  language?: string;
+  timezone?: string;
+  roles?: string[];
+  totp_enabled?: boolean;
+  is_superadmin?: boolean;
+  last_login_at?: string | null;
 };
+
+type Role = { code: string; title: string };
 
 export function UserEditForm({
   user,
@@ -23,26 +36,80 @@ export function UserEditForm({
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(user.name);
+  const [language, setLanguage] = useState(user.language ?? "en");
+  const [timezone, setTimezone] = useState(user.timezone ?? "UTC");
+  const [active, setActive] = useState(user.active !== false);
+  const [password, setPassword] = useState("");
+  const [roles, setRoles] = useState<string[]>(user.roles ?? []);
   const [conflict, setConflict] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const roleCatalog = useQuery({
+    queryKey: ["admin", "roles"],
+    queryFn: async () => asItems<Role>(await (await apiFetch("/api/v2/admin/roles")).json()),
+  });
+
+  const saveRoles = useMutation({
+    mutationFn: async () => {
+      const r = await apiFetch(`/api/v2/admin/users/${user.id}/roles`, {
+        method: "PUT",
+        body: JSON.stringify({ roles }),
+      });
+      if (!r.ok) throw new Error("roles");
+    },
+  });
 
   async function save() {
     setConflict(false);
     setErr(null);
     try {
-      const { error, response } = await api.PATCH("/api/v2/admin/users/{id}", {
-        params: { path: { id: user.id }, header: { "If-Match": user.etag ?? "" } },
-        body: { name },
+      const r = await apiFetch(`/api/v2/admin/users/${user.id}`, {
+        method: "PATCH",
         headers: user.etag ? { "If-Match": user.etag } : undefined,
+        body: JSON.stringify({
+          name,
+          language,
+          timezone,
+          active,
+          ...(password.length >= 12 ? { password } : {}),
+        }),
       });
-      if (response?.status === 412 || (error && isConflict(toProblem(error)))) {
+      if (r.status === 412) {
         setConflict(true);
         return;
       }
-      if (error) {
-        setErr(toProblem(error).detail ?? t("error"));
+      if (!r.ok) {
+        setErr(t("error"));
         return;
       }
+      await saveRoles.mutateAsync();
+      setPassword("");
+      toast.success("User saved");
+      onSaved?.();
+    } catch {
+      setErr(t("error"));
+    }
+  }
+
+  async function deactivate() {
+    setConflict(false);
+    setErr(null);
+    try {
+      const r = await apiFetch(`/api/v2/admin/users/${user.id}`, {
+        method: "PATCH",
+        headers: user.etag ? { "If-Match": user.etag } : undefined,
+        body: JSON.stringify({ active: false }),
+      });
+      if (r.status === 412) {
+        setConflict(true);
+        return;
+      }
+      if (!r.ok) {
+        setErr(t("error"));
+        return;
+      }
+      setActive(false);
+      toast.success("User deactivated");
       onSaved?.();
     } catch {
       setErr(t("error"));
@@ -50,16 +117,57 @@ export function UserEditForm({
   }
 
   return (
-    <form
-      className="flex max-w-md flex-col gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
-      <p className="text-sm text-zinc-500">{user.email}</p>
-      <Label htmlFor="user-name">Name</Label>
-      <Input id="user-name" value={name} onChange={(e) => setName(e.target.value)} />
+    <Card className="flex max-w-md flex-col gap-3">
+      <p className="text-sm font-medium">{user.email}</p>
+      <p className="text-xs text-zinc-500">
+        {user.is_superadmin ? "Superadmin · " : ""}
+        {user.totp_enabled ? "TOTP on · " : "TOTP off · "}
+        last login {user.last_login_at ?? "never"}
+      </p>
+      <div>
+        <Label htmlFor="user-name">Name</Label>
+        <Input id="user-name" value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label htmlFor="user-lang">Language</Label>
+          <Input id="user-lang" value={language} onChange={(e) => setLanguage(e.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor="user-tz">Timezone</Label>
+          <Input id="user-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
+        </div>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        Active
+      </label>
+      <div>
+        <Label htmlFor="user-pass">New password (optional, ≥ 12)</Label>
+        <Input
+          id="user-pass"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium">Roles</legend>
+        {(roleCatalog.data ?? []).map((r) => (
+          <label key={r.code} className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={roles.includes(r.code)}
+              onChange={(e) =>
+                setRoles((cur) =>
+                  e.target.checked ? [...cur, r.code] : cur.filter((x) => x !== r.code),
+                )
+              }
+            />
+            {r.title} <code className="text-xs text-zinc-500">{r.code}</code>
+          </label>
+        ))}
+      </fieldset>
       {conflict ? (
         <p role="alert" className="text-sm text-amber-700">
           {CONFLICT_MESSAGE}
@@ -71,13 +179,18 @@ export function UserEditForm({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button type="submit">{t("save")}</Button>
+        <Button type="button" onClick={() => void save()}>
+          {t("save")}
+        </Button>
+        <Button type="button" variant="destructive" disabled={active === false} onClick={() => void deactivate()}>
+          Deactivate
+        </Button>
         {conflict ? (
           <Button type="button" variant="outline" onClick={() => onSaved?.()}>
             {t("reload")}
           </Button>
         ) : null}
       </div>
-    </form>
+    </Card>
   );
 }

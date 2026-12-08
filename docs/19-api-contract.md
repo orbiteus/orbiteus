@@ -223,11 +223,16 @@ superadmin / `kernel.admin` (others get `null`). No Python component ids.
 | `sort=a,-b` | comma list, `-` = DESC; only declared or system fields |
 | `limit` | default 50, max 500 |
 | `offset` | default 0, **max 10,000** (deeper ⇒ `400 validation.query`; narrow the filter instead) |
-| `count` | `exact` (default) \| `capped` \| `none` — see below |
+| `count` | `capped` (default) \| `exact` \| `none` — see below |
 
 ### Counting on large tables
 
-`total` costs a full `COUNT(*)` over every matching row. On tables with
+Default list `count` is `capped` (exact up to 10,000). Point lookups
+(`limit=1` plus equality filters, no `q`) skip `ORDER BY` and the count
+query unless `sort` / `count` are set explicitly. `GET /api/v2/objects/{m}/{o}/{id}`
+is a primary-key read, not a list.
+
+`total` costs a `COUNT(*)` over matching rows. On tables with
 millions of rows (e.g. synced leads) that is the slowest part of a list call.
 
 | `count` | `total` in response | SQL |

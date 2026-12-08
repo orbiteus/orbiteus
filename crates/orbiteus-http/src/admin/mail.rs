@@ -74,7 +74,13 @@ pub async fn put(
     if let Some(pw) = body.password {
         let enc = orbiteus_auth::crypto::encrypt(&state.cfg, pw.as_bytes())
             .map_err(|e| ApiError::Internal(e.to_string()))?;
-        obj.insert("password_enc".into(), json!(base64::Engine::encode(&base64::engine::general_purpose::STANDARD, enc)));
+        obj.insert(
+            "password_enc".into(),
+            json!(base64::Engine::encode(
+                &base64::engine::general_purpose::STANDARD,
+                enc
+            )),
+        );
         obj.remove("password");
     }
     let stored = Value::Object(obj);

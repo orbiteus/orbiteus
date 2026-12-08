@@ -9,10 +9,15 @@ This is the default. Copy the project, copy env, compose up.
 
 ```bash
 cp .env.example .env
-docker compose up -d
+./scripts/compose-host-env.sh
+docker compose --env-file .env.host up --build -d
 ```
 
-Host ports are **55432** (Postgres) and **56379** (Redis) so the stack can sit next to a 1.x instance on 5432/6379. Inside the compose network the services remain `db:5432` and `redis:6379`.
+Open **http://127.0.0.1:18080** (HTTPS **18443**). Nginx is the public listener; do not bind the kernel to host **8080**.
+
+Host data ports are **55432** (Postgres) and **56379** (Redis) so the stack can sit next to a 1.x instance on 5432/6379. Inside the compose network the services remain `db:5432`, `redis:6379`, and `orbiteusd:8080`.
+
+`compose-host-env.sh` detects Docker Engine (or host) CPU/RAM, takes 80% of memory, and sizes `mem_limit`, Postgres `shared_buffers`, Redis `maxmemory`, sqlx/SeaORM pools, and Tokio workers. CPU is left un-capped per service so concurrent API traffic is not CFS-throttled.
 
 Day 0: Postgres 16 + pgvector and Redis 7.2. Kernel and web images land in tracker **T24**. Until then:
 

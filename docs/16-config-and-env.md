@@ -9,20 +9,24 @@ variables abort startup with a clear message.
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
 | `ORB_ENV` | no | `development` | `development` \| `production` \| `test` |
-| `ORB_BIND` | no | `0.0.0.0:8080` | HTTP listen address |
-| `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `https://app.example.com` (cookies, OAuth). Production is **https**; TLS = hybrid ML-KEM at nginx ([45](./45-pqc.md)) |
+| `ORB_BIND` | no | `0.0.0.0:8080` | Kernel listen address **inside** the container / process. Compose nginx is the public listener. |
+| `ORB_HTTP_PORT` | compose | `18080` | Host HTTP published by nginx (not 8080) |
+| `ORB_HTTPS_PORT` | compose | `18443` | Host HTTPS published by nginx |
+| `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `http://localhost:18080` or `https://app.example.com` (cookies, OAuth). Production is **https**; TLS = hybrid ML-KEM at nginx ([45](./45-pqc.md)) |
 | `ORB_APP_TOML` | no | `./app.toml` | Application identity file ([40](./40-white-label.md)) |
 | `ORB_APP_NAME` | prod: if no toml | — | Overrides `app.toml` `name` (Laravel-style `APP_NAME`) |
 | `ORB_APP_SLUG` | no | from toml | Overrides `app.toml` `slug` |
 | `ORB_SHOW_ENGINE_BADGE` | no | from toml | `true`/`false`; login/welcome “Powered by Orbiteus” |
 | `ORB_DATABASE_URL` | yes | — | `postgres://user:pass@db:5432/orbiteus` |
-| `ORB_DATABASE_MAX_CONNECTIONS` | no | `20` | SeaORM / sqlx pool size |
+| `ORB_DATABASE_MAX_CONNECTIONS` | no | `20` (`32` in `.env.example`; host script sizes this) | sqlx pool size |
+| `ORB_DATABASE_SEA_MAX_CONNECTIONS` | no | `0` = max(4, sqlx/4) | SeaORM pool (CRUD; keep smaller than sqlx) |
+| `TOKIO_WORKER_THREADS` | no | Tokio default = CPU count | Tokio runtime threads; compose sets this from `HOST_NCPU` |
 | `ORB_REDIS_URL` | yes | — | `redis://redis:6379/0` |
 | `ORB_JWT_SECRET` | yes | — | ≥ 32 random bytes, base64 |
 | `ORB_JWT_SECRET_PREVIOUS` | no | empty | Verify-only during rotation ([36](./36-operations-runbook.md)) |
 | `ORB_SECRETS_KEY` | yes | — | Exactly 32 bytes, base64 (AES-256-GCM for connector secrets, TOTP) |
 | `ORB_SECRETS_KEY_PREVIOUS` | no | empty | Decrypt-only during rotation |
-| `ORB_MODULES_PATH` | no | `./modules` | Directory with modules |
+| `ORB_MODULES_PATH` | no | `./modules` (host); `/usr/share/orbiteus/modules` in compose | Directory with modules. Compose **must** override the host `./modules` from `.env`, or the kernel starts with an empty registry and object CRUD 404s. |
 | `ORB_MODULES_ENABLED` | no | all found | Comma list, e.g. `inbound,crm` |
 | `ORB_ACTION_TIMEOUT_MS` | no | `30000` | Default per action unless `timeout_ms` set |
 | `ORB_ACCESS_TTL_SECS` | no | `900` | Access JWT TTL |

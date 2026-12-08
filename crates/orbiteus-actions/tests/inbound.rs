@@ -90,6 +90,7 @@ async fn draft_groups_by_supplier_empty_is_no_shortages() {
             input: &json!({ "delivery_id": did }),
             run_id: new_id(),
             action_id: "inbound.draft_return_proposals",
+            llm: None,
         },
     )
     .await
@@ -135,6 +136,7 @@ async fn draft_groups_by_supplier_empty_is_no_shortages() {
             input: &json!({ "delivery_id": did }),
             run_id: new_id(),
             action_id: "inbound.draft_return_proposals",
+            llm: None,
         },
     )
     .await

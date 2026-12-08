@@ -59,7 +59,8 @@ LLM server. `anyhow` is allowed in tests.
 | Operations | `init`, `create-tenant`, `rotate-secrets`, `audit prune` CLI integration tests |
 | White-label | `app.toml` / `ORB_APP_NAME` on OpenAPI title, public `/branding`, MCP `serverInfo.name`; production without identity ⇒ startup error ([40](./40-white-label.md)) |
 | PQC | rustls aws-lc-rs not `ring`; nginx/OpenSSL ≥ 3.5; handshake group `X25519MLKEM768` ([45](./45-pqc.md)) |
-| Parity (1.x) | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files; agents use a mock LLM server in `test-support` |
+| Parity (1.x) | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files |
+| AI surface (T41) | mock OpenAI-compatible server in `crates/orbiteus-http/tests/t41_agents.rs`; no-credential mock fallback; allowlist deny; `ai.monthly_token_budget`; tool invoke `actor = ai`; `needs_llm` injects provider without the key; `tick_agents` cron in `orbiteusd` tests; Playwright Agent Console + `orbiteus-chart` |
 
 ## Frontend
 

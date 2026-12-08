@@ -440,7 +440,9 @@ pub async fn list(pool: &PgPool, q: ListQuery<'_>) -> Result<ListResult, StoreEr
         QueryBuilder::new("SELECT to_jsonb(t) AS rec, t.updated_at");
     push_where(&mut data_qb, &q)?;
     if q.sort.is_empty() {
-        data_qb.push(" ORDER BY t.created_at DESC");
+        if q.limit != 1 || q.offset != 0 {
+            data_qb.push(" ORDER BY t.created_at DESC");
+        }
     } else {
         data_qb.push(" ORDER BY ");
         for (i, s) in q.sort.iter().enumerate() {
@@ -503,7 +505,7 @@ fn map_db(e: sqlx::Error) -> StoreError {
     StoreError::Sqlx(e)
 }
 
-/// Fetch one row by id (tenant + scope). `None` if not visible.
+/// Fetch one row by primary key (tenant + scope). `None` if not visible.
 pub async fn get(
     pool: &PgPool,
     table: &str,
@@ -511,7 +513,7 @@ pub async fn get(
     id: Uuid,
     scope: &ScopeSql,
 ) -> Result<Option<Value>, StoreError> {
-    let mut q = ListQuery {
+    let q = ListQuery {
         table,
         tenant_id,
         active: None,
@@ -527,11 +529,13 @@ pub async fn get(
         offset: 0,
         count: CountMode::None,
     };
-    if scope.deny {
-        q.scope.deny = true;
-    }
-    let res = list(pool, q).await?;
-    Ok(res.items.into_iter().next())
+    let mut qb: QueryBuilder<Postgres> =
+        QueryBuilder::new("SELECT to_jsonb(t) AS rec, t.updated_at");
+    push_where(&mut qb, &q)?;
+    qb.push(" LIMIT 1");
+    let row: Option<(Json<Value>, OffsetDateTime)> =
+        qb.build_query_as().fetch_optional(pool).await?;
+    Ok(row.map(|(rec, ts)| attach_etag(rec.0, ts)))
 }
 
 /// Insert and return the row (caller's transaction).

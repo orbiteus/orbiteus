@@ -1,0 +1,14 @@
+[[record]]
+key = "acme-logistics"
+name = "ACME Logistics"
+kind = "organization"
+email = "ops@acme-logistics.example"
+phone = "+48 22 100 2000"
+tax_id = "PL5250001111"
+
+[[record]]
+key = "jane-doe"
+name = "Jane Doe"
+kind = "person"
+email = "jane.doe@example.com"
+phone = "+48 600 100 200"

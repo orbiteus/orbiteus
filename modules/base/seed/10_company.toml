@@ -1,4 +1,6 @@
 [[record]]
 key = "self"
 name = "My company"
+tax_id = "PL5260000000"
+country = "PL"
 currency = "PLN"

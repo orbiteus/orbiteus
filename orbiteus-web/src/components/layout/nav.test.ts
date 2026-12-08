@@ -9,5 +9,6 @@ describe("SYSTEM nav IA", () => {
     expect(hrefs).toContain("/admin/users");
     expect(hrefs).toContain("/admin/system");
     expect(hrefs).toContain("/assistant");
+    expect(hrefs).toContain("/admin/partners");
   });
 });

@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/EmptyState";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { QueryTable } from "@/components/admin/QueryTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { asItems } from "@/lib/json";
 import { toProblem } from "@/lib/problem";
 
 export function TokensPage() {
@@ -19,7 +23,7 @@ export function TokensPage() {
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v2/auth/tokens");
       if (error) throw toProblem(error);
-      return data ?? [];
+      return asItems<{ id: string; name?: string; prefix?: string }>(data);
     },
   });
   const create = useMutation({
@@ -32,6 +36,20 @@ export function TokensPage() {
     },
     onSuccess: (data) => {
       setOnce(data?.token ?? null);
+      toast.success("Token created");
+      void qc.invalidateQueries({ queryKey: ["auth", "tokens"] });
+    },
+    onError: () => toast.error("Could not create token"),
+  });
+  const revoke = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.DELETE("/api/v2/auth/tokens/{id}", {
+        params: { path: { id } },
+      });
+      if (error) throw toProblem(error);
+    },
+    onSuccess: () => {
+      toast.success("Token revoked");
       void qc.invalidateQueries({ queryKey: ["auth", "tokens"] });
     },
   });
@@ -40,7 +58,7 @@ export function TokensPage() {
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v2/auth/oauth-grants");
       if (error) throw toProblem(error);
-      return data ?? [];
+      return asItems<{ id?: string; client_id?: string; client_name?: string }>(data);
     },
   });
   const revokeGrant = useMutation({
@@ -55,10 +73,8 @@ export function TokensPage() {
     },
   });
   return (
-    <div className="max-w-lg space-y-4">
-      <h1 className="text-xl font-semibold">Personal access tokens</h1>
-      {list.isLoading ? <LoadingState message={t("loading")} /> : null}
-      {list.error ? <ErrorState message={t("error")} /> : null}
+    <div className="max-w-2xl space-y-4">
+      <PageHeader title="Personal access tokens" description="Bearer tokens for MCP and scripts. Shown once." />
       <form
         className="flex items-end gap-2"
         onSubmit={(e) => {
@@ -70,7 +86,9 @@ export function TokensPage() {
           <Label htmlFor="tok-name">Name</Label>
           <Input id="tok-name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <Button type="submit">{t("create")}</Button>
+        <Button type="submit" disabled={create.isPending}>
+          {t("create")}
+        </Button>
       </form>
       {once ? (
         <div className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">
@@ -78,38 +96,37 @@ export function TokensPage() {
           <code className="mt-2 block break-all">{once}</code>
         </div>
       ) : null}
-      {(list.data ?? []).length === 0 ? (
-        <EmptyState message={t("empty")} />
-      ) : (
-        <ul className="text-sm">
-          {(list.data ?? []).map((tok) => (
-            <li key={tok.id}>
-              {tok.name} — {tok.prefix}
-            </li>
-          ))}
-        </ul>
-      )}
+      <QueryTable
+        query={list}
+        empty={t("empty")}
+        rowKey={(tok) => tok.id}
+        columns={[
+          { key: "n", header: "Name", cell: (tok) => tok.name ?? "—" },
+          { key: "p", header: "Prefix", cell: (tok) => <code className="text-xs">{tok.prefix}</code> },
+          {
+            key: "r",
+            header: "",
+            cell: (tok) => <ConfirmDelete label="Revoke" onConfirm={() => revoke.mutate(tok.id)} />,
+          },
+        ]}
+      />
       <h2 className="pt-4 text-lg font-semibold">Connected apps</h2>
-      {(grants.data ?? []).length === 0 ? (
-        <EmptyState message={t("empty")} />
-      ) : (
-        <ul className="space-y-2 text-sm">
-          {(grants.data ?? []).map((g) => (
-            <li key={g.id} className="flex items-center justify-between gap-2">
-              <span>
-                {g.client_name} ({g.client_id})
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => revokeGrant.mutate(g.id ?? "")}
-              >
-                Revoke
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <QueryTable
+        query={grants}
+        empty={t("empty")}
+        rowKey={(g) => g.id ?? ""}
+        columns={[
+          { key: "c", header: "Client", cell: (g) => g.client_name ?? "—" },
+          { key: "id", header: "ID", cell: (g) => <code className="text-xs">{g.client_id}</code> },
+          {
+            key: "r",
+            header: "",
+            cell: (g) => (
+              <ConfirmDelete label="Revoke" onConfirm={() => revokeGrant.mutate(g.id ?? "")} />
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

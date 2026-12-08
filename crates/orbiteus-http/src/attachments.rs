@@ -44,7 +44,9 @@ async fn record_visible(
     }
     let table = table_name(module, object);
     let scope = to_sql(
-        state.policies.scope(&user.principal, &roles, &key, Op::Read),
+        state
+            .policies
+            .scope(&user.principal, &roles, &key, Op::Read),
         &user.principal,
         &roles,
     );
@@ -174,13 +176,23 @@ pub async fn download(
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?
     .ok_or(ApiError::NotFound)?;
-    let object: String = row.try_get("object").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let rec: Uuid = row.try_get("record_id").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let object: String = row
+        .try_get("object")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let rec: Uuid = row
+        .try_get("record_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let (module, objn) = object.split_once('.').ok_or(ApiError::NotFound)?;
     record_visible(&state, &user, module, objn, rec, Op::Read).await?;
-    let path: String = row.try_get("storage_path").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let name: String = row.try_get("name").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let mime: String = row.try_get("mime_type").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let path: String = row
+        .try_get("storage_path")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let name: String = row
+        .try_get("name")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let mime: String = row
+        .try_get("mime_type")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let abs = state.cfg.files_path.join(&path);
     let bytes = tokio::fs::read(&abs)
         .await
@@ -188,11 +200,13 @@ pub async fn download(
     let mut headers = HeaderMap::new();
     headers.insert(
         header::CONTENT_TYPE,
-        HeaderValue::from_str(&mime).unwrap_or(HeaderValue::from_static("application/octet-stream")),
+        HeaderValue::from_str(&mime)
+            .unwrap_or(HeaderValue::from_static("application/octet-stream")),
     );
     headers.insert(
         header::CONTENT_DISPOSITION,
-        HeaderValue::from_str(&format!("attachment; filename=\"{name}\"")).unwrap_or(HeaderValue::from_static("attachment")),
+        HeaderValue::from_str(&format!("attachment; filename=\"{name}\""))
+            .unwrap_or(HeaderValue::from_static("attachment")),
     );
     headers.insert(
         header::HeaderName::from_static("x-content-type-options"),
@@ -216,8 +230,12 @@ pub async fn delete(
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?
     .ok_or(ApiError::NotFound)?;
-    let object: String = row.try_get("object").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let rec: Uuid = row.try_get("record_id").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let object: String = row
+        .try_get("object")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let rec: Uuid = row
+        .try_get("record_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let (module, objn) = object.split_once('.').ok_or(ApiError::NotFound)?;
     record_visible(&state, &user, module, objn, rec, Op::Update).await?;
     sqlx::query("UPDATE kernel_attachments SET active = false WHERE id = $1")
@@ -268,12 +286,10 @@ pub async fn to_knowledge(
         .get(user.principal.tenant_id, user.principal.user_id)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    if !state.policies.can(
-        &user.principal,
-        &roles,
-        "knowledge.document",
-        Op::Create,
-    ) {
+    if !state
+        .policies
+        .can(&user.principal, &roles, "knowledge.document", Op::Create)
+    {
         return Err(ApiError::Forbidden);
     }
     let row = sqlx::query(
@@ -285,10 +301,18 @@ pub async fn to_knowledge(
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?
     .ok_or(ApiError::NotFound)?;
-    let file_id: Uuid = row.try_get("file_id").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let name: String = row.try_get("name").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let mime: String = row.try_get("mime_type").map_err(|e| ApiError::Internal(e.to_string()))?;
-    let size: i64 = row.try_get("size_bytes").map_err(|e| ApiError::Internal(e.to_string()))?;
+    let file_id: Uuid = row
+        .try_get("file_id")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let name: String = row
+        .try_get("name")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let mime: String = row
+        .try_get("mime_type")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let size: i64 = row
+        .try_get("size_bytes")
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
     let did = new_id();
     sqlx::query(
         r#"

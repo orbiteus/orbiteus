@@ -178,14 +178,14 @@ async fn main() -> anyhow::Result<()> {
         Command::Knowledge { command } => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             match command {
-                KnowledgeCommand::Reindex {
-                    tenant,
-                    all,
-                    stale,
-                } => orbiteusd::knowledge_cli::reindex(&cfg, tenant.as_deref(), all, stale).await,
+                KnowledgeCommand::Reindex { tenant, all, stale } => {
+                    orbiteusd::knowledge_cli::reindex(&cfg, tenant.as_deref(), all, stale).await
+                }
             }
         }
-        Command::MakeMigration { module, name } => orbiteusd::make_migration::run(&module, &name).await,
+        Command::MakeMigration { module, name } => {
+            orbiteusd::make_migration::run(&module, &name).await
+        }
         Command::Seed { tenant, demo } => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             orbiteusd::seed::run(&cfg, &tenant, demo).await

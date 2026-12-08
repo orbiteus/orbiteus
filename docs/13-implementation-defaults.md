@@ -109,7 +109,7 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 | D65 | Seeds | `seed/*.toml`, insert-only, keyed by `source_system='seed'` |
 | D66 | Schedules | `[[schedule]]` in `actions.toml`, cron via `croner`, tenant system principal, one run per slot |
 | D67 | Webhooks | HMAC-SHA256 over `timestamp.body`, outbox delivery, no sync events unless opted in |
-| D68 | Agents and chat | Kernel (`orbiteus-ai`) owns definitions, runs, permissions, **and** the LLM loop; SSE streaming |
+| D68 | Agents and chat | Kernel owns definitions, runs, permissions, **and** the LLM loop; SSE streaming; identity+allowlist+trigger, not a visual workflow canvas ([47](./47-ai-surface.md)) |
 | D69 | BYOK | Per-tenant credentials, decrypted in-kernel for the LLM call |
 | D70 | Portal | Share links + portal routes in the same SPA, `portal_visible` fields only, actor `portal` |
 | D71 | Modules per tenant | Installed via env, enabled per tenant in `kernel_tenant_modules` |

@@ -2,7 +2,7 @@
 FROM rust:bookworm AS build
 WORKDIR /src
 COPY . .
-RUN cargo build --release -p orbiteusd
+RUN cargo build --release -p orbiteusd -j "$(nproc)"
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt

@@ -75,12 +75,13 @@ test("login heading is instance name, then TOTP, then shell, then logout", async
   await expect(page.getByLabel(/authenticator/i)).toBeVisible();
   await page.getByLabel(/authenticator/i).fill("123456");
   await page.getByRole("button", { name: /verify/i }).click();
-  await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Workplace" }).getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByText("SYSTEM", { exact: true })).toBeVisible();
   await expect(page.getByText("Settings", { exact: true })).toBeVisible();
   await expect(page.getByText("Technical", { exact: true })).toBeVisible();
   await expect(page.getByText("AI", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Companies" })).toBeVisible();
+  await page.getByRole("button", { name: "ada@acme.test" }).click();
   await page.getByRole("button", { name: /log out/i }).click();
   await expect(page).toHaveURL(/\/login/);
 });

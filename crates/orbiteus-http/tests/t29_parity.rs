@@ -73,7 +73,9 @@ async fn forgot_password_always_accepted() {
         .oneshot(
             Request::post("/api/v2/auth/password/forgot")
                 .header("content-type", "application/json")
-                .body(Body::from(json!({"email":"nobody@example.test"}).to_string()))
+                .body(Body::from(
+                    json!({"email":"nobody@example.test"}).to_string(),
+                ))
                 .unwrap(),
         )
         .await

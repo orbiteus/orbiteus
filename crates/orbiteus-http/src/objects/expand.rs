@@ -75,16 +75,17 @@ async fn load_titles(
         return Ok(map);
     }
     if target == "kernel.user" {
-        let rows = sqlx::query(
-            "SELECT id, name FROM kernel_users WHERE tenant_id = $1 AND id = ANY($2)",
-        )
-        .bind(user.principal.tenant_id)
-        .bind(ids)
-        .fetch_all(&state.sqlx)
-        .await
-        .map_err(|e| ApiError::Internal(e.to_string()))?;
+        let rows =
+            sqlx::query("SELECT id, name FROM kernel_users WHERE tenant_id = $1 AND id = ANY($2)")
+                .bind(user.principal.tenant_id)
+                .bind(ids)
+                .fetch_all(&state.sqlx)
+                .await
+                .map_err(|e| ApiError::Internal(e.to_string()))?;
         for row in rows {
-            let id: Uuid = row.try_get("id").map_err(|e| ApiError::Internal(e.to_string()))?;
+            let id: Uuid = row
+                .try_get("id")
+                .map_err(|e| ApiError::Internal(e.to_string()))?;
             let name: String = row
                 .try_get("name")
                 .map_err(|e| ApiError::Internal(e.to_string()))?;
@@ -101,22 +102,12 @@ async fn load_titles(
     let table = table_name(module, object);
     let key = format!("{module}.{object}");
     let scope = to_sql(
-        state
-            .policies
-            .scope(&user.principal, roles, &key, Op::Read),
+        state.policies.scope(&user.principal, roles, &key, Op::Read),
         &user.principal,
         roles,
     );
     for id in ids {
-        match obj::get(
-            &state.sqlx,
-            &table,
-            user.principal.tenant_id,
-            *id,
-            &scope,
-        )
-        .await
-        {
+        match obj::get(&state.sqlx, &table, user.principal.tenant_id, *id, &scope).await {
             Ok(Some(rec)) => {
                 let title = rec
                     .get(&model.title_field)

@@ -11,7 +11,11 @@ use crate::error::ApiError;
 use crate::state::AppState;
 use orbiteus_core::FieldError;
 
-const ALLOWED: &[&str] = &["audit.retention_days", "mail.reply_to"];
+const ALLOWED: &[&str] = &[
+    "audit.retention_days",
+    "mail.reply_to",
+    "ai.monthly_token_budget",
+];
 
 #[derive(Serialize)]
 pub struct SettingOut {
@@ -69,6 +73,18 @@ pub async fn put_setting(
                 return Err(ApiError::Validation(vec![FieldError {
                     pointer: "/value".into(),
                     message: "must be integer ≥ 30 or null".into(),
+                }]));
+            }
+        }
+    }
+    if key == "ai.monthly_token_budget" {
+        match &body.value {
+            Value::Null => {}
+            Value::Number(n) if n.as_i64().is_some_and(|v| v >= 1) => {}
+            _ => {
+                return Err(ApiError::Validation(vec![FieldError {
+                    pointer: "/value".into(),
+                    message: "must be integer ≥ 1 or null".into(),
                 }]));
             }
         }

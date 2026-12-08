@@ -15,10 +15,13 @@ impl ModuleFn for Ping {
     async fn invoke(
         &self,
         _tx: &mut PgTransaction<'_>,
-        _call: ModuleCall<'_>,
+        call: ModuleCall<'_>,
     ) -> Result<HandlerResult, ActionError> {
         Ok(HandlerResult {
-            output: json!({ "pong": true }),
+            output: json!({
+                "pong": true,
+                "llm_provider": call.llm.and_then(|v| v.get("provider")).cloned(),
+            }),
             effects: Vec::new(),
         })
     }

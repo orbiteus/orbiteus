@@ -98,6 +98,7 @@ description = "Compiled module handler."
 handler     = "module:okmod.ping"
 requires    = ["okmod.item:read"]
 confirm     = false
+needs_llm   = true
 
 [action.input_schema]
 type                 = "object"

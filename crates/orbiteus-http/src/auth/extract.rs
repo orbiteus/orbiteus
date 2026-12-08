@@ -11,6 +11,7 @@ use sqlx::Row;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use crate::auth::pat_cache::CachedPat;
 use crate::error::ApiError;
 use crate::state::AppState;
 
@@ -107,14 +108,54 @@ async fn resolve_pat(
     request_id: String,
 ) -> Result<AuthUser, ApiError> {
     let hash = refresh_hash(token);
+    let row = match state.pat_cache.get(&hash) {
+        Some(c) => c,
+        None => load_pat_row(state, &hash).await?,
+    };
+    if state.pat_cache.should_touch(&hash) {
+        sqlx::query(
+            r#"
+            UPDATE kernel_api_tokens
+            SET last_used_at = now()
+            WHERE id = $1
+              AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')
+            "#,
+        )
+        .bind(row.token_id)
+        .execute(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    }
+    let actor = if path.starts_with("/mcp") {
+        Actor::Ai
+    } else {
+        Actor::User
+    };
+    Ok(AuthUser {
+        principal: Principal {
+            user_id: row.user_id,
+            tenant_id: row.tenant_id,
+            actor,
+            auth: AuthMethod::Pat,
+            is_superadmin: row.is_superadmin,
+            request_id,
+        },
+        session_id: None,
+    })
+}
+
+pub(crate) async fn load_pat_row(state: &AppState, hash: &str) -> Result<CachedPat, ApiError> {
     let row = sqlx::query(
         r#"
-        SELECT id, tenant_id, user_id, expires_at, revoked_at
-        FROM kernel_api_tokens
-        WHERE token_hash = $1
+        SELECT t.id, t.tenant_id, t.user_id, t.expires_at, t.revoked_at,
+               u.active AS user_active, tn.active AS tenant_active, u.is_superadmin
+        FROM kernel_api_tokens t
+        JOIN kernel_users u ON u.id = t.user_id
+        JOIN kernel_tenants tn ON tn.id = t.tenant_id
+        WHERE t.token_hash = $1
         "#,
     )
-    .bind(&hash)
+    .bind(hash)
     .fetch_optional(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
@@ -133,47 +174,28 @@ async fn resolve_pat(
     if expires.is_some_and(|e| e < OffsetDateTime::now_utc()) {
         return Err(ApiError::Unauthenticated);
     }
-    let user_id: Uuid = row
-        .try_get("user_id")
+    let user_active: bool = row
+        .try_get("user_active")
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let tenant_id: Uuid = row
-        .try_get("tenant_id")
+    let tenant_active: bool = row
+        .try_get("tenant_active")
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let token_id: Uuid = row
-        .try_get("id")
-        .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let (active, tenant_active, is_superadmin) = load_user_flags(state, user_id, tenant_id).await?;
-    if !active || !tenant_active {
+    if !user_active || !tenant_active {
         return Err(ApiError::Unauthenticated);
     }
-    sqlx::query(
-        r#"
-        UPDATE kernel_api_tokens
-        SET last_used_at = now()
-        WHERE id = $1
-          AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')
-        "#,
-    )
-    .bind(token_id)
-    .execute(&state.sqlx)
-    .await
-    .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let actor = if path.starts_with("/mcp") {
-        Actor::Ai
-    } else {
-        Actor::User
-    };
-    Ok(AuthUser {
-        principal: Principal {
-            user_id,
-            tenant_id,
-            actor,
-            auth: AuthMethod::Pat,
-            is_superadmin,
-            request_id,
-        },
-        session_id: None,
-    })
+    let cached = CachedPat::new(
+        row.try_get("id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?,
+        row.try_get("user_id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?,
+        row.try_get("tenant_id")
+            .map_err(|e| ApiError::Internal(e.to_string()))?,
+        row.try_get("is_superadmin")
+            .map_err(|e| ApiError::Internal(e.to_string()))?,
+        expires,
+    );
+    state.pat_cache.insert(hash.to_string(), cached.clone());
+    Ok(cached)
 }
 
 async fn load_user_flags(

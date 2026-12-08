@@ -45,6 +45,8 @@ pub struct ModuleCall<'a> {
     pub run_id: Uuid,
     /// Action id.
     pub action_id: &'a str,
+    /// BYOK material when `needs_llm` (plaintext key; do not log).
+    pub llm: Option<&'a Value>,
 }
 
 /// One compiled `module:<path>` function.

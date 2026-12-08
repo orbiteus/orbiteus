@@ -43,15 +43,29 @@ pub fn object_envelope(tenant_id: Uuid, object: &str, record_id: Option<Uuid>, o
 
 /// Agent-run status envelope.
 pub fn agent_run_envelope(tenant_id: Uuid, run_id: Uuid, status: &str) -> Value {
+    agent_run_event(tenant_id, run_id, status, json!({}))
+}
+
+/// Agent-run envelope plus delta fields (`kind`, `text`, `code`, …).
+pub fn agent_run_event(tenant_id: Uuid, run_id: Uuid, status: &str, extra: Value) -> Value {
     let at = format_rfc3339(now_utc()).unwrap_or_else(|_| "1970-01-01T00:00:00Z".into());
-    json!({
+    let mut data = json!({
         "tenant_id": tenant_id,
         "event": "agent-run.updated",
         "sse_id": new_id(),
         "run_id": run_id,
         "status": status,
         "at": at,
-    })
+    });
+    if let Some(obj) = extra.as_object() {
+        for (k, v) in obj {
+            if k == "tenant_id" || k == "event" || k == "sse_id" || k == "run_id" {
+                continue;
+            }
+            data[k] = v.clone();
+        }
+    }
+    data
 }
 
 /// Action-run status envelope.

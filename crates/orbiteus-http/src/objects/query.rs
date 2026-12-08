@@ -69,7 +69,8 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
     let mut sort_raw: Option<String> = None;
     let mut limit = 50i64;
     let mut offset = 0i64;
-    let mut count = CountMode::Exact;
+    let mut count = CountMode::Capped;
+    let mut count_explicit = false;
     let mut expand = Vec::new();
     for (k, v) in pairs {
         let v = v.as_str();
@@ -101,6 +102,7 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
                 }
             }
             "count" => {
+                count_explicit = true;
                 count = match v {
                     "exact" => CountMode::Exact,
                     "capped" => CountMode::Capped,
@@ -139,7 +141,19 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
     } else {
         None
     };
-    let sort = parse_sort(model, &fields, sort_raw.as_deref())?;
+    let mut sort = parse_sort(model, &fields, sort_raw.as_deref())?;
+    let point_lookup = limit == 1
+        && offset == 0
+        && q.is_none()
+        && filters
+            .iter()
+            .all(|c| matches!(c.op, Cmp::Eq | Cmp::In | Cmp::IsNull | Cmp::IsNotNull));
+    if point_lookup && sort_raw.is_none() {
+        sort.clear();
+    }
+    if point_lookup && !count_explicit {
+        count = CountMode::None;
+    }
     Ok(ParsedList {
         filters,
         q,
@@ -322,4 +336,53 @@ fn parse_sort(
         });
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn partner() -> ObjectModel {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../modules/base/model/partner.toml");
+        let t = std::fs::read_to_string(path).expect("partner.toml");
+        toml::from_str(&t).expect("parse")
+    }
+
+    #[test]
+    fn default_count_is_capped() {
+        let p = parse(&partner(), &[]).expect("parse");
+        assert!(matches!(p.count, CountMode::Capped));
+        assert!(!p.sort.is_empty());
+    }
+
+    #[test]
+    fn equality_limit_one_skips_sort_and_count() {
+        let p = parse(
+            &partner(),
+            &[
+                ("tax_id".into(), "PL1".into()),
+                ("limit".into(), "1".into()),
+            ],
+        )
+        .expect("parse");
+        assert!(p.sort.is_empty());
+        assert!(matches!(p.count, CountMode::None));
+    }
+
+    #[test]
+    fn explicit_sort_kept_on_lookup() {
+        let p = parse(
+            &partner(),
+            &[
+                ("tax_id".into(), "PL1".into()),
+                ("limit".into(), "1".into()),
+                ("sort".into(), "name".into()),
+                ("count".into(), "exact".into()),
+            ],
+        )
+        .expect("parse");
+        assert_eq!(p.sort.len(), 1);
+        assert!(matches!(p.count, CountMode::Exact));
+    }
 }

@@ -1,12 +1,15 @@
 export function EmptyState({ message }: { message: string }) {
-  return <p className="text-sm text-zinc-500">{message}</p>;
+  return (
+    <div className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50 px-6 py-10 text-center">
+      <p className="text-sm text-zinc-500">{message}</p>
+    </div>
+  );
 }
 
 export function ErrorState({ message }: { message: string }) {
   return (
-    <div>
-      <h1 className="mb-2 text-xl font-semibold">Error</h1>
-      <p role="alert" className="text-sm text-red-600">
+    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+      <p role="alert" className="text-sm text-red-700">
         {message}
       </p>
     </div>
@@ -15,8 +18,8 @@ export function ErrorState({ message }: { message: string }) {
 
 export function LoadingState({ message }: { message: string }) {
   return (
-    <div>
-      <h1 className="mb-2 text-xl font-semibold">{message}</h1>
+    <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-6 py-10 text-center" aria-busy="true">
+      <p className="text-sm text-zinc-500">{message}</p>
     </div>
   );
 }

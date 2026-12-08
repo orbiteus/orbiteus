@@ -123,6 +123,7 @@ async fn invoke_inner(
         cfg: &state.cfg,
         mcp_client: None,
         redis: state.redis.clone(),
+        llm: None,
     };
     let input = if parsed.input.is_null() {
         json!({})

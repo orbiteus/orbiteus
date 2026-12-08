@@ -53,6 +53,8 @@ flowchart LR
   T27 --> T39
   T22 --> T40
   T37 --> T40
+  T37 --> T41
+  T40 --> T41
   T23 --> T24
   T27 --> T24
   T28 --> T24
@@ -405,6 +407,20 @@ Rules, Parameters, Attachments, Languages, System), `/welcome`,
 **Acceptance:** Playwright: every 43 sidebar href renders; catalog shows Base,
 Locales, Authentication; chat streams; ⌘K runs an action with confirmation;
 scaffolded kanban compiles (`typecheck`).
+
+### T41 — AI surface: real loop
+**Depends on:** T37, T40  **Read:** 47, 10, 39 F9–F10, 25, 43
+**Deliverables:** [47-ai-surface.md](./47-ai-surface.md) as product SSOT;
+kernel LLM loop over BYOK (`reqwest`, OpenAI-compatible + Anthropic Messages);
+tools = MCP tools ∩ agent allowlist ∩ user RBAC; token accounting +
+`ai.monthly_token_budget`; SSE deltas on `agent-run:<id>`; worker
+`AgentLoopEnv` + `schedule_cron` ticks; credential `POST …/test` hits the
+provider (or mock when no key); SPA Connect (MCP URL + PAT + BYOK), Agents
+allowlist/cron fields, Console, Runs with tokens. **No visual workflow canvas.**
+**Acceptance:** no-credential run still mock-succeeds in CI; credential + mock
+LLM server: tool call audited `actor = ai`; action outside `allowed_actions`
+is not invoked; budget exceeded ⇒ `ai.budget_exceeded`; scheduled agent
+enqueues `agent.run` with `run_as_user_id`; `/admin/ai` shows `{public}/mcp`.
 
 ---
 

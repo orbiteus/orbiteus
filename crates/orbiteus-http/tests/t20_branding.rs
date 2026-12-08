@@ -73,6 +73,8 @@ async fn branding_uses_instance_name_not_engine_default() {
     assert_eq!(json["name"], "Acme Ops");
     assert_eq!(json["slug"], "acme-ops");
     assert_eq!(json["logo_url"], "/api/v2/branding/logo");
+    assert_eq!(json["mark_url"], "/api/v2/branding/logo?kind=mark");
+    assert_eq!(json["mcp_url"], "http://localhost:8080/mcp");
     assert!(json["accent"].is_string());
     assert!(json["show_engine_badge"].is_boolean());
 }

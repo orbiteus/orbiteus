@@ -257,7 +257,7 @@ impl Connector for HttpJson {
     ) -> Result<PullPage, ConnectorError> {
         let cfg = parse_cfg(ctx)?;
         let secrets = parse_secrets(ctx)?;
-        let timeout = Duration::from_millis(cfg.timeout_ms.unwrap_or(10_000));
+        let timeout = Duration::from_millis(cfg.timeout_ms.unwrap_or(120_000));
         let res = cfg
             .resources
             .get(remote)

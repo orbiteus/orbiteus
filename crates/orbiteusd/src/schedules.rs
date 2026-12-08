@@ -21,7 +21,87 @@ pub async fn tick(pool: &PgPool, redis: &mut ConnectionManager, rt: &ConnectorRu
                 tracing::warn!(error = %e, schedule = %spec.id, "schedule tick");
             }
         }
+        if let Err(e) = tick_agents(pool, redis, tenant_id, now).await {
+            tracing::warn!(error = %e, %tenant_id, "agent schedule tick");
+        }
     }
+}
+
+/// Enqueue due `kernel_agents.schedule_cron` runs.
+pub async fn tick_agents(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    tenant_id: Uuid,
+    now: OffsetDateTime,
+) -> Result<(), String> {
+    let rows = sqlx::query(
+        r#"
+        SELECT id, code, schedule_cron, schedule_prompt, run_as_user_id
+        FROM kernel_agents
+        WHERE tenant_id = $1 AND active AND schedule_cron IS NOT NULL AND run_as_user_id IS NOT NULL
+        "#,
+    )
+    .bind(tenant_id)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| e.to_string())?;
+    for row in rows {
+        use sqlx::Row;
+        let cron: String = row.try_get("schedule_cron").unwrap_or_default();
+        let next = next_after(&cron, now - time::Duration::minutes(1)).unwrap_or(now);
+        if next > now {
+            continue;
+        }
+        let code: String = row.try_get("code").unwrap_or_default();
+        let key = format!("orb:lock:agent-sched:{tenant_id}:{code}");
+        let got: Option<String> = redis::cmd("SET")
+            .arg(&key)
+            .arg("1")
+            .arg("NX")
+            .arg("EX")
+            .arg(120)
+            .query_async(redis)
+            .await
+            .map_err(|e| e.to_string())?;
+        if got.as_deref() != Some("OK") {
+            continue;
+        }
+        let agent_id: Uuid = row.try_get("id").map_err(|e| e.to_string())?;
+        let user_id: Uuid = row.try_get("run_as_user_id").map_err(|e| e.to_string())?;
+        let prompt: String = row
+            .try_get::<Option<String>, _>("schedule_prompt")
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| format!("Scheduled run for {code}"));
+        let rid = orbiteus_core::new_id();
+        sqlx::query(
+            r#"
+            INSERT INTO kernel_agent_runs
+              (id, tenant_id, agent_id, user_id, trigger, status, prompt, messages)
+            VALUES ($1,$2,$3,$4,'schedule','queued',$5,'[]'::jsonb)
+            "#,
+        )
+        .bind(rid)
+        .bind(tenant_id)
+        .bind(agent_id)
+        .bind(user_id)
+        .bind(&prompt)
+        .execute(pool)
+        .await
+        .map_err(|e| e.to_string())?;
+        let mut tx = pool.begin().await.map_err(|e| e.to_string())?;
+        orbiteus_store::enqueue(
+            &mut tx,
+            tenant_id,
+            "agent.run",
+            json!({ "run_id": rid }),
+            None,
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+        tx.commit().await.map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 struct Spec {
@@ -152,8 +232,8 @@ pub fn next_after(expr: &str, from: OffsetDateTime) -> Option<OffsetDateTime> {
     if parts.len() != 5 {
         return None;
     }
-    let mut t = from.replace_second(0).ok()?.replace_nanosecond(0).ok()?
-        + time::Duration::minutes(1);
+    let mut t =
+        from.replace_second(0).ok()?.replace_nanosecond(0).ok()? + time::Duration::minutes(1);
     for _ in 0..(366 * 24 * 60) {
         if field_ok(parts[0], t.minute())
             && field_ok(parts[1], t.hour())

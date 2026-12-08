@@ -63,6 +63,12 @@ pub fn create_table_sql(module: &str, model: &ObjectModel) -> Result<String, Str
                 f.name
             ));
         }
+        if btree_eq_index(model, f) {
+            out.push_str(&format!(
+                "CREATE INDEX ON {table} (tenant_id, {});\n",
+                f.name
+            ));
+        }
     }
     for col in &model.index_for_grouping {
         if ident_ok(col) {
@@ -72,6 +78,32 @@ pub fn create_table_sql(module: &str, model: &ObjectModel) -> Result<String, Str
         }
     }
     Ok(out)
+}
+
+fn btree_eq_index(model: &ObjectModel, f: &FieldDef) -> bool {
+    if f.unique {
+        return false;
+    }
+    if f.searchable {
+        return true;
+    }
+    let sort = model.default_sort.trim_start_matches('-');
+    if f.name == sort && !matches!(sort, "created_at" | "updated_at" | "id") {
+        return true;
+    }
+    match f.ty {
+        FieldType::String => f.max_length.is_some(),
+        FieldType::Text
+        | FieldType::Enum
+        | FieldType::Int
+        | FieldType::Decimal
+        | FieldType::Bool
+        | FieldType::Date
+        | FieldType::Datetime
+        | FieldType::Uuid
+        | FieldType::Ref
+        | FieldType::Json => false,
+    }
 }
 
 fn column_ddl(module: &str, f: &FieldDef) -> Result<String, String> {
@@ -170,8 +202,10 @@ pub fn plan(
                 sql.push('\n');
             }
             Some(cols) => {
-                let existing: BTreeMap<_, _> =
-                    cols.iter().map(|c| (c.name.as_str(), c.udt.as_str())).collect();
+                let existing: BTreeMap<_, _> = cols
+                    .iter()
+                    .map(|c| (c.name.as_str(), c.udt.as_str()))
+                    .collect();
                 for f in &model.field {
                     match existing.get(f.name.as_str()) {
                         None => {
@@ -191,6 +225,12 @@ pub fn plan(
                             if f.searchable {
                                 sql.push_str(&format!(
                                     "CREATE INDEX ON {table} USING gin ({0} gin_trgm_ops);\n",
+                                    f.name
+                                ));
+                            }
+                            if btree_eq_index(model, f) {
+                                sql.push_str(&format!(
+                                    "CREATE INDEX ON {table} (tenant_id, {});\n",
                                     f.name
                                 ));
                             }
@@ -272,6 +312,9 @@ mod tests {
         }
         let expected = std::fs::read_to_string(&golden).expect("read");
         assert_eq!(sql, expected);
+        assert!(sql.contains("CREATE INDEX ON m_inbound_supplier (tenant_id, name);"));
+        assert!(sql.contains("CREATE INDEX ON m_inbound_supplier (tenant_id, email);"));
+        assert!(sql.contains("CREATE INDEX ON m_inbound_shortage (tenant_id, sku);"));
     }
 
     #[test]

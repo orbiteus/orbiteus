@@ -5,7 +5,10 @@
 
 mod actions;
 mod admin;
+mod agent_loop;
+mod agent_tools;
 mod agents;
+mod llm;
 mod attachments;
 mod auth;
 mod branding;
@@ -16,8 +19,8 @@ mod knowledge;
 mod mcp;
 mod metrics;
 mod oauth;
-mod oidc;
 mod objects;
+mod oidc;
 mod openapi;
 mod password_reset;
 mod portal;
@@ -25,11 +28,12 @@ mod rate_layer;
 mod realtime;
 mod request_id;
 pub mod router;
+pub mod spa;
 pub mod state;
 mod status;
 mod webhooks;
 
-pub use agents::execute_run as execute_agent_run;
+pub use agent_loop::{execute_run as execute_agent_run, AgentLoopEnv};
 pub use error::ApiError;
 pub use router::router;
 pub use state::{AppState, connect_redis};

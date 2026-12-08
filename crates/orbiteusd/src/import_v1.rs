@@ -34,11 +34,9 @@ pub async fn run(cfg: &Config, from: &str, dry_run: bool, map: Option<&Path>) ->
         .await
         .context("source database")?;
     let dst = orbiteus_store::connect_sqlx(&cfg.database_url, cfg.database_max_connections).await?;
-    let tenants = sqlx::query(
-        "SELECT id, slug, name FROM information_schema.tables LIMIT 0",
-    )
-    .fetch_all(&src)
-    .await;
+    let tenants = sqlx::query("SELECT id, slug, name FROM information_schema.tables LIMIT 0")
+        .fetch_all(&src)
+        .await;
     let _ = tenants;
     let has: (i64,) = sqlx::query_as(
         "SELECT count(*) FROM information_schema.tables WHERE table_name IN ('tenants','kernel_tenants')",
@@ -54,9 +52,11 @@ pub async fn run(cfg: &Config, from: &str, dry_run: bool, map: Option<&Path>) ->
     } else {
         "tenants"
     };
-    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT slug, name FROM {table}")))
-        .fetch_all(&src)
-        .await?;
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT slug, name FROM {table}"
+    )))
+    .fetch_all(&src)
+    .await?;
     let mut n_t = 0usize;
     let mut n_u = 0usize;
     for row in rows {
@@ -189,12 +189,13 @@ async fn import_roles(
             n += 1;
             continue;
         }
-        let uid: Option<(Uuid,)> =
-            sqlx::query_as("SELECT id FROM kernel_users WHERE tenant_id = $1 AND lower(email) = lower($2)")
-                .bind(tenant_id)
-                .bind(&email)
-                .fetch_optional(dst)
-                .await?;
+        let uid: Option<(Uuid,)> = sqlx::query_as(
+            "SELECT id FROM kernel_users WHERE tenant_id = $1 AND lower(email) = lower($2)",
+        )
+        .bind(tenant_id)
+        .bind(&email)
+        .fetch_optional(dst)
+        .await?;
         let Some((uid,)) = uid else { continue };
         sqlx::query(
             "INSERT INTO kernel_user_roles (tenant_id, user_id, role_code) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",

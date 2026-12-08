@@ -259,6 +259,7 @@ pub async fn patch_user(
         .execute(&state.sqlx)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
+        state.pat_cache.invalidate_user(id);
     }
     record_standalone(
         &state.sqlx,

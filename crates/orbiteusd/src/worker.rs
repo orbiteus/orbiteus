@@ -179,15 +179,11 @@ async fn deliver_knowledge(
     else {
         return Err("knowledge.ingest missing document_id".into());
     };
-    let store = orbiteus_knowledge::LocalFileStore::new(
-        rt.cfg.files_path.clone(),
-        rt.cfg.files_max_bytes,
-    );
-    match orbiteus_knowledge::ingest(pool, &rt.http, &rt.cfg, &store, row.tenant_id, did).await
-    {
-        orbiteus_knowledge::IngestResult::Ready | orbiteus_knowledge::IngestResult::Permanent(_) => {
-            Ok(())
-        }
+    let store =
+        orbiteus_knowledge::LocalFileStore::new(rt.cfg.files_path.clone(), rt.cfg.files_max_bytes);
+    match orbiteus_knowledge::ingest(pool, &rt.http, &rt.cfg, &store, row.tenant_id, did).await {
+        orbiteus_knowledge::IngestResult::Ready
+        | orbiteus_knowledge::IngestResult::Permanent(_) => Ok(()),
         orbiteus_knowledge::IngestResult::Retry(e) => Err(e),
     }
 }
@@ -236,7 +232,11 @@ async fn deliver_webhook_row(
     orbiteus_http::deliver_webhook(&rt.http, &rt.cfg, url, &secret, event, &body).await
 }
 
-async fn deliver_embed(pool: &PgPool, row: &OutboxRow, rt: &ConnectorRuntime) -> Result<(), String> {
+async fn deliver_embed(
+    pool: &PgPool,
+    row: &OutboxRow,
+    rt: &ConnectorRuntime,
+) -> Result<(), String> {
     let object = row
         .payload
         .get("object")
@@ -276,7 +276,11 @@ async fn deliver_embed(pool: &PgPool, row: &OutboxRow, rt: &ConnectorRuntime) ->
     .map_err(|e| e.to_string())
 }
 
-async fn deliver_agent(pool: &PgPool, row: &OutboxRow, rt: &ConnectorRuntime) -> Result<(), String> {
+async fn deliver_agent(
+    pool: &PgPool,
+    row: &OutboxRow,
+    rt: &ConnectorRuntime,
+) -> Result<(), String> {
     let rid = row
         .payload
         .get("run_id")
@@ -284,7 +288,18 @@ async fn deliver_agent(pool: &PgPool, row: &OutboxRow, rt: &ConnectorRuntime) ->
         .and_then(|s| Uuid::parse_str(s).ok())
         .ok_or_else(|| "agent.run missing run_id".to_string())?;
     let mut redis = rt.redis.clone();
-    orbiteus_http::execute_agent_run(pool, &mut redis, row.tenant_id, rid)
+    let env = orbiteus_http::AgentLoopEnv {
+        pool,
+        cfg: rt.cfg.as_ref(),
+        http: &rt.http,
+        registry: rt.modules.as_ref(),
+        policies: rt.policies.as_ref(),
+        handlers: rt.handlers.as_ref(),
+        connectors: rt.connectors.as_ref(),
+        redis: rt.redis.clone(),
+        app: None,
+    };
+    orbiteus_http::execute_agent_run(&env, &mut redis, row.tenant_id, rid)
         .await
         .map(|_| ())
 }
@@ -322,6 +337,7 @@ async fn deliver_schedule(
         cfg: &rt.cfg,
         mcp_client: None,
         redis: rt.redis.clone(),
+        llm: None,
     };
     orbiteus_actions::invoke(&ctx, action, input, None)
         .await
@@ -374,9 +390,11 @@ pub async fn drain_once(
                     let retry_fail = result.is_err() && row.kind == "knowledge.ingest";
                     match finish_claimed(&pool, &row, result).await {
                         Ok(st) if retry_fail && st == "dead" => {
-                            if let Some(did) = row.payload.get("document_id").and_then(|v| {
-                                v.as_str().and_then(|s| Uuid::parse_str(s).ok())
-                            }) {
+                            if let Some(did) = row
+                                .payload
+                                .get("document_id")
+                                .and_then(|v| v.as_str().and_then(|s| Uuid::parse_str(s).ok()))
+                            {
                                 let _ = orbiteus_knowledge::fail_doc(
                                     &pool,
                                     row.tenant_id,
@@ -536,9 +554,8 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
     let modules = ModuleRegistry::load(&cfg.modules_path, cfg.modules_enabled.as_deref())
         .context("load modules")?;
     let policies = Arc::new(
-        orbiteus_rbac::PolicySet::from_registry(&modules).unwrap_or_else(|_| {
-            orbiteus_rbac::PolicySet::kernel_only()
-        }),
+        orbiteus_rbac::PolicySet::from_registry(&modules)
+            .unwrap_or_else(|_| orbiteus_rbac::PolicySet::kernel_only()),
     );
     let rt = ConnectorRuntime {
         cfg: Arc::new(cfg.clone()),
