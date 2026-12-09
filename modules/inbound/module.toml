@@ -1,5 +1,0 @@
-name        = "inbound"
-version     = "0.1.0"
-title       = "Inbound logistics"
-description = "Inbound deliveries, shortages and supplier returns."
-depends_on  = []

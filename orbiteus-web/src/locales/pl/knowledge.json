@@ -1,6 +1,24 @@
 {
-  "title": "Baza wiedzy",
+  "title": "Wiedza",
   "search": "Szukaj",
   "query": "Zapytanie",
-  "upload": "Wyślij"
+  "upload": "Wyślij",
+  "body": "Kolekcje i dokumenty indeksowane dla asystenta. Tekst, Markdown, HTML, CSV, JSON i PDF.",
+  "collection": "Kolekcja",
+  "newCollection": "Nowa kolekcja",
+  "createCollection": "Utwórz kolekcję",
+  "createDocument": "Utwórz dokument",
+  "noCollections": "Brak kolekcji. Utwórz jedną, żeby trzymać dokumenty.",
+  "noDocuments": "Brak dokumentów.",
+  "noHits": "Brak pasujących fragmentów.",
+  "searchFailed": "Wyszukiwanie nie powiodło się",
+  "use": "Użyj",
+  "text": "Tekst",
+  "name": "Nazwa",
+  "documentTitle": "Tytuł",
+  "status": "Status",
+  "createdCol": "Utworzono kolekcję",
+  "createdDoc": "Utworzono dokument",
+  "createFailed": "Nie udało się utworzyć",
+  "deleted": "Usunięto"
 }

@@ -34,7 +34,7 @@ export function KnowledgePage() {
     queryKey: ["knowledge", "collections"],
     queryFn: async () => {
       const r = await apiFetch("/api/v2/objects/knowledge/collection");
-      if (!r.ok) throw new Error("Could not load collections");
+      if (!r.ok) throw new Error(t("searchFailed"));
       return asItems<Collection>(await r.json());
     },
   });
@@ -43,7 +43,7 @@ export function KnowledgePage() {
     queryKey: ["knowledge", "documents"],
     queryFn: async () => {
       const r = await apiFetch("/api/v2/objects/knowledge/document");
-      if (!r.ok) throw new Error("Could not load documents");
+      if (!r.ok) throw new Error(t("searchFailed"));
       return asItems<Document>(await r.json());
     },
   });
@@ -62,10 +62,10 @@ export function KnowledgePage() {
     onSuccess: (row) => {
       setColName("");
       setCollectionId(row.id);
-      toast.success("Collection created");
+      toast.success(t("createdCol"));
       void qc.invalidateQueries({ queryKey: ["knowledge", "collections"] });
     },
-    onError: () => toast.error("Could not create collection"),
+    onError: () => toast.error(t("createFailed")),
   });
 
   const createDoc = useMutation({
@@ -77,7 +77,6 @@ export function KnowledgePage() {
         body: JSON.stringify({
           collection_id: cid,
           title,
-          source_type: "inline",
           content_text: body,
         }),
       });
@@ -86,10 +85,10 @@ export function KnowledgePage() {
     onSuccess: () => {
       setTitle("");
       setBody("");
-      toast.success("Document created");
+      toast.success(t("createdDoc"));
       void qc.invalidateQueries({ queryKey: ["knowledge", "documents"] });
     },
-    onError: () => toast.error("Could not create document"),
+    onError: () => toast.error(t("createFailed")),
   });
 
   const removeDoc = useMutation({
@@ -98,10 +97,10 @@ export function KnowledgePage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Document deleted");
+      toast.success(t("deleted"));
       void qc.invalidateQueries({ queryKey: ["knowledge", "documents"] });
     },
-    onError: () => toast.error("Could not delete document"),
+    onError: () => toast.error(t("searchFailed")),
   });
 
   const removeCol = useMutation({
@@ -110,10 +109,10 @@ export function KnowledgePage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Collection deleted");
+      toast.success(t("deleted"));
       void qc.invalidateQueries({ queryKey: ["knowledge"] });
     },
-    onError: () => toast.error("Could not delete collection"),
+    onError: () => toast.error(t("searchFailed")),
   });
 
   async function runSearch() {
@@ -123,7 +122,7 @@ export function KnowledgePage() {
       body: JSON.stringify({ query: q, limit: 8 }),
     });
     if (!res.ok) {
-      setSearchErr("Search failed");
+      setSearchErr(t("searchFailed"));
       return;
     }
     const j = (await res.json()) as { mode?: string; results?: Hit[] };
@@ -133,16 +132,16 @@ export function KnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} description="Collections and documents indexed for the assistant." />
+      <PageHeader title={t("title")} description={t("body")} />
       <Card className="max-w-xl space-y-3">
-        <p className="text-sm font-medium">Search</p>
+        <p className="text-sm font-medium">{t("search")}</p>
         <div className="flex gap-2">
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("query")} />
           <Button onClick={() => void runSearch()}>{t("search")}</Button>
         </div>
         {mode ? <p className="text-xs text-zinc-500">{mode}</p> : null}
         {searchErr ? <ErrorState message={searchErr} /> : null}
-        {hits && hits.length === 0 ? <EmptyState message="No matching passages." /> : null}
+        {hits && hits.length === 0 ? <EmptyState message={t("noHits")} /> : null}
         {hits && hits.length > 0 ? (
           <ul className="space-y-2 text-sm">
             {hits.map((h, i) => (
@@ -155,9 +154,9 @@ export function KnowledgePage() {
         ) : null}
       </Card>
       <Card className="max-w-xl space-y-3">
-        <p className="text-sm font-medium">Collection</p>
+        <p className="text-sm font-medium">{t("collection")}</p>
         <div>
-          <Label htmlFor="kn-col">New collection</Label>
+          <Label htmlFor="kn-col">{t("newCollection")}</Label>
           <Input id="kn-col" value={colName} onChange={(e) => setColName(e.target.value)} />
         </div>
         <Button
@@ -165,22 +164,22 @@ export function KnowledgePage() {
           disabled={!colName.trim() || createCollection.isPending}
           onClick={() => createCollection.mutate()}
         >
-          Create collection
+          {t("createCollection")}
         </Button>
       </Card>
       <QueryTable
         query={collections}
-        empty="No collections. Create one to store documents."
+        empty={t("noCollections")}
         rowKey={(r) => r.id}
         columns={[
-          { key: "n", header: "Name", cell: (r) => r.name ?? "—" },
+          { key: "n", header: t("name"), cell: (r) => r.name ?? "—" },
           {
             key: "d",
             header: "",
             cell: (r) => (
               <div className="flex gap-1">
                 <Button size="sm" variant="outline" onClick={() => setCollectionId(r.id)}>
-                  Use
+                  {t("use")}
                 </Button>
                 <ConfirmDelete onConfirm={() => removeCol.mutate(r.id)} />
               </div>
@@ -189,13 +188,13 @@ export function KnowledgePage() {
         ]}
       />
       <Card className="max-w-xl space-y-3">
-        <p className="text-sm font-medium">Create document</p>
+        <p className="text-sm font-medium">{t("createDocument")}</p>
         <div>
-          <Label htmlFor="kn-title">Title</Label>
+          <Label htmlFor="kn-title">{t("documentTitle")}</Label>
           <Input id="kn-title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div>
-          <Label htmlFor="kn-body">Text</Label>
+          <Label htmlFor="kn-body">{t("text")}</Label>
           <textarea
             id="kn-body"
             className="mt-1 min-h-24 w-full rounded-md border border-zinc-200 px-2 py-1 text-sm"
@@ -208,16 +207,16 @@ export function KnowledgePage() {
           disabled={!title.trim() || !activeCollection || createDoc.isPending}
           onClick={() => createDoc.mutate()}
         >
-          Create document
+          {t("createDocument")}
         </Button>
       </Card>
       <QueryTable
         query={documents}
-        empty="No documents."
+        empty={t("noDocuments")}
         rowKey={(r) => r.id}
         columns={[
-          { key: "t", header: "Title", cell: (r) => r.title ?? "—" },
-          { key: "s", header: "Status", cell: (r) => r.status ?? "—" },
+          { key: "t", header: t("documentTitle"), cell: (r) => r.title ?? "—" },
+          { key: "s", header: t("status"), cell: (r) => r.status ?? "—" },
           {
             key: "d",
             header: "",

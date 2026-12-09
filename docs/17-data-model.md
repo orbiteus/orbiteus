@@ -35,6 +35,8 @@ Two kinds of tables:
 | `0004_oidc.sql` | T28 | `kernel_user_identities` ([20-auth-sessions.md](./20-auth-sessions.md)) |
 | `0005_parity_engine.sql` | T31–T35 | sequences, schedules, webhooks, attachments, tenant modules ([38](./38-parity-features.md)) |
 | `0006_parity_product.sql` | T36–T38 | AI credentials, agents, agent runs, share links, comments, password resets; audit actor `portal` ([39](./39-parity-features-product.md)) |
+| `0007_intelligence.sql` | T42–T49 | Agent visibility, evals, credential egress |
+| `0008_user_companies.sql` | workplace | `kernel_user_companies` (user ↔ `base.company`) |
 
 Module object tables are **generated** from model TOML by
 `orbiteusd make-migration` ([38 F1](./38-parity-features.md#f1--model-first-migrations-orbiteusd-make-migration));

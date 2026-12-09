@@ -5,7 +5,7 @@
 ```mermaid
 C4Context
     title Orbiteus 2.0 — system context
-    Person(user, "Employee", "Works via SPA or asks an assistant")
+    Person(user, "Employee", "SPA, personal agents, or MCP assistant")
     Person(admin, "Admin", "IAM, connectors, audit")
     System(assistant, "AI assistant", "Claude, ChatGPT, or any MCP client")
     System_Boundary(orb, "Orbiteus 2.0") {

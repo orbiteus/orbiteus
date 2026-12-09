@@ -20,6 +20,7 @@ pub struct Body {
 }
 
 /// Search records that have `embed_fields`.
+#[utoipa::path(post, path = "/api/v2/objects/{module}/{object}/semantic-search", operation_id = "post_api_v2_objects_module_object_semantic_search", tag = "objects", summary = "Semantic search", responses((status = 200, description = "ok")))]
 pub async fn semantic_search(
     State(state): State<AppState>,
     user: AuthUser,

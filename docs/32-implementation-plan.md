@@ -55,6 +55,14 @@ flowchart LR
   T37 --> T40
   T37 --> T41
   T40 --> T41
+  T41 --> T42 --> T43 --> T44 --> T45
+  T41 --> T46
+  T46 --> T47
+  T45 --> T47
+  T46 --> T48
+  T47 --> T49
+  T48 --> T49
+  T43 --> T49
   T23 --> T24
   T27 --> T24
   T28 --> T24
@@ -175,8 +183,8 @@ redacted; stale `If-Match` ⇒ 412 and row unchanged; remaining RBAC tests from 
 
 ### T11 — OpenAPI document
 **Depends on:** T10  **Read:** 19
-**Deliverables:** static utoipa spec + dynamic per-object and per-action paths,
-`/api/v2/openapi.json`.
+**Deliverables:** static utoipa spec from `#[utoipa::path]` + `utoipa-axum`
+`routes!()` + dynamic per-object and per-action paths, `/api/v2/openapi.json`.
 **Acceptance:** document is OpenAPI **3.1.0**; `info.title` = instance name; `info` built
 with `utoipa`; object + action paths from the loaded registry (`okmod` in kernel tests).
 `openapi-typescript` drift check is **T20.3**. `inbound` paths when that module is enabled
@@ -277,10 +285,11 @@ Remaining Settings/Technical/AI hrefs: T35 and T40.
 **Acceptance:** component tests for forms; Playwright: create PAT and see prefix once; edit form
 shows the 412 conflict message when the record changed meanwhile.
 
-### T23 — Reference module `inbound`
+### T23 — Module recipe (docs only)
 **Depends on:** T22, T15, T16  **Read:** 31
-**Deliverables:** everything in recipe 31 (module files, handler, screen, tests, mock ERP fixture).
-**Acceptance:** all tests listed in 31 step 9; MCP manual check documented in MR.
+**Deliverables:** recipe 31 as copy-paste for teams adding modules. Do **not**
+ship `modules/inbound` or an `/inbound` screen in the product tree.
+**Acceptance:** `orbiteusd check` green on `base` + `knowledge`.
 
 ---
 
@@ -424,6 +433,90 @@ enqueues `agent.run` with `run_as_user_id`; `/admin/ai` shows `{public}/mcp`.
 
 ---
 
+## Phase 8 — Own intelligence and staff agents
+
+Binding: [48](./48-own-intelligence-and-staff-agents.md),
+[49](./49-intelligence-implementation.md), ADR-0042–0044.
+Same 2.0 line. No visual workflow canvas. No in-kernel trainer.
+
+### T42 — Personal agents (staff builder API)
+**Depends on:** T41  **Read:** 48, ADR-0042, 39 F10, 21
+**Deliverables:** `visibility`, `owner_user_id`, `shared_roles` on
+`kernel_agents`; `POST/GET/PATCH/DELETE /api/v2/agents` for the caller’s
+personal agents; list includes personal + usable team/tenant; personal
+cron `run_as_user_id` locked to owner; allowlist ∩ owner RBAC (existing
+loop); OpenAPI.
+**Acceptance:** non-admin creates `visibility=personal`; cannot set
+`run_as` to another user (422); cannot see another user’s personal
+agent (404); tool outside owner grants is not invoked (reuse T41 deny);
+admin tenant agent still works.
+
+### T43 — Team agents + My agents SPA
+**Depends on:** T42  **Read:** 48 §5, 06, 28, 43
+**Deliverables:** share grant `kernel.agent.share`; team visibility +
+`shared_roles`; SPA `/agents` (list + `/new` + `/:id` identity form, not
+a canvas); Console picker includes usable agents; i18n en/pl; nav under
+AI: “My agents” without dropping 43 labels.
+**Acceptance:** Playwright: staff opens `/agents`, creates, runs from
+Console; second user without role does not see the team agent; admin
+`/admin/agents` still lists tenant agents.
+
+### T44 — My runs + “wrong answer”
+**Depends on:** T42  **Read:** 48 §6.4, 23
+**Deliverables:** `GET /api/v2/agent-runs?mine=1`; SPA filter; button
+on a terminal run “mark as eval” (`from_run`) storing prompt + tool
+trace pointer; SSE already workplace-wide.
+**Acceptance:** user sees only own runs + runs of agents they may use;
+mark-as-eval creates a draft eval case (T45 table may land here as stub
+if T45 same PR).
+
+### T45 — Eval suites
+**Depends on:** T44  **Read:** 48 §6.2, ADR-0043
+**Deliverables:** `kernel_eval_suites`, `kernel_eval_cases`; admin
+`/admin/evals`; worker replay with mock tools or read-only live tools;
+**never** auto-invoke write actions; pass/fail on expected tool names /
+`must_not_call`; rejected confirmations can seed `must_not_call`.
+**Acceptance:** fixture suite fails when the mock LLM calls a forbidden
+action; passes when it only searches; no `object.create` in DB after a
+run.
+
+### T46 — LLM egress policy
+**Depends on:** T41  **Read:** 48 §7, ADR-0044, 09, 18
+**Deliverables:** `egress_class`, `allow_vendor_train`, `redact_sensitive`,
+`max_tool_result_bytes` on credentials; `restricted_egress` on model TOML;
+kernel loop + MCP tool results apply redaction; cloud + restricted object
+⇒ tool error, no HTTP to lab with that payload; Connect copy states
+external clients are outside the kernel.
+**Acceptance:** captured outbound LLM body has no `sensitive` field
+values; restricted object toward `cloud` credential is denied; Ollama
+`local` still receives non-sensitive fields.
+
+### T47 — Intelligence export
+**Depends on:** T45, T46  **Read:** 48 §6.3, ADR-0043
+**Deliverables:** `POST /api/v2/admin/intelligence/export` JSONL +
+manifest; audit row; SPA button on evals/Connect; redaction honouring
+T46.
+**Acceptance:** export omits keys, PATs, SMTP; includes redacted
+messages; second tenant cannot export the first (404).
+
+### T48 — Connect + AI Integration UX for ownership
+**Depends on:** T46  **Read:** 48 §8, 47, 06
+**Deliverables:** `/admin/ai` shows egress class, vendor-train flag,
+MCP snippet, “staff keep their client / My agents for cron”; no canvas;
+copy through i18n.
+**Acceptance:** Vitest: page shows MCP URL and egress; no node-editor
+strings.
+
+### T49 — Restricted objects + docs close-out
+**Depends on:** T42–T48  **Read:** 48, 30, 44, 18
+**Deliverables:** one product model example with `restricted_egress`
+(knowledge or a kernel-documented sample in fixtures, **not** a new
+ERP module); 30 tests listed; 44 ticks; 18 field documented.
+**Acceptance:** tracker T42–T48 green; `docs/18` has `restricted_egress`
+and `sensitive` cross-link.
+
+---
+
 ## Phase 7 — Ship
 
 ### T24 — Images and compose
@@ -445,6 +538,15 @@ negotiates `X25519MLKEM768` against a hybrid client; nginx OpenSSL ≥ 3.5.
 **Deliverables:** `orbiteusd import-v1 --from <1.x DATABASE_URL>`: tenants, users (keeps bcrypt
 hashes), role assignments mapped by a TOML map file; dry-run mode; report.
 **Acceptance:** test with a 1.x schema fixture: users can log in with old passwords; rerun is idempotent.
+
+### T51 — Cache management (all layers)
+**Depends on:** T19, T20, T24  **Read:** 23, 28, 36
+**Deliverables:** HTTP `Cache-Control` as in [23](./23-realtime-cache-ratelimit.md);
+SPA nginx immutable `/assets/*` + `no-store` `index.html`; SSE `queryKeysForObject`
+covers every workplace `queryKey`; status tile `cache` PING Redis; runbook flush
+in 36.
+**Acceptance:** tests in 30 T51; no object rows in Redis; logout still
+`queryClient.clear()`.
 
 ### T26 — DoD verification and `v2.0.0-alpha`
 **Depends on:** T25  **Read:** 33

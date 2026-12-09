@@ -25,12 +25,12 @@ Integration test skeleton:
 ```rust
 #[sqlx::test(migrations = false)]
 async fn clerk_sees_only_own_deliveries(pool: PgPool) -> anyhow::Result<()> {
-    let app = test_support::app_with_modules(pool, &["inbound"]).await?; // runs kernel+module migrations
+    let app = test_support::app_with_modules(pool, &["base"]).await?; // runs kernel+module migrations
     let t = app.tenant("acme").await?;
-    let anna = app.user(&t, "anna@acme.test", &["inbound.clerk"]).await?;
-    let ben  = app.user(&t, "ben@acme.test",  &["inbound.clerk"]).await?;
-    app.as_user(&anna).post_json("/api/v2/objects/inbound/delivery", json!({"number":"A-1","supplier_id": app.supplier(&t).await?})).await?.assert_status(201);
-    let list = app.as_user(&ben).get("/api/v2/objects/inbound/delivery").await?;
+    let anna = app.user(&t, "anna@acme.test", &["kernel.admin"]).await?;
+    let ben  = app.user(&t, "ben@acme.test",  &["kernel.admin"]).await?;
+    app.as_user(&anna).post_json("/api/v2/objects/base/company", json!({"name":"Acme"})).await?.assert_status(201);
+    let list = app.as_user(&ben).get("/api/v2/objects/base/company").await?;
     list.assert_status(200);
     assert_eq!(list.json()["total"], 0);
     Ok(())
@@ -73,10 +73,25 @@ pnpm --dir orbiteus-web build
 
 - Unit: utilities, problem parsing, hooks with a mocked `api`.
 - Component: forms (validation messages from 422), confirm dialog flow.
-- E2E (Playwright, `tests/e2e`): login (+TOTP), list + create in the
-  example module, invoke action with confirmation, logout. Login heading
-  matches instance `name` from `app.toml`. Runs against
-  `docker-compose.v2.yml` with seeded data.
+- E2E mocked (Playwright, `orbiteus-web/tests/e2e`): SPA smoke with
+  `page.route` stubs — every shell route renders an `h1`, login+TOTP,
+  PAT-once, Agent Console chart fence. CI `web` job:
+  `pnpm --dir orbiteus-web test:e2e`.
+- E2E live (Playwright, `orbiteus-web/tests/e2e-live`): talks to the
+  running product on `E2E_BASE_URL` (default `http://127.0.0.1:18080`).
+  Covers bootstrap login/logout, every workplace screen, companies,
+  partners, users, share→portal, ⌘K actions (search + confirm flag),
+  knowledge collection+document, agents, PAT, webhooks, connectors,
+  evals, OpenAPI/me/actions/objects, CSRF on cookie POST. No seed
+  required — tests create their own rows.
+
+  ```bash
+  docker compose -f docker-compose.v2.yml --env-file .env.host up -d
+  pnpm --dir orbiteus-web test:e2e:live
+  ```
+
+  Credentials default to `ORB_BOOTSTRAP_*` (`admin@example.com` /
+  `change-me-in-dev-16chars`). Override with `E2E_EMAIL` / `E2E_PASSWORD`.
 
 ## T02 — store / migrations (run after the card)
 
@@ -121,6 +136,7 @@ cargo test -p orbiteus-http -p orbiteusd -- --nocapture
 | `refuse_serve_when_pending` / `pending_then_refuse` | same | `serve` gate: pending SQL ⇒ error; after migrate ⇒ ok |
 | `create_tenant_rejects_invalid_and_duplicate` | same | slug regex + unique slug |
 | `bootstrap_creates_admin_once` | same | `ORB_BOOTSTRAP_*` inserts one admin; second serve is a no-op |
+| `bootstrap_concurrent_replicas_one_admin` | same | Two concurrent `maybe_bootstrap` calls leave one admin |
 | `check_subcommand_ok` | same | `orbiteusd check` exits 0 (`check: ok`) |
 
 ## T08 — module loader
@@ -158,7 +174,9 @@ Remaining of 21: **9 (action missing permission) is T13 `t13_actions`**. |
 
 | Test | File | Must prove |
 |------|------|------------|
-| `openapi_31_has_okmod_paths_and_instance_title` | `orbiteus-http/tests/t11_openapi.rs` | `openapi: 3.1.0`; `info.title` = instance name; object + action paths; `/api/v2/admin/audit`; `components` object present; action path has `x-orbiteus-action` |
+| `openapi_31_has_okmod_paths_and_instance_title` | `orbiteus-http/tests/t11_openapi.rs` | `openapi: 3.1.0`; `info.title` = instance name; object + action paths; `/api/v2/admin/audit`; agents/webhooks/forgot-password; `components` object present; action path has `x-orbiteus-action` |
+| `openapi_static_paths_come_from_utoipa_not_hand_map` | same | login `operationId` from `#[utoipa::path]`; tag `auth` |
+| `swagger_and_redoc_html_use_instance_title` | same | `/api/v2/docs` and `/api/v2/redoc` HTML; instance title; spec URL |
 
 ## T18 — OAuth 2.1 for MCP
 
@@ -192,15 +210,13 @@ Remaining of 21: **9 (action missing permission) is T13 `t13_actions`**. |
 | `mcp_search_knowledge_respects_rbac` | same | MCP search tool + same row rules |
 | `KnowledgePage` | `orbiteus-web/src/features/knowledge/KnowledgePage.test.tsx` | Search hits from mocked API |
 
-## T23 — inbound module
+## T23 — module recipe (docs only)
+
+Inbound is **not** a shipped module. Recipe [31](./31-recipe-new-module.md)
+is copy-paste for teams adding their own modules.
 
 | Test | File | Must prove |
 |------|------|------------|
-| `clerk_query_ok_create_erp_forbidden_manager_confirms` | `orbiteus-http/tests/inbound.rs` | Clerk query 200; create_erp_return 403; manager 409 then 200 + outbox |
-| `mcp_manager_sees_inbound_tools` | same | `tools/list` has inbound `__` tools |
-| `inbound_sync_upserts_then_unchanged` | `orbiteus-connectors/tests/inbound_sync.rs` | 3/2/5 then unchanged |
-| `draft_groups_by_supplier_empty_is_no_shortages` | `orbiteus-actions/tests/inbound.rs` | Domain `inbound.no_shortages`; group lines |
-| `InboundPage` | `orbiteus-web/src/features/inbound/routes/InboundPage.test.tsx` | Rows from mocked action |
 | `modules-check` | CI | `orbiteusd migrate && check` with `ORB_MODULES_PATH=modules` |
 
 ## T20 — SPA scaffold
@@ -218,6 +234,7 @@ Remaining of 21: **9 (action missing permission) is T13 `t13_actions`**. |
 | login + TOTP + logout | `orbiteus-web/tests/e2e/login.spec.ts` | Heading, TOTP step, SYSTEM nav, logout |
 | `SYSTEM nav IA` | `orbiteus-web/src/components/layout/nav.test.ts` | AI / Settings / Technical labels |
 | `patch_me_language` | `orbiteus-http/tests/t20_branding.rs` | Language switch persists |
+| `persistLocaleAndReload` | `orbiteus-web/src/lib/locale.test.ts` | Locale change reloads the document; no reload when already active; persist failure does not reload |
 
 ## T22 — Admin screens
 
@@ -226,14 +243,21 @@ Remaining of 21: **9 (action missing permission) is T13 `t13_actions`**. |
 | PAT once + 412 | `orbiteus-web/tests/e2e/admin.spec.ts` | Token shown once; edit form conflict copy |
 | `UserEditForm` 412 | `orbiteus-web/src/features/admin/UserEditForm.test.tsx` | Conflict message |
 | `patch_user_stale_if_match_is_412` | `orbiteus-http/tests/t20_branding.rs` | Kernel 412 on stale `If-Match` |
+| `put_user_companies_rejects_unknown_and_accepts_own` | `orbiteus-http/tests/t50_workplace.rs` | User↔company membership |
+| `base_actions_list_search_flag_and_confirm` | `orbiteus-http/tests/t50_workplace.rs` | Product `base.*` actions + 409 confirm |
+| `ActionDialog` picker | `orbiteus-web/src/features/command/ActionDialog.test.tsx` | `x-orbiteus-object` record picker |
+| `ActionDialog` | `orbiteus-web/src/features/command/ActionDialog.test.tsx` | ⌘K invokes an action |
+| Playwright hrefs | `orbiteus-web/tests/e2e/screens.spec.ts` | tokens, connectors, sequences, schedules, partners, branding, knowledge render |
 
 ## T19 — SSE
 
 | Test | File | Must prove |
 |------|------|------------|
 | `sse_receives_object_updated_after_patch` | `orbiteus-http/tests/t19_sse.rs` | After PATCH, subscriber gets `event: object.updated` |
+| `sse_object_star_receives_object_updated` | same | Workplace topic `object:*` receives the same event |
 | `sse_hides_object_without_read` | same | User without `read` on the object gets no event |
 | `sse_keepalive_comment_ping` | same | Keep-alive comment `: ping` (20 s in prod; tests use 80 ms) |
+| `queryKeysForObject` / debounce | `orbiteus-web/src/lib/realtime.test.ts` | Maps `base.company` / kernel objects; 2 s debounce |
 
 ## T17 — MCP (PAT)
 
@@ -298,7 +322,7 @@ Remaining of 21: **9 (action missing permission) is T13 `t13_actions`**. |
 | `redis_error_is_fail_open` | `orbiteus-http/src/auth/ratelimit.rs` | Redis I/O error on a bucket does not become 429 |
 | `nested_sensitive_is_stars` | `orbiteus-http/src/objects/validate.rs` | Nested sensitive fields in audit diffs are `***` |
 | `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
-| `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs |
+| `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs; nginx `skipped` unless `X-Forwarded-*` |
 | `not_ready_body_names_redis` | same | 503 body `{ "redis": "down" }` |
 | `ready_503_when_redis_stops_responding` | same | ready 503 when Redis does not PING |
 
@@ -346,6 +370,36 @@ cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
 | Test | File | Must prove |
 |------|------|------------|
 | `pat_shown_once_cookie_only_and_revoke` | `orbiteus-http/tests/t07_pat.rs` | create 201 with `orb_pat_` shown once; list has prefix not secret; PAT `/me` 200; PAT POST `/tokens` 401; revoke then `/me` 401 |
+
+## T42–T49 — Own intelligence and staff agents
+
+| Test | File | Must prove |
+|------|------|------------|
+| Personal create + isolation | `orbiteus-http/tests/t42_personal_agents.rs` | Non-admin `POST /api/v2/agents` 201 `visibility=personal`; other user `GET` 404; `run_as` other user 422 |
+| Allowlist ∩ owner RBAC | same | Personal agent cannot invoke an action the owner cannot |
+| Team share | `orbiteus-http/tests/t43_team_agents.rs` | Role on `shared_roles` sees agent; without role 404 |
+| My agents SPA | `orbiteus-web/src/features/agents/MyAgentsPage.test.tsx` | List + New form page; no canvas copy |
+| Mine runs | `orbiteus-http/tests/t44_my_runs.rs` | `?mine=1` omits others’ personal runs |
+| Eval replay no writes | `orbiteus-http/tests/t45_evals.rs` | Forbidden tool ⇒ fail; DB row count for objects unchanged |
+| Cloud + restricted_egress | `orbiteus-http/tests/t46_egress.rs` | No lab HTTP body contains restricted object; sensitive fields absent |
+| Local still works | same | `egress_class=local` receives non-sensitive fields |
+| Export redaction + tenant | `orbiteus-http/tests/t47_export.rs` | JSONL has no PAT/key; other tenant 404 |
+| Connect egress UX | `orbiteus-web/src/features/admin/AiCredentialsPage.test.tsx` | Egress + MCP URL visible |
+| MCP restricted object | `orbiteus-http/tests/t17_mcp.rs` | `tools/call` search on `restricted_egress` object returns `egress.restricted` |
+| Reject confirm seeds eval | `orbiteus-http/tests/t45_evals.rs` | `POST /action-runs/{id}/reject` creates `from_confirm_reject` case |
+| Worker eval replay | same | `replay_eval_suite` writes a result row (HTTP + worker share it) |
+| My runs + eval-draft SPA | `orbiteus-web/src/features/admin/AgentRunsPage.test.tsx` | Mine query + Mark as eval |
+| My agents e2e | `orbiteus-web/tests/e2e/agents.spec.ts` | List, New form, Console picker |
+
+## T51 — Cache (all layers)
+
+| Test | File | Must prove |
+|------|------|------------|
+| API `no-store` | `orbiteus-http/tests/t03_http.rs` | `GET /api/v2/auth/me` and `GET /api/v2/objects/…` send `Cache-Control: no-store` |
+| Branding short cache | same | `GET /api/v2/branding` allows `max-age=60` (or `no-store` if cookie-bound) |
+| SSE keys | `orbiteus-web/src/lib/realtime.test.ts` | `kernel.agent` / `base.company` / `knowledge.document` hit the query keys the pages use |
+| Redis cache tile | `orbiteus-http/tests/t03_http.rs` | status component `cache` is `ok` when Redis PINGs; `degraded` when it does not |
+| SPA asset headers | `deploy/` or Playwright live | `/assets/*.js` `immutable`; `/` or `index.html` `no-store` |
 
 ## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
 

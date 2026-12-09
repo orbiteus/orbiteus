@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { EmptyState } from "@/components/common/EmptyState";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -15,18 +15,20 @@ export function DataTable<T>({
   rows,
   rowKey,
   empty,
+  onRowClick,
 }: {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
   empty: string;
+  onRowClick?: (row: T) => void;
 }) {
   if (rows.length === 0) return <EmptyState message={empty} />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-200">
-      <Table className="min-w-[36rem]">
+    <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+      <Table className="min-w-[40rem]">
         <TableHeader>
-          <TableRow className="bg-zinc-50">
+          <TableRow className="bg-zinc-50 hover:bg-zinc-50">
             {columns.map((c) => (
               <TableHead key={c.key} className={c.className}>
                 {c.header}
@@ -36,9 +38,27 @@ export function DataTable<T>({
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={rowKey(row)}>
+            <TableRow
+              key={rowKey(row)}
+              className={onRowClick ? "cursor-pointer hover:bg-zinc-50" : undefined}
+              onClick={
+                onRowClick
+                  ? () => {
+                      onRowClick(row);
+                    }
+                  : undefined
+              }
+            >
               {columns.map((c) => (
-                <TableCell key={c.key} className={c.className}>
+                <TableCell
+                  key={c.key}
+                  className={c.className}
+                  onClick={(e: MouseEvent) => {
+                    if ((e.target as HTMLElement).closest("button, a, input, label")) {
+                      e.stopPropagation();
+                    }
+                  }}
+                >
                   {c.cell(row)}
                 </TableCell>
               ))}

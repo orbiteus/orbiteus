@@ -12,6 +12,7 @@ use redis::aio::ConnectionManager;
 use sea_orm::DatabaseConnection;
 use sqlx::PgPool;
 use tokio::time::timeout;
+use uuid::Uuid;
 
 use crate::auth::pat_cache::PatCache;
 use crate::error::ApiError;
@@ -122,6 +123,26 @@ impl AppState {
 }
 
 impl AppState {
+    /// Post-commit object event for workplace SSE (RBAC applied at subscribe).
+    pub async fn notify_object(
+        &self,
+        tenant_id: Uuid,
+        object: &str,
+        record_id: Option<Uuid>,
+        op: &str,
+    ) {
+        let mut redis = self.redis.clone();
+        crate::realtime::fanout_object(
+            &self.realtime,
+            &mut redis,
+            tenant_id,
+            object,
+            record_id,
+            op,
+        )
+        .await;
+    }
+
     /// `SELECT 1` and Redis `PING` with a 1 s budget each.
     pub async fn ready_probe(&self) -> Result<(), ApiError> {
         let db_ok = timeout(

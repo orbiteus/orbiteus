@@ -21,6 +21,7 @@ pub struct Forgot {
 }
 
 /// Always 202.
+#[utoipa::path(post, path = "/api/v2/auth/password/forgot", operation_id = "post_api_v2_auth_password_forgot", tag = "auth", summary = "Forgot password", responses((status = 200, description = "ok")))]
 pub async fn forgot(
     State(state): State<AppState>,
     Json(body): Json<Forgot>,
@@ -124,6 +125,7 @@ pub struct Reset {
 }
 
 /// Consume token.
+#[utoipa::path(post, path = "/api/v2/auth/password/reset", operation_id = "post_api_v2_auth_password_reset", tag = "auth", summary = "Reset password", responses((status = 200, description = "ok")))]
 pub async fn reset(
     State(state): State<AppState>,
     Json(body): Json<Reset>,

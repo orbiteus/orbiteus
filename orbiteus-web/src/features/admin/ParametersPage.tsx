@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/admin/PageHeader";
 import { QueryTable } from "@/components/admin/QueryTable";
+import { WorkplaceToolbar } from "@/components/admin/WorkplaceToolbar";
+import { matchesQuery } from "@/lib/filter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,8 +23,14 @@ export function ParametersPage() {
     queryKey: ["admin", "settings"],
     queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/admin/settings")).json()),
   });
+  const [qtext, setQtext] = useState("");
   const [key, setKey] = useState(KEYS[0]);
   const [value, setValue] = useState("90");
+
+  const rows = useMemo(
+    () => (q.data ?? []).filter((r) => matchesQuery([r.key, JSON.stringify(r.value)], qtext)),
+    [q.data, qtext],
+  );
 
   const save = useMutation({
     mutationFn: async () => {
@@ -44,9 +52,12 @@ export function ParametersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Parameters"
-        description="Tenant keys: audit.retention_days (≥ 30) and mail.reply_to."
+      <PageHeader title="Parameters" />
+      <WorkplaceToolbar
+        query={qtext}
+        onQuery={setQtext}
+        placeholder="Search…"
+        count={q.isLoading ? undefined : rows.length}
       />
       <Card className="max-w-xl space-y-3">
         <div>
@@ -74,6 +85,7 @@ export function ParametersPage() {
       </Card>
       <QueryTable
         query={q}
+        rows={rows}
         empty="No tenant settings stored yet."
         rowKey={(r) => r.key}
         columns={[

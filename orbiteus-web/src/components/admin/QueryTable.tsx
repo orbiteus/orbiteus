@@ -9,11 +9,15 @@ export function QueryTable<T>({
   columns,
   rowKey,
   empty,
+  rows,
+  onRowClick,
 }: {
   query: UseQueryResult<T[]>;
   columns: Column<T>[];
   rowKey: (row: T) => string;
   empty: string;
+  rows?: T[];
+  onRowClick?: (row: T) => void;
 }) {
   if (query.isLoading) {
     return <LoadingState message="Loading…" />;
@@ -29,7 +33,15 @@ export function QueryTable<T>({
       </div>
     );
   }
-  return <DataTable columns={columns} rows={query.data ?? []} rowKey={rowKey} empty={empty} />;
+  return (
+    <DataTable
+      columns={columns}
+      rows={rows ?? query.data ?? []}
+      rowKey={rowKey}
+      empty={empty}
+      onRowClick={onRowClick}
+    />
+  );
 }
 
 export function CatalogNote({ children }: { children: string }) {

@@ -4,9 +4,12 @@
 
 Successful deployments use Orbiteus **beside** ERP: a central surface that
 ingests satellite systems, then lets staff and management work **through
-their own assistants** (MCP/API). Built-in agents run the same tools for
-scheduled analysis (e.g. inbound receipt vs order vs returns vs supplier)
-without becoming a visual workflow canvas. See [47](./47-ai-surface.md).
+their own assistants** (MCP/API) and **personal agents**. Built-in agents
+run the same tools for scheduled grind without becoming a visual workflow
+canvas. The firm **owns** the intelligence (objects, knowledge, evals,
+choice of model host) and may still **rent** frontier tokens for the
+hardest slice. See [47](./47-ai-surface.md),
+[48](./48-own-intelligence-and-staff-agents.md).
 
 Screens (CRM-like lists, kanban) remain available **when the business wants
 them**. They are not the product identity.
@@ -36,8 +39,9 @@ AI — asystent schodzi do ERP z uprawnieniami i audytem. Ekrany tam, gdzie ERP
 nie wystarcza.
 
 **EN (site):** Orbiteus sits beside your ERP: one operational layer for
-unified data, governed actions, and AI (MCP). Build screens only where you
-need them.
+unified data, governed actions, and AI (MCP). Every employee can attach
+their assistant or build a personal agent. You own the data and evals;
+you choose where the model runs. Build screens only where you need them.
 
 **Stack headline:** development engine on **Axum + SeaORM + Vite / React** (CalTraining SPA).
 **TLS:** hybrid post-quantum key exchange (`X25519MLKEM768`) on public HTTPS.

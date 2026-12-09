@@ -1,14 +1,50 @@
-import { DASHBOARD_ITEM, SYSTEM_NAV } from "./nav";
+import { DASHBOARD_ITEM, NAV_HREFS, SYSTEM_NAV, navHrefActive } from "./nav";
 
 describe("SYSTEM nav IA", () => {
-  it("has AI, Settings, Technical with 1.x labels", () => {
+  it("matches 1.x Settings and Technical, keeping the 2.0 AI section", () => {
     expect(DASHBOARD_ITEM.href).toBe("/");
     const labels = SYSTEM_NAV.children.map((c) => c.label);
     expect(labels).toEqual(["AI", "Settings", "Technical"]);
     const hrefs = SYSTEM_NAV.children.flatMap((c) => c.items.map((i) => i.href));
-    expect(hrefs).toContain("/admin/users");
-    expect(hrefs).toContain("/admin/system");
-    expect(hrefs).toContain("/assistant");
-    expect(hrefs).toContain("/admin/partners");
+    expect(hrefs).toEqual([
+      "/admin/ai",
+      "/assistant",
+      "/agents",
+      "/agents/runs",
+      "/agents/confirms",
+      "/admin/evals",
+      "/admin/users",
+      "/admin/roles",
+      "/admin/access",
+      "/admin/mail",
+      "/admin/webhooks",
+      "/admin/modules",
+      "/admin/tokens",
+      "/admin/connectors",
+      "/admin/partners",
+      "/admin/branding",
+      "/admin/system",
+      "/admin/attachments",
+      "/admin/objects",
+      "/admin/rules",
+      "/admin/parameters",
+      "/admin/audit",
+      "/settings/languages",
+      "/admin/sequences",
+      "/admin/schedules",
+      "/knowledge",
+    ]);
+    expect(hrefs).not.toContain("/inbound");
+    expect(new Set(NAV_HREFS).size).toBe(NAV_HREFS.length);
+  });
+
+  it("highlights only the longest matching rail href", () => {
+    expect(navHrefActive("/agents/runs", "/agents")).toBe(false);
+    expect(navHrefActive("/agents/runs", "/agents/runs")).toBe(true);
+    expect(navHrefActive("/agents/confirms", "/agents")).toBe(false);
+    expect(navHrefActive("/agents/night", "/agents")).toBe(true);
+    expect(navHrefActive("/admin/users/abc", "/admin/users")).toBe(true);
+    expect(navHrefActive("/", "/")).toBe(true);
+    expect(navHrefActive("/agents", "/")).toBe(false);
   });
 });

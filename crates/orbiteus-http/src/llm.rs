@@ -13,6 +13,12 @@ pub struct LlmCred {
     pub api_key: Option<String>,
     /// Model id.
     pub model: String,
+    /// `local` | `private` | `cloud`.
+    pub egress_class: String,
+    /// Strip `sensitive` field values from tool results.
+    pub redact_sensitive: bool,
+    /// Truncate tool JSON before the lab HTTP body.
+    pub max_tool_result_bytes: i32,
 }
 
 /// One chat / tool message.
@@ -120,17 +126,19 @@ async fn complete_openai(
         "messages": openai_messages(messages),
     });
     if !tools.is_empty() {
-        body["tools"] = json!(tools
-            .iter()
-            .map(|t| json!({
-                "type": "function",
-                "function": {
-                    "name": t.name,
-                    "description": t.description,
-                    "parameters": t.parameters,
-                }
-            }))
-            .collect::<Vec<_>>());
+        body["tools"] = json!(
+            tools
+                .iter()
+                .map(|t| json!({
+                    "type": "function",
+                    "function": {
+                        "name": t.name,
+                        "description": t.description,
+                        "parameters": t.parameters,
+                    }
+                }))
+                .collect::<Vec<_>>()
+        );
         body["tool_choice"] = json!("auto");
     }
     let mut req = http.post(&url).json(&body);
@@ -168,14 +176,16 @@ async fn complete_anthropic(
         body["system"] = json!(s);
     }
     if !tools.is_empty() {
-        body["tools"] = json!(tools
-            .iter()
-            .map(|t| json!({
-                "name": t.name,
-                "description": t.description,
-                "input_schema": t.parameters,
-            }))
-            .collect::<Vec<_>>());
+        body["tools"] = json!(
+            tools
+                .iter()
+                .map(|t| json!({
+                    "name": t.name,
+                    "description": t.description,
+                    "input_schema": t.parameters,
+                }))
+                .collect::<Vec<_>>()
+        );
     }
     let mut req = http
         .post(&url)
@@ -228,15 +238,16 @@ fn openai_messages(messages: &[ChatMessage]) -> Vec<Value> {
                 }
             } else if !m.tool_calls.is_empty() {
                 o["content"] = json!(m.content.clone().unwrap_or_default());
-                o["tool_calls"] = json!(m
-                    .tool_calls
-                    .iter()
-                    .map(|t| json!({
-                        "id": t.id,
-                        "type": "function",
-                        "function": { "name": t.name, "arguments": t.arguments }
-                    }))
-                    .collect::<Vec<_>>());
+                o["tool_calls"] = json!(
+                    m.tool_calls
+                        .iter()
+                        .map(|t| json!({
+                            "id": t.id,
+                            "type": "function",
+                            "function": { "name": t.name, "arguments": t.arguments }
+                        }))
+                        .collect::<Vec<_>>()
+                );
             } else {
                 o["content"] = json!(m.content.clone().unwrap_or_default());
             }

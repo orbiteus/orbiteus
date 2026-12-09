@@ -544,11 +544,11 @@ async fn reader_rbac_and_collection_role_copy() {
     let tenant = seed_tenant(&pool).await;
     let editor = seed_user(&pool, tenant, &["knowledge.editor"]).await;
     let reader = seed_user(&pool, tenant, &["knowledge.reader"]).await;
-    let clerk = seed_user(&pool, tenant, &["knowledge.reader", "inbound.clerk"]).await;
+    let clerk = seed_user(&pool, tenant, &["knowledge.reader", "kernel.admin"]).await;
     let app = router(st.clone());
     let (ec, et, app) = login(app, &editor).await;
     let (cid, etag, app) =
-        create_collection(app, &ec, &et, "secret", "roles", json!(["inbound.clerk"])).await;
+        create_collection(app, &ec, &et, "secret", "roles", json!(["kernel.admin"])).await;
     let (st_u, j, app) = upload(
         app,
         &ec,
@@ -613,7 +613,7 @@ async fn reader_rbac_and_collection_role_copy() {
                     .header(header::IF_MATCH, &etag)
                     .body(Body::from(
                         serde_json::to_vec(&json!({
-                            "allowed_roles": ["inbound.clerk", "knowledge.reader"]
+                            "allowed_roles": ["kernel.admin", "knowledge.reader"]
                         }))
                         .expect("j"),
                     ))

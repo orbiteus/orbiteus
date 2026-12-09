@@ -186,10 +186,8 @@ fn cookie_named(res: &axum::http::Response<Body>, name: &str) -> Option<String> 
 }
 
 fn query_param(url: &str, key: &str) -> Option<String> {
-    url.split(['?', '&']).find_map(|p| {
-        p.strip_prefix(&format!("{key}="))
-            .map(|s| percent_decode(s))
-    })
+    url.split(['?', '&'])
+        .find_map(|p| p.strip_prefix(&format!("{key}=")).map(percent_decode))
 }
 
 fn percent_decode(s: &str) -> String {
@@ -287,7 +285,7 @@ async fn oidc_jit_creates_user_with_default_roles() {
     let pool = st.sqlx.clone();
     seed_tenant(&pool, &slug).await;
     let app = router(st);
-    let (oidc, loc, app) = start(app, "/inbound", &nonce).await;
+    let (oidc, loc, app) = start(app, "/admin/users", &nonce).await;
     let state_q = query_param(&loc, "state").expect("state");
     let code = format!("jit{}", new_id().as_simple());
     let email = format!("{code}@acme.test");
@@ -298,7 +296,7 @@ async fn oidc_jit_creates_user_with_default_roles() {
         .get(header::LOCATION)
         .and_then(|v| v.to_str().ok())
         .unwrap_or("");
-    assert_eq!(loc, "/inbound");
+    assert_eq!(loc, "/admin/users");
     assert!(cookie_named(&res, "orb_at").is_some());
     let n: i64 = sqlx::query_scalar("SELECT count(*) FROM kernel_users WHERE email = $1")
         .bind(&email)

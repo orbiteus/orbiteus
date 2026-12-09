@@ -294,6 +294,67 @@ async fn sse_receives_object_updated_after_patch() {
 }
 
 #[tokio::test]
+async fn sse_object_star_receives_object_updated() {
+    let state = state_with().await;
+    let pool = state.sqlx.clone();
+    let clerk = seed_user(&pool, Some("okmod.clerk")).await;
+    let app = router(state);
+    let (cookies, csrf, app) = login(app, &clerk.email).await;
+
+    let res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v2/objects/okmod/item")
+                .header(header::COOKIE, &cookies)
+                .header("x-csrf-token", &csrf)
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&json!({ "number": "SSE-STAR" })).expect("json"),
+                ))
+                .expect("req"),
+        )
+        .await
+        .expect("create");
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let created: serde_json::Value = serde_json::from_slice(
+        &axum::body::to_bytes(res.into_body(), 1_000_000)
+            .await
+            .expect("b"),
+    )
+    .expect("json");
+    let id = created["id"].as_str().expect("id");
+    let etag = created["etag"].as_str().expect("etag");
+
+    let (sse_res, app) = open_sse(app, &cookies, "object:*").await;
+    assert_eq!(sse_res.status(), StatusCode::OK);
+    let mut body = sse_res.into_body();
+
+    let patch = app
+        .oneshot(
+            Request::builder()
+                .method("PATCH")
+                .uri(format!("/api/v2/objects/okmod/item/{id}"))
+                .header(header::COOKIE, &cookies)
+                .header("x-csrf-token", &csrf)
+                .header(header::CONTENT_TYPE, "application/json")
+                .header(header::IF_MATCH, etag)
+                .body(Body::from(
+                    serde_json::to_vec(&json!({ "number": "SSE-STAR-2" })).expect("json"),
+                ))
+                .expect("req"),
+        )
+        .await
+        .expect("patch");
+    assert_eq!(patch.status(), StatusCode::OK, "patch");
+
+    let buf = read_until(&mut body, "object.updated", Duration::from_secs(3)).await;
+    assert!(buf.contains("event: object.updated"), "{buf}");
+    assert!(buf.contains("okmod.item"), "{buf}");
+}
+
+#[tokio::test]
 async fn sse_hides_object_without_read() {
     let state = state_with().await;
     let pool = state.sqlx.clone();

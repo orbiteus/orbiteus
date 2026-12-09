@@ -4,6 +4,7 @@ use std::time::Instant;
 
 use axum::Json;
 use axum::extract::State;
+use axum::http::HeaderMap;
 use redis::aio::ConnectionManager;
 use serde::Serialize;
 use sqlx::PgPool;
@@ -68,6 +69,30 @@ fn tile(
         status,
         message: message.into(),
         latency_ms,
+    }
+}
+
+fn nginx_tile(headers: &HeaderMap) -> Component {
+    let proxied = headers.get("x-forwarded-for").is_some()
+        || headers.get("x-forwarded-proto").is_some();
+    if proxied {
+        tile(
+            "nginx",
+            "nginx",
+            "infra",
+            "ok",
+            "Reverse proxy · X-Forwarded-* present",
+            None,
+        )
+    } else {
+        tile(
+            "nginx",
+            "nginx",
+            "infra",
+            "skipped",
+            "Direct kernel listener (no reverse proxy detected)",
+            None,
+        )
     }
 }
 
@@ -163,7 +188,11 @@ async fn probe_redis(redis: &ConnectionManager) -> (Component, Component) {
 }
 
 /// Engine tiles: rust/axum/seaorm/sqlx/postgres/redis/vite. Never Python or Next.js.
-pub async fn system_status(State(state): State<AppState>) -> Result<Json<StatusBody>, ApiError> {
+#[utoipa::path(get, path = "/api/v2/system/status", operation_id = "get_api_v2_system_status", tag = "system", summary = "System status", responses((status = 200, description = "ok")))]
+pub async fn system_status(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<StatusBody>, ApiError> {
     let (pg, pgvector, cache) = probe_postgres(&state.sqlx).await;
     let (redis_tile, event_bus) = probe_redis(&state.redis).await;
     let overall = if pg.status == "ok" && redis_tile.status == "ok" {
@@ -490,14 +519,7 @@ pub async fn system_status(State(state): State<AppState>) -> Result<Json<StatusB
             format!("orbiteusd scheduler · {n_schedules} job(s) in TOML"),
             None,
         ),
-        tile(
-            "nginx",
-            "nginx",
-            "infra",
-            "skipped",
-            "Direct kernel listener (no reverse proxy detected)",
-            None,
-        ),
+        nginx_tile(&headers),
         tile(
             "docker",
             "Docker Compose",

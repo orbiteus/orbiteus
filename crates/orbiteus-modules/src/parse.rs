@@ -150,8 +150,8 @@ mod needs_llm_parse {
 
     #[test]
     fn fixture_ping_sets_needs_llm() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/valid/okmod/actions.toml");
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/valid/okmod/actions.toml");
         let file: ActionsFile = read_toml(&path).expect("toml");
         let ping = file
             .action

@@ -24,6 +24,7 @@ pub struct EnrollOut {
 }
 
 /// `POST /api/v2/auth/totp/enroll`.
+#[utoipa::path(post, path = "/api/v2/auth/totp/enroll", operation_id = "post_api_v2_auth_totp_enroll", tag = "auth", summary = "TOTP enroll", responses((status = 200, description = "ok")))]
 pub async fn enroll(
     State(state): State<AppState>,
     user: AuthUser,
@@ -67,6 +68,7 @@ pub struct ConfirmOut {
 }
 
 /// `POST /api/v2/auth/totp/confirm`.
+#[utoipa::path(post, path = "/api/v2/auth/totp/confirm", operation_id = "post_api_v2_auth_totp_confirm", tag = "auth", summary = "TOTP confirm", responses((status = 200, description = "ok")))]
 pub async fn confirm(
     State(state): State<AppState>,
     user: AuthUser,
@@ -143,6 +145,7 @@ pub struct DisableBody {
 }
 
 /// `POST /api/v2/auth/totp/disable`.
+#[utoipa::path(post, path = "/api/v2/auth/totp/disable", operation_id = "post_api_v2_auth_totp_disable", tag = "auth", summary = "TOTP disable", responses((status = 200, description = "ok")))]
 pub async fn disable(
     State(state): State<AppState>,
     user: AuthUser,

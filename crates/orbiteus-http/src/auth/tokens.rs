@@ -41,6 +41,7 @@ pub struct Listed {
 }
 
 /// `POST /api/v2/auth/tokens`.
+#[utoipa::path(post, path = "/api/v2/auth/tokens", operation_id = "post_api_v2_auth_tokens", tag = "auth", summary = "Create PAT", responses((status = 200, description = "ok")))]
 pub async fn create_token(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,
@@ -82,6 +83,7 @@ pub async fn create_token(
 }
 
 /// `GET /api/v2/auth/tokens`.
+#[utoipa::path(get, path = "/api/v2/auth/tokens", operation_id = "get_api_v2_auth_tokens", tag = "auth", summary = "List PATs", responses((status = 200, description = "ok")))]
 pub async fn list_tokens(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,
@@ -137,6 +139,7 @@ pub async fn list_tokens(
 }
 
 /// `DELETE /api/v2/auth/tokens/{id}`.
+#[utoipa::path(delete, path = "/api/v2/auth/tokens/{id}", operation_id = "delete_api_v2_auth_tokens_id", tag = "auth", summary = "Revoke PAT", responses((status = 200, description = "ok")))]
 pub async fn revoke_token(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,

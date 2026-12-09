@@ -286,11 +286,11 @@ mod tests {
     use super::*;
     use crate::types::ObjectModel;
 
-    fn inbound_models() -> Vec<ObjectModel> {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../modules/inbound/model");
+    fn product_models() -> Vec<ObjectModel> {
+        let dir =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../modules/base/model");
         let mut out = Vec::new();
-        for name in ["supplier.toml", "delivery.toml", "shortage.toml"] {
+        for name in ["company.toml", "partner.toml"] {
             let t = std::fs::read_to_string(dir.join(name)).expect("toml");
             out.push(toml::from_str(&t).expect("parse"));
         }
@@ -298,31 +298,23 @@ mod tests {
     }
 
     #[test]
-    fn inbound_create_matches_golden() {
+    fn base_create_sql_has_search_indexes() {
         let mut sql = String::from("CREATE EXTENSION IF NOT EXISTS pg_trgm;\n\n");
-        for m in inbound_models() {
-            sql.push_str(&create_table_sql("inbound", &m).expect("sql"));
+        for m in product_models() {
+            sql.push_str(&create_table_sql("base", &m).expect("sql"));
             sql.push('\n');
         }
-        let golden = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/golden/inbound_make_migration.sql");
-        if !golden.exists() {
-            std::fs::create_dir_all(golden.parent().unwrap()).ok();
-            std::fs::write(&golden, &sql).expect("write golden");
-        }
-        let expected = std::fs::read_to_string(&golden).expect("read");
-        assert_eq!(sql, expected);
-        assert!(sql.contains("CREATE INDEX ON m_inbound_supplier (tenant_id, name);"));
-        assert!(sql.contains("CREATE INDEX ON m_inbound_supplier (tenant_id, email);"));
-        assert!(sql.contains("CREATE INDEX ON m_inbound_shortage (tenant_id, sku);"));
+        assert!(sql.contains("CREATE TABLE m_base_company"));
+        assert!(sql.contains("CREATE INDEX ON m_base_company (tenant_id, name);"));
+        assert!(sql.contains("CREATE TABLE m_base_partner"));
     }
 
     #[test]
     fn add_field_is_add_column_only() {
-        let models = inbound_models();
+        let models = product_models();
         let mut cat = BTreeMap::new();
         for m in &models {
-            let t = table_name("inbound", &m.object);
+            let t = table_name("base", &m.object);
             let mut cols: Vec<CatalogColumn> = SYSTEM
                 .iter()
                 .map(|n| CatalogColumn {
@@ -356,7 +348,7 @@ mod tests {
             sequence: None,
             portal_visible: false,
         });
-        let plan = plan("inbound", &extra, &cat).expect("plan");
+        let plan = plan("base", &extra, &cat).expect("plan");
         assert!(plan.sql.contains("ADD COLUMN notes text"), "{}", plan.sql);
         assert!(!plan.sql.contains("CREATE TABLE"), "{}", plan.sql);
         assert!(plan.warnings.is_empty());
@@ -364,10 +356,10 @@ mod tests {
 
     #[test]
     fn remove_field_warns_no_drop_sql() {
-        let models = inbound_models();
+        let models = product_models();
         let mut cat = BTreeMap::new();
         for m in &models {
-            let t = table_name("inbound", &m.object);
+            let t = table_name("base", &m.object);
             let mut cols: Vec<_> = SYSTEM
                 .iter()
                 .map(|n| CatalogColumn {
@@ -387,17 +379,17 @@ mod tests {
             });
             cat.insert(t, cols);
         }
-        let plan = plan("inbound", &models, &cat).expect("plan");
+        let plan = plan("base", &models, &cat).expect("plan");
         assert!(!plan.sql.to_ascii_uppercase().contains("DROP COLUMN"));
         assert!(plan.warnings.iter().any(|w| w.contains("gone")));
     }
 
     #[test]
     fn matching_catalog_is_empty() {
-        let models = inbound_models();
+        let models = product_models();
         let mut cat = BTreeMap::new();
         for m in &models {
-            let t = table_name("inbound", &m.object);
+            let t = table_name("base", &m.object);
             let mut cols: Vec<_> = SYSTEM
                 .iter()
                 .map(|n| CatalogColumn {
@@ -413,7 +405,7 @@ mod tests {
             }
             cat.insert(t, cols);
         }
-        let plan = plan("inbound", &models, &cat).expect("plan");
+        let plan = plan("base", &models, &cat).expect("plan");
         assert!(plan.sql.trim().is_empty(), "{}", plan.sql);
     }
 }

@@ -1,203 +1,295 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { QueryTable } from "@/components/admin/QueryTable";
+import { RecordFormShell } from "@/components/admin/RecordFormShell";
+import { SharePanel } from "@/features/admin/SharePanel";
+import { WorkplaceToolbar } from "@/components/admin/WorkplaceToolbar";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { matchesQuery } from "@/lib/filter";
 import { apiFetch } from "@/lib/http";
-import { asItems } from "@/lib/json";
+import { asItems, asRecord } from "@/lib/json";
 
-type Company = {
+export type Company = {
   id: string;
   name?: string;
   tax_id?: string;
   country?: string;
   currency?: string;
+  email?: string;
+  city?: string;
+  follow_up?: boolean;
+  follow_up_note?: string;
+  active?: boolean;
 };
+
+const emptyForm = (): Omit<Company, "id"> => ({
+  name: "",
+  tax_id: "",
+  country: "",
+  currency: "PLN",
+  email: "",
+  city: "",
+  follow_up: false,
+  follow_up_note: "",
+});
 
 export function CompaniesPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [name, setName] = useState("");
-  const [taxId, setTaxId] = useState("");
-  const [country, setCountry] = useState("PL");
-  const [currency, setCurrency] = useState("PLN");
-  const [selected, setSelected] = useState<Company | null>(null);
+  const nav = useNavigate();
+  const [qtext, setQtext] = useState("");
 
   const q = useQuery({
     queryKey: ["base", "company", "list"],
     queryFn: async () => {
       const r = await apiFetch("/api/v2/objects/base/company");
       if (r.status === 404) return [] as Company[];
-      if (!r.ok) throw new Error("Could not load companies");
+      if (!r.ok) throw new Error(t("ui.couldNotLoad"));
       return asItems<Company>(await r.json());
     },
   });
 
-  const create = useMutation({
-    mutationFn: async () => {
-      const r = await apiFetch("/api/v2/objects/base/company", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          tax_id: taxId || undefined,
-          country: country || undefined,
-          currency: currency || undefined,
-        }),
-      });
-      if (!r.ok) throw new Error("create failed");
-      return r.json() as Promise<Company>;
-    },
-    onSuccess: (row) => {
-      setName("");
-      setTaxId("");
-      toast.success("Company created");
-      setSelected(row);
-      void qc.invalidateQueries({ queryKey: ["base", "company", "list"] });
-    },
-    onError: () => toast.error("Could not create company"),
-  });
-
-  const save = useMutation({
-    mutationFn: async () => {
-      if (!selected) return;
-      const r = await apiFetch(`/api/v2/objects/base/company/${selected.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          name: selected.name,
-          tax_id: selected.tax_id || null,
-          country: selected.country || null,
-          currency: selected.currency || null,
-        }),
-      });
-      if (!r.ok) throw new Error("patch failed");
-    },
-    onSuccess: () => {
-      toast.success("Company saved");
-      void qc.invalidateQueries({ queryKey: ["base", "company", "list"] });
-    },
-    onError: () => toast.error("Could not save company"),
-  });
+  const rows = useMemo(
+    () =>
+      (q.data ?? []).filter((r) => matchesQuery([r.name, r.tax_id, r.country, r.city, r.email], qtext)),
+    [q.data, qtext],
+  );
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const r = await apiFetch(`/api/v2/objects/base/company/${id}`, { method: "DELETE" });
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
-    onSuccess: (_, id) => {
-      if (selected?.id === id) setSelected(null);
-      toast.success("Company deleted");
+    onSuccess: () => {
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["base", "company", "list"] });
     },
-    onError: () => toast.error("Could not delete company"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("dash.companies")} description="Legal entities of this tenant (base.company)." />
-      <Card className="max-w-xl space-y-3">
-        <p className="text-sm font-medium">Create</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Label htmlFor="co-name">Name</Label>
-            <Input id="co-name" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div>
-            <Label htmlFor="co-tax">Tax ID</Label>
-            <Input id="co-tax" value={taxId} onChange={(e) => setTaxId(e.target.value)} />
-          </div>
-          <div>
-            <Label htmlFor="co-cc">Country</Label>
-            <Input id="co-cc" maxLength={2} value={country} onChange={(e) => setCountry(e.target.value)} />
-          </div>
-          <div>
-            <Label htmlFor="co-cur">Currency</Label>
-            <Input id="co-cur" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value)} />
-          </div>
-        </div>
-        {create.isError ? (
-          <p role="alert" className="text-sm text-red-600">
-            Could not create company
-          </p>
-        ) : null}
-        <Button type="button" disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}>
-          {t("create")}
+    <div>
+      <PageHeader title={t("dash.companies")} />
+      <WorkplaceToolbar
+        query={qtext}
+        onQuery={setQtext}
+        placeholder={t("ui.search")}
+        count={q.isLoading ? undefined : rows.length}
+      >
+        <Button asChild>
+          <Link to="/admin/companies/new">
+            <Plus className="h-4 w-4" />
+            {t("ui.new")}
+          </Link>
         </Button>
-      </Card>
-      <div className="grid gap-8 lg:grid-cols-2">
-        <QueryTable
-          query={q}
-          empty={t("empty")}
-          rowKey={(r) => r.id}
-          columns={[
-            {
-              key: "name",
-              header: "Name",
-              cell: (r) => (
-                <button className="underline" type="button" onClick={() => setSelected(r)}>
-                  {r.name ?? "—"}
-                </button>
-              ),
-            },
-            { key: "tax", header: "Tax ID", cell: (r) => r.tax_id ?? "—" },
-            { key: "cc", header: "Country", cell: (r) => r.country ?? "—" },
-            { key: "cur", header: "Currency", cell: (r) => r.currency ?? "—" },
-            {
-              key: "del",
-              header: "",
-              cell: (r) => <ConfirmDelete onConfirm={() => remove.mutate(r.id)} />,
-            },
-          ]}
-        />
-        {selected ? (
-          <Card className="space-y-3">
-            <p className="text-sm font-medium">Edit company</p>
-            <Label htmlFor="ec-name">Name</Label>
-            <Input
-              id="ec-name"
-              value={selected.name ?? ""}
-              onChange={(e) => setSelected({ ...selected, name: e.target.value })}
-            />
-            <Label htmlFor="ec-tax">Tax ID</Label>
-            <Input
-              id="ec-tax"
-              value={selected.tax_id ?? ""}
-              onChange={(e) => setSelected({ ...selected, tax_id: e.target.value })}
-            />
-            <Label htmlFor="ec-cc">Country</Label>
-            <Input
-              id="ec-cc"
-              maxLength={2}
-              value={selected.country ?? ""}
-              onChange={(e) => setSelected({ ...selected, country: e.target.value })}
-            />
-            <Label htmlFor="ec-cur">Currency</Label>
-            <Input
-              id="ec-cur"
-              maxLength={3}
-              value={selected.currency ?? ""}
-              onChange={(e) => setSelected({ ...selected, currency: e.target.value })}
-            />
-            {save.isError ? (
-              <p role="alert" className="text-sm text-red-600">
-                Could not save company
-              </p>
-            ) : null}
-            <div className="flex gap-2">
-              <Button type="button" disabled={save.isPending} onClick={() => save.mutate()}>
-                {t("save")}
-              </Button>
-              <ConfirmDelete onConfirm={() => remove.mutate(selected.id)} />
-            </div>
-          </Card>
-        ) : null}
-      </div>
+      </WorkplaceToolbar>
+      <QueryTable
+        query={q}
+        rows={rows}
+        empty={t("empty")}
+        rowKey={(r) => r.id}
+        onRowClick={(r) => nav(`/admin/companies/${r.id}`)}
+        columns={[
+          { key: "name", header: t("ui.name"), cell: (r) => <span className="font-medium">{r.name ?? "—"}</span> },
+          { key: "tax", header: t("ui.vat"), cell: (r) => r.tax_id ?? "—" },
+          { key: "city", header: t("ui.city"), cell: (r) => r.city ?? "—" },
+          { key: "cc", header: t("ui.country"), cell: (r) => r.country ?? "—" },
+          { key: "email", header: t("ui.email"), cell: (r) => r.email ?? "—" },
+          {
+            key: "fu",
+            header: t("ui.followUp"),
+            cell: (r) => (r.follow_up ? t("ui.active") : "—"),
+          },
+          {
+            key: "del",
+            header: "",
+            className: "w-16",
+            cell: (r) => <ConfirmDelete onConfirm={() => remove.mutate(r.id)} />,
+          },
+        ]}
+      />
     </div>
+  );
+}
+
+export function CompanyFormPage() {
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const isNew = !id || id === "new";
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [form, setForm] = useState(emptyForm());
+
+  const loaded = useQuery({
+    queryKey: ["base", "company", id],
+    enabled: !isNew,
+    queryFn: async () => {
+      const r = await apiFetch(`/api/v2/objects/base/company/${id}`);
+      if (!r.ok) throw new Error(t("ui.couldNotLoad"));
+      return asRecord(await r.json()) as Company;
+    },
+  });
+
+  useEffect(() => {
+    if (!loaded.data) return;
+    setForm({
+      name: loaded.data.name ?? "",
+      tax_id: loaded.data.tax_id ?? "",
+      country: loaded.data.country ?? "",
+      currency: loaded.data.currency ?? "PLN",
+      email: loaded.data.email ?? "",
+      city: loaded.data.city ?? "",
+      follow_up: loaded.data.follow_up === true,
+      follow_up_note: loaded.data.follow_up_note ?? "",
+    });
+  }, [loaded.data]);
+
+  const body = () => ({
+    name: form.name,
+    tax_id: form.tax_id || null,
+    country: form.country || null,
+    currency: form.currency || null,
+    email: form.email || null,
+    city: form.city || null,
+    follow_up: form.follow_up === true,
+    follow_up_note: form.follow_up_note || null,
+  });
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!isNew && id) {
+        const r = await apiFetch(`/api/v2/objects/base/company/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(body()),
+        });
+        if (!r.ok) throw new Error("patch failed");
+        return;
+      }
+      const r = await apiFetch("/api/v2/objects/base/company", {
+        method: "POST",
+        body: JSON.stringify(body()),
+      });
+      if (!r.ok) throw new Error("create failed");
+    },
+    onSuccess: () => {
+      toast.success(t("ui.saved"));
+      void qc.invalidateQueries({ queryKey: ["base", "company"] });
+      nav("/admin/companies");
+    },
+    onError: () => toast.error(t("ui.couldNotSave")),
+  });
+
+  const remove = useMutation({
+    mutationFn: async () => {
+      if (!id) return;
+      const r = await apiFetch(`/api/v2/objects/base/company/${id}`, { method: "DELETE" });
+      if (!r.ok && r.status !== 204) throw new Error("delete failed");
+    },
+    onSuccess: () => {
+      toast.success(t("ui.deleted"));
+      void qc.invalidateQueries({ queryKey: ["base", "company"] });
+      nav("/admin/companies");
+    },
+    onError: () => toast.error(t("ui.couldNotDelete")),
+  });
+
+  return (
+    <RecordFormShell
+      title={isNew ? t("ui.createRecord", { label: t("dash.companies") }) : t("ui.editRecord", { label: t("dash.companies") })}
+      backHref="/admin/companies"
+    >
+      <form
+        className="grid gap-4 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (form.name?.trim()) save.mutate();
+        }}
+      >
+        <div className="sm:col-span-2">
+          <Label htmlFor="co-name">{t("ui.name")}</Label>
+          <Input
+            id="co-name"
+            value={form.name ?? ""}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="co-tax">{t("ui.vat")}</Label>
+          <Input
+            id="co-tax"
+            value={form.tax_id ?? ""}
+            onChange={(e) => setForm({ ...form, tax_id: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="co-city">{t("ui.city")}</Label>
+          <Input
+            id="co-city"
+            value={form.city ?? ""}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="co-cc">{t("ui.country")}</Label>
+          <Input
+            id="co-cc"
+            maxLength={2}
+            value={form.country ?? ""}
+            onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="co-cur">{t("ui.currency")}</Label>
+          <Input
+            id="co-cur"
+            maxLength={3}
+            value={form.currency ?? ""}
+            onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="co-email">{t("ui.email")}</Label>
+          <Input
+            id="co-email"
+            type="email"
+            value={form.email ?? ""}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </div>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={form.follow_up === true}
+            onChange={(e) => setForm({ ...form, follow_up: e.target.checked })}
+          />
+          {t("ui.followUp")}
+        </label>
+        <div className="sm:col-span-2">
+          <Label htmlFor="co-note">{t("ui.followUpNote")}</Label>
+          <Input
+            id="co-note"
+            value={form.follow_up_note ?? ""}
+            onChange={(e) => setForm({ ...form, follow_up_note: e.target.value })}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button type="submit" disabled={!form.name?.trim() || save.isPending}>
+            {t("save")}
+          </Button>
+          {!isNew ? <ConfirmDelete onConfirm={() => remove.mutate()} /> : null}
+        </div>
+        {!isNew && id ? <SharePanel object="base.company" recordId={id} /> : null}
+      </form>
+    </RecordFormShell>
   );
 }

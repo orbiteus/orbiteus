@@ -27,6 +27,7 @@ pub struct UserOut {
     language: String,
     timezone: String,
     roles: Vec<String>,
+    companies: Vec<Uuid>,
     totp_enabled: bool,
     sso_only: bool,
     last_login_at: Option<String>,
@@ -68,7 +69,13 @@ pub struct RolesBody {
     roles: Vec<String>,
 }
 
+#[derive(Deserialize)]
+pub struct CompaniesBody {
+    companies: Vec<Uuid>,
+}
+
 /// `GET /api/v2/admin/users`.
+#[utoipa::path(get, path = "/api/v2/admin/users", operation_id = "get_api_v2_admin_users", tag = "admin", summary = "List users", responses((status = 200, description = "ok")))]
 pub async fn list_users(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -87,6 +94,7 @@ pub async fn list_users(
 }
 
 /// `GET /api/v2/admin/users/{id}`.
+#[utoipa::path(get, path = "/api/v2/admin/users/{id}", operation_id = "get_api_v2_admin_users_id", tag = "admin", summary = "Get user", responses((status = 200, description = "ok")))]
 pub async fn get_user(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -97,6 +105,7 @@ pub async fn get_user(
 }
 
 /// `POST /api/v2/admin/users`.
+#[utoipa::path(post, path = "/api/v2/admin/users", operation_id = "post_api_v2_admin_users", tag = "admin", summary = "Create user", responses((status = 200, description = "ok")))]
 pub async fn create_user(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
@@ -174,6 +183,9 @@ pub async fn create_user(
     )
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(admin.principal.tenant_id, "kernel.user", Some(id), "create")
+        .await;
     Ok((
         StatusCode::CREATED,
         Json(load_user(&state, admin.principal.tenant_id, id).await?),
@@ -181,6 +193,7 @@ pub async fn create_user(
 }
 
 /// `PATCH /api/v2/admin/users/{id}`.
+#[utoipa::path(patch, path = "/api/v2/admin/users/{id}", operation_id = "patch_api_v2_admin_users_id", tag = "admin", summary = "Patch user", responses((status = 200, description = "ok")))]
 pub async fn patch_user(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
@@ -276,6 +289,9 @@ pub async fn patch_user(
     )
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(admin.principal.tenant_id, "kernel.user", Some(id), "update")
+        .await;
     Ok(user_with_etag(
         load_user(&state, admin.principal.tenant_id, id).await?,
     ))
@@ -299,6 +315,7 @@ fn user_with_etag(out: UserOut) -> impl IntoResponse {
 }
 
 /// `PUT /api/v2/admin/users/{id}/roles`.
+#[utoipa::path(put, path = "/api/v2/admin/users/{id}/roles", operation_id = "put_api_v2_admin_users_id_roles", tag = "admin", summary = "Replace roles", responses((status = 200, description = "ok")))]
 pub async fn put_roles(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
@@ -320,9 +337,72 @@ pub async fn put_roles(
         .invalidate(admin.principal.tenant_id, id)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(admin.principal.tenant_id, "kernel.user", Some(id), "update")
+        .await;
     load_user(&state, admin.principal.tenant_id, id)
         .await
         .map(Json)
+}
+
+/// `PUT /api/v2/admin/users/{id}/companies`.
+#[utoipa::path(put, path = "/api/v2/admin/users/{id}/companies", operation_id = "put_api_v2_admin_users_id_companies", tag = "admin", summary = "Replace companies", responses((status = 200, description = "ok")))]
+pub async fn put_companies(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<Uuid>,
+    Json(body): Json<CompaniesBody>,
+) -> Result<Json<UserOut>, ApiError> {
+    let _ = load_user(&state, admin.principal.tenant_id, id).await?;
+    for company_id in &body.companies {
+        let ok: Option<Uuid> = sqlx::query_scalar(
+            "SELECT id FROM m_base_company WHERE id = $1 AND tenant_id = $2 AND active",
+        )
+        .bind(company_id)
+        .bind(admin.principal.tenant_id)
+        .fetch_optional(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+        if ok.is_none() {
+            return Err(ApiError::Validation(vec![FieldError {
+                pointer: "/companies".into(),
+                message: format!("unknown company `{company_id}`"),
+            }]));
+        }
+    }
+    replace_companies(&state, admin.principal.tenant_id, id, &body.companies).await?;
+    state
+        .notify_object(admin.principal.tenant_id, "kernel.user", Some(id), "update")
+        .await;
+    load_user(&state, admin.principal.tenant_id, id)
+        .await
+        .map(Json)
+}
+
+async fn replace_companies(
+    state: &AppState,
+    tenant: Uuid,
+    user: Uuid,
+    companies: &[Uuid],
+) -> Result<(), ApiError> {
+    sqlx::query("DELETE FROM kernel_user_companies WHERE tenant_id=$1 AND user_id=$2")
+        .bind(tenant)
+        .bind(user)
+        .execute(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    for company_id in companies {
+        sqlx::query(
+            "INSERT INTO kernel_user_companies (tenant_id, user_id, company_id) VALUES ($1,$2,$3)",
+        )
+        .bind(tenant)
+        .bind(user)
+        .bind(company_id)
+        .execute(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    }
+    Ok(())
 }
 
 async fn replace_roles(
@@ -385,6 +465,14 @@ async fn load_user(state: &AppState, tenant: Uuid, id: Uuid) -> Result<UserOut, 
     .fetch_all(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let companies: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT company_id FROM kernel_user_companies WHERE tenant_id=$1 AND user_id=$2 ORDER BY company_id",
+    )
+    .bind(tenant)
+    .bind(id)
+    .fetch_all(&state.sqlx)
+    .await
+    .map_err(|e| ApiError::Internal(e.to_string()))?;
     Ok(UserOut {
         id: row
             .try_get("id")
@@ -408,6 +496,7 @@ async fn load_user(state: &AppState, tenant: Uuid, id: Uuid) -> Result<UserOut, 
             .try_get("timezone")
             .map_err(|e| ApiError::Internal(e.to_string()))?,
         roles,
+        companies,
         totp_enabled: row
             .try_get("totp_enabled")
             .map_err(|e| ApiError::Internal(e.to_string()))?,

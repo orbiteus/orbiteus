@@ -22,8 +22,10 @@ Implementation rules:
    kanban. Same pattern as CalTraining `CrmPipelinePage`.
 3. **One data path.** TanStack Query + `openapi-fetch`, types from
    `orbiteusd` OpenAPI. Kernel generates APIs; it does not generate screens.
-4. **Same actions as the assistant.** Buttons call
-   `POST /api/v2/actions/{id}`.
+4. **Same actions as the assistant.** Buttons and ⌘K call
+   `POST /api/v2/actions/{id}` (ActionDialog from `input_schema`, including
+   `x-orbiteus-object` record pickers). Product actions live in
+   `modules/base/actions.toml`.
 5. **No secrets in the browser.** httpOnly cookies (do not copy
    CalTraining `localStorage` JWT).
 6. **Chrome is white-label.** Title, logo, favicon, login, welcome come from
@@ -40,6 +42,12 @@ Implementation rules:
 Same origin; Vite `server.proxy` in dev, nginx in prod, `/api` and SSE to
 `orbiteusd`. CSRF: `orb_csrf` + `X-CSRF-Token`
 ([20-auth-sessions.md](./20-auth-sessions.md)).
+
+After login, `AppShell` opens one `EventSource` on
+`/api/v2/realtime/sse?topics=object:*,agent-run:*`. Payload has no field
+values; the client invalidates TanStack Query keys (debounced 2 s) so
+another user's create/update/delete appears without a full page reload.
+Kernel restart drops the stream; reconnect invalidates every query.
 
 ## Screens in 2.0.0
 
@@ -64,7 +72,6 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | `/admin/rules` | Record rules |
 | `/settings/languages` | en / pl / de / fr |
 | `/oauth/consent` | MCP OAuth consent |
-| `/inbound` | Reference module (extra, [31](./31-recipe-new-module.md)) |
 | `/assistant` | Agent console ([39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat), [47](./47-ai-surface.md)) |
 | `/admin/ai` | Connect: BYOK + MCP URL + budget ([47](./47-ai-surface.md)) |
 | `/forgot-password`, `/reset/:token` | Password reset |
@@ -77,7 +84,9 @@ Global: ⌘K. New object screens: scaffolding CLI emits CalTraining pages
 
 ## Portal
 
-Same SPA (`/s/:token`, `/portal`), minimal layout, portal cookie
+Same SPA (`/s/:token`, `/portal`), portal cookie. The portal screen shows
+the shared record fields, comments, and attachments (list + upload +
+download), not a JSON dump
 ([39 F11](./39-parity-features-product.md#f11--portal-and-share-links)).
 
 ## i18n
@@ -85,3 +94,8 @@ Same SPA (`/s/:token`, `/portal`), minimal layout, portal cookie
 i18next JSON in `src/locales/<lang>/`. English canonical; **pl, de, fr**
 shipped like 1.x `modules/locales`.
 Kernel serves no UI strings. No `@orbiteus/i18n`.
+
+Locale is a **document** property: cookie `orb_lang`, `<html lang>`, dictionaries
+chosen at boot. Switching language PATCHes `/api/v2/auth/me`, writes the cookie,
+then **`window.location.reload()`**. Do not `i18n.changeLanguage` in a live React
+tree — that leaves mixed chrome, stale formatters, and `lang="en"` on `<html>`.

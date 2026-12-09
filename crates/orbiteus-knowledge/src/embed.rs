@@ -46,17 +46,27 @@ async fn embed_batch(
     if cfg.embeddings_send_dimensions {
         body["dimensions"] = json!(DIM);
     }
-    let mut req = http.post(url).json(&body).timeout(std::time::Duration::from_secs(60));
+    let mut req = http
+        .post(url)
+        .json(&body)
+        .timeout(std::time::Duration::from_secs(60));
     if let Some(key) = &cfg.embeddings_api_key {
         req = req.bearer_auth(key.expose_secret());
     }
-    let res = req.send().await.map_err(|e| KnowledgeError::EmbeddingUnavailable(e.to_string()))?;
+    let res = req
+        .send()
+        .await
+        .map_err(|e| KnowledgeError::EmbeddingUnavailable(e.to_string()))?;
     let status = res.status();
     if status.as_u16() == 429 || status.is_server_error() {
-        return Err(KnowledgeError::EmbeddingUnavailable(format!("http {status}")));
+        return Err(KnowledgeError::EmbeddingUnavailable(format!(
+            "http {status}"
+        )));
     }
     if !status.is_success() {
-        return Err(KnowledgeError::EmbeddingUnavailable(format!("http {status}")));
+        return Err(KnowledgeError::EmbeddingUnavailable(format!(
+            "http {status}"
+        )));
     }
     let v: Value = res
         .json()

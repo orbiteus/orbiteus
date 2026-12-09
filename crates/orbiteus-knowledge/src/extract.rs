@@ -43,7 +43,9 @@ fn from_ext(name: &str) -> Option<&'static str> {
 /// Extract UTF-8 text for a supported MIME type.
 pub fn extract(mime: &str, bytes: &[u8]) -> Result<String, KnowledgeError> {
     match mime {
-        "text/plain" | "text/markdown" | "text/csv" => Ok(String::from_utf8_lossy(bytes).into_owned()),
+        "text/plain" | "text/markdown" | "text/csv" => {
+            Ok(String::from_utf8_lossy(bytes).into_owned())
+        }
         "application/json" => {
             let s = String::from_utf8_lossy(bytes);
             match serde_json::from_str::<serde_json::Value>(&s) {
@@ -56,9 +58,8 @@ pub fn extract(mime: &str, bytes: &[u8]) -> Result<String, KnowledgeError> {
             html2text::from_read(s.as_bytes(), 120)
                 .map_err(|e| KnowledgeError::Extract(e.to_string()))
         }
-        "application/pdf" => {
-            pdf_extract::extract_text_from_mem(bytes).map_err(|e| KnowledgeError::Extract(e.to_string()))
-        }
+        "application/pdf" => pdf_extract::extract_text_from_mem(bytes)
+            .map_err(|e| KnowledgeError::Extract(e.to_string())),
         _ => Err(KnowledgeError::UnsupportedFormat),
     }
 }

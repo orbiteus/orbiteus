@@ -26,6 +26,7 @@ pub(crate) struct SchemaObject {
 }
 
 /// Objects the principal can read, plus ops they can actually do.
+#[utoipa::path(get, path = "/api/v2/schema/objects", operation_id = "get_api_v2_schema_objects", tag = "objects", summary = "Readable objects", responses((status = 200, description = "ok")))]
 pub async fn schema_objects(
     State(state): State<AppState>,
     user: AuthUser,

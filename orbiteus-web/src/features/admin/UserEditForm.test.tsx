@@ -16,6 +16,9 @@ vi.mock("@/lib/http", () => ({
     if (String(path).includes("/admin/roles")) {
       return { ok: true, json: async () => ({ items: [] }) };
     }
+    if (String(path).includes("/objects/base/company")) {
+      return { ok: true, json: async () => ({ items: [] }) };
+    }
     return { ok: false, status: 412 };
   }),
 }));

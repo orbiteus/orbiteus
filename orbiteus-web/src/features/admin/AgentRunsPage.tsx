@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -26,10 +27,11 @@ function runBadge(status: string) {
 }
 
 export function AgentRunsPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["admin", "agent-runs"],
-    queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/agent-runs?all=true")).json()),
+    queryKey: ["agent-runs"],
+    queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/agent-runs")).json()),
   });
   const cancel = useMutation({
     mutationFn: async (id: string) => {
@@ -38,13 +40,27 @@ export function AgentRunsPage() {
     },
     onSuccess: () => {
       toast.success("Run cancelled");
-      void qc.invalidateQueries({ queryKey: ["admin", "agent-runs"] });
+      void qc.invalidateQueries({ queryKey: ["agent-runs"] });
     },
     onError: () => toast.error("Could not cancel run"),
   });
+  const markEval = useMutation({
+    mutationFn: async (id: string) => {
+      const r = await apiFetch(`/api/v2/agent-runs/${id}/eval-draft`, { method: "POST", body: "{}" });
+      if (!r.ok) throw new Error("eval-draft failed");
+    },
+    onSuccess: () => {
+      toast.success("Marked as eval draft");
+      void qc.invalidateQueries({ queryKey: ["admin", "evals"] });
+    },
+    onError: () => toast.error("Could not mark as eval"),
+  });
   return (
     <div>
-      <PageHeader title="Agent runs" description="Recent chat and scheduled agent executions." />
+      <PageHeader
+        title={t("nav.agentRuns")}
+        description="Executions you are allowed to see. Admins see the tenant; everyone else sees their own."
+      />
       <QueryTable
         query={q}
         empty="No runs yet."
@@ -70,12 +86,19 @@ export function AgentRunsPage() {
           {
             key: "c",
             header: "",
-            cell: (r) =>
-              r.status === "queued" || r.status === "running" ? (
-                <Button size="sm" variant="outline" onClick={() => cancel.mutate(r.id)}>
-                  Cancel
-                </Button>
-              ) : null,
+            cell: (r) => (
+              <div className="flex gap-1">
+                {r.status === "queued" || r.status === "running" ? (
+                  <Button size="sm" variant="outline" onClick={() => cancel.mutate(r.id)}>
+                    Cancel
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => markEval.mutate(r.id)}>
+                    Mark as eval
+                  </Button>
+                )}
+              </div>
+            ),
           },
         ]}
       />

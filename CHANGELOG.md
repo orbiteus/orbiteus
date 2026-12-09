@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Removed the `inbound` recipe module from the product tree (no
+`modules/inbound`, no `/inbound` screen). Recipe 31 remains documentation
+for teams adding their own modules.
+
+Workplace SPA keeps one SSE connection (`object:*`, `agent-run:*`) and
+refetches lists when another session writes — no full page reload. Kernel
+restart reconnects and refetches.
+
+Swagger UI at `/api/v2/docs` and ReDoc at `/api/v2/redoc` (1.x `/api/docs`
+and `/api/redoc`). Spec remains `/api/v2/openapi.json`. Kernel paths come
+from `#[utoipa::path]` + `utoipa-axum` `routes!()` (not a hand-written JSON
+map); object/action paths still expand from the module registry.
+
+Staff agents and own intelligence (T42–T49): personal/team visibility,
+My agents SPA, eval suites, credential egress (`restricted_egress` on
+`knowledge.document`), redacted JSONL export. Connect UX vs My agents.
+MCP tool payloads use cloud egress. Rejected confirms seed eval
+`must_not_call`. Worker replays eval suites. My runs + mark-as-eval.
+No visual workflow canvas.
+
 ## 2.0.0-alpha.1 — 2026-12-08
 
 Pre-release of the 2.0 line (`2.0.0-alpha.1`, SemVer prerelease after

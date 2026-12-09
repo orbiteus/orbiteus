@@ -7,8 +7,9 @@ Product identity (agents-first SSOT, no visual workflow canvas):
 [39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat).
 
 Most employees should use **their own** assistant over `/mcp` (Connect
-screen). Built-in agents are for scheduled analysis, operators without an
-external client, and governed write-back with the same tools.
+screen) **or** a **personal** built-in agent ([48](./48-own-intelligence-and-staff-agents.md)).
+Tenant built-in agents remain for shared scheduled analysis, operators
+without an external client, and governed write-back with the same tools.
 
 ## Tool = action
 

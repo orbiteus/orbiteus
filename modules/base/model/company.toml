@@ -4,6 +4,7 @@ description  = "Legal entity of the tenant."
 title_field  = "name"
 default_sort = "name"
 ai_visible   = true
+portal       = true
 
 [[field]]
 name = "name"
@@ -11,19 +12,44 @@ type = "string"
 required = true
 max_length = 200
 searchable = true
+portal_visible = true
 
 [[field]]
 name = "tax_id"
 type = "string"
 max_length = 64
+portal_visible = true
 
 [[field]]
 name = "country"
 type = "string"
 max_length = 2
+portal_visible = true
 
 [[field]]
 name = "currency"
 type = "string"
 max_length = 3
 default = "PLN"
+
+[[field]]
+name = "email"
+type = "string"
+max_length = 200
+portal_visible = true
+
+[[field]]
+name = "city"
+type = "string"
+max_length = 120
+portal_visible = true
+
+[[field]]
+name = "follow_up"
+type = "bool"
+default = false
+
+[[field]]
+name = "follow_up_note"
+type = "text"
+searchable = true

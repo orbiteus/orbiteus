@@ -175,7 +175,7 @@ CREATE TABLE kernel_user_identities (
 | Method | Path | Behaviour |
 |--------|------|-----------|
 | GET | `/api/v2/auth/oidc/config` | Public: `{ "enabled": true, "label": "Sign in with SSO" }` |
-| GET | `/api/v2/auth/oidc/start?next=/inbound` | 302 to IdP authorize URL with `state`, `nonce`, PKCE S256. Stores them in cookie `orb_oidc` (HttpOnly, Path `/api/v2/auth/oidc`, Max-Age 600, value encrypted with `ORB_SECRETS_KEY`) |
+| GET | `/api/v2/auth/oidc/start?next=/admin/users` | 302 to IdP authorize URL with `state`, `nonce`, PKCE S256. Stores them in cookie `orb_oidc` (HttpOnly, Path `/api/v2/auth/oidc`, Max-Age 600, value encrypted with `ORB_SECRETS_KEY`) |
 | GET | `/api/v2/auth/oidc/callback?code&state` | Completes login (below), then 302 to `next` |
 
 ### Callback algorithm

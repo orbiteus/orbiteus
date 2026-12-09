@@ -15,6 +15,7 @@ pub struct RoleOut {
 }
 
 /// List compiled roles.
+#[utoipa::path(get, path = "/api/v2/admin/roles", operation_id = "get_api_v2_admin_roles", tag = "admin", summary = "List roles", responses((status = 200, description = "ok")))]
 pub async fn list_roles(
     State(state): State<AppState>,
     AdminUser(_): AdminUser,

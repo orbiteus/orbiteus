@@ -58,7 +58,7 @@ test name, or screenshot). No partial credit.
       (AI / Settings / Technical), dashboard Companies/Users/Modules, catalog
       Base + Locales + Authentication; CalTraining pages, not JSON views.
 - [x] Login (password, TOTP, SSO), shell, tokens, connectors, knowledge.
-- [x] `inbound` reference module (extra).
+- [x] Module recipe in [31](./31-recipe-new-module.md) is documentation only (not a shipped `inbound` module).
 - [x] i18n en + pl + de + fr for shipped strings.
 - [x] Playwright e2e green on the compose stack.
 

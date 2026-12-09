@@ -31,6 +31,13 @@ is decided ([ADR-0040](./adr/0040-post-quantum-cryptography.md)).
 
 Parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
 
+## In the 2.0 line after T41 (not a separate SKU)
+
+Own intelligence + staff agent builder: [48](./48-own-intelligence-and-staff-agents.md),
+ADR-0042–0044, tasks **T42–T49**. This is additional 2.0-line product work,
+not incomplete T00–T41, not a deferred “next major”. In-kernel GPU
+training stays **out** (ADR-0043).
+
 ## Out of v2.0.0 product scope
 
 These items are **not** incomplete 2.0 work. They are features the 2.0.0
@@ -52,4 +59,5 @@ spec never included. Do not treat them as deferred 2.0 bugs.
 Field-level RBAC, custom Rust handlers inside modules, accounting/tax/ERP
 features (see ADR-0025, ADR-0030). Also not in 1.x and not added: workflow
 engine, computed fields, onchange, CSV import/export, PDF reports,
-activities/chatter.
+activities/chatter. In-kernel model training / LoRA / CUDA (ADR-0043).
+Visual workflow canvas ([47](./47-ai-surface.md)).

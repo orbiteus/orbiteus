@@ -9,7 +9,7 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
   if (MUTATING.has(method)) {
     headers.set("X-CSRF-Token", readCookie("orb_csrf") ?? "");
   }
-  if (init.body && !headers.has("content-type")) {
+  if (init.body && !(init.body instanceof FormData) && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
   return fetch(input, { ...init, credentials: "include", headers });

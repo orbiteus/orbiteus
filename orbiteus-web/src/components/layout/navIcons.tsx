@@ -5,6 +5,7 @@ import {
   Boxes,
   Building2,
   ClipboardList,
+  Clock,
   Cpu,
   Filter,
   Globe,
@@ -15,6 +16,7 @@ import {
   LayoutDashboard,
   Link2,
   Mail,
+  Palette,
   Paperclip,
   Plug,
   Settings,
@@ -34,11 +36,14 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
 
 export const HREF_ICONS: Record<string, LucideIcon> = {
   "/": LayoutDashboard,
-  "/inbound": Mail,
   "/knowledge": ClipboardList,
   "/admin/ai": Sparkles,
   "/assistant": Bot,
+  "/agents": Bot,
+  "/agents/runs": History,
+  "/agents/confirms": ShieldCheck,
   "/admin/agents": Bot,
+  "/admin/evals": ClipboardList,
   "/admin/agent-runs": History,
   "/admin/users": Users,
   "/admin/roles": Shield,
@@ -58,6 +63,8 @@ export const HREF_ICONS: Record<string, LucideIcon> = {
   "/admin/audit": ClipboardList,
   "/settings/languages": Languages,
   "/admin/sequences": Hash,
+  "/admin/schedules": Clock,
+  "/admin/branding": Palette,
   "/settings/security": ShieldCheck,
 };
 

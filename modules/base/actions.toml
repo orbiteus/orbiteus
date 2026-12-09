@@ -1,1 +1,129 @@
-# No custom actions in the core base module.
+[[action]]
+id          = "base.search_companies"
+title       = "Search companies"
+description = "Lists companies the caller may read. Pass q to filter by name or tax id."
+handler     = "builtin:search"
+object      = "base.company"
+requires    = ["base.company:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = true
+
+[action.input_schema.properties.q]
+type  = "string"
+title = "Query"
+
+[action.params]
+limit = 50
+
+[[action]]
+id          = "base.get_company"
+title       = "Get company"
+description = "Loads one company by id."
+handler     = "builtin:get"
+object      = "base.company"
+requires    = ["base.company:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["id"]
+
+[action.input_schema.properties.id]
+type                 = "string"
+format               = "uuid"
+title                = "Company"
+"x-orbiteus-object"  = "base.company"
+
+[[action]]
+id          = "base.search_partners"
+title       = "Search partners"
+description = "Lists partners the caller may read."
+handler     = "builtin:search"
+object      = "base.partner"
+requires    = ["base.partner:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = true
+
+[action.input_schema.properties.q]
+type  = "string"
+title = "Query"
+
+[action.params]
+limit = 50
+
+[[action]]
+id          = "base.get_partner"
+title       = "Get partner"
+description = "Loads one partner by id."
+handler     = "builtin:get"
+object      = "base.partner"
+requires    = ["base.partner:read"]
+confirm     = false
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["id"]
+
+[action.input_schema.properties.id]
+type                 = "string"
+format               = "uuid"
+title                = "Partner"
+"x-orbiteus-object"  = "base.partner"
+
+[[action]]
+id          = "base.flag_company"
+title       = "Flag company for follow-up"
+description = "Marks a company as needing follow-up and stores a short note. Requires confirmation."
+handler     = "module:base.flag_company"
+requires    = ["base.company:update"]
+confirm     = true
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["id", "follow_up"]
+
+[action.input_schema.properties.id]
+type                 = "string"
+format               = "uuid"
+title                = "Company"
+"x-orbiteus-object"  = "base.company"
+
+[action.input_schema.properties.follow_up]
+type  = "boolean"
+title = "Needs follow-up"
+
+[action.input_schema.properties.note]
+type  = "string"
+title = "Note"
+
+[[action]]
+id          = "base.note_company"
+title       = "Comment on company"
+description = "Adds a staff comment on a company record. Requires confirmation."
+handler     = "module:base.note_company"
+requires    = ["base.company:read"]
+confirm     = true
+
+[action.input_schema]
+type                 = "object"
+additionalProperties = false
+required             = ["id", "body"]
+
+[action.input_schema.properties.id]
+type                 = "string"
+format               = "uuid"
+title                = "Company"
+"x-orbiteus-object"  = "base.company"
+
+[action.input_schema.properties.body]
+type  = "string"
+title = "Comment"

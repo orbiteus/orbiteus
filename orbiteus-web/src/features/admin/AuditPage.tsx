@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/admin/PageHeader";
 import { QueryTable } from "@/components/admin/QueryTable";
+import { WorkplaceToolbar } from "@/components/admin/WorkplaceToolbar";
+import { matchesQuery } from "@/lib/filter";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { formatWhen } from "@/lib/format";
 import { apiFetch } from "@/lib/http";
@@ -17,16 +20,31 @@ type Row = {
 };
 
 export function AuditPage() {
+  const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin", "audit"],
     queryFn: async () =>
       asItems<Row>(await (await apiFetch("/api/v2/admin/audit?limit=50")).json()),
   });
+  const rows = useMemo(
+    () =>
+      (q.data ?? []).filter((r) =>
+        matchesQuery([r.actor, r.operation, r.object, r.outcome], qtext),
+      ),
+    [q.data, qtext],
+  );
   return (
     <div>
-      <PageHeader title="Audit log" description="Mutations in this tenant, newest first." />
+      <PageHeader title="Audit log" />
+      <WorkplaceToolbar
+        query={qtext}
+        onQuery={setQtext}
+        placeholder="Search…"
+        count={q.isLoading ? undefined : rows.length}
+      />
       <QueryTable
         query={q}
+        rows={rows}
         empty="No audit rows."
         rowKey={(r) => r.id}
         columns={[

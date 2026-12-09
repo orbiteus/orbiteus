@@ -79,6 +79,7 @@ impl Aud {
 }
 
 /// Public `{ enabled, label }`.
+#[utoipa::path(get, path = "/api/v2/auth/oidc/config", operation_id = "get_api_v2_auth_oidc_config", tag = "auth", summary = "OIDC discovery for SPA", responses((status = 200, description = "ok")))]
 pub async fn oidc_config(State(state): State<AppState>) -> axum::Json<Value> {
     match &state.cfg.oidc {
         Some(o) => axum::Json(serde_json::json!({ "enabled": true, "label": o.label })),
@@ -87,6 +88,7 @@ pub async fn oidc_config(State(state): State<AppState>) -> axum::Json<Value> {
 }
 
 /// Redirect to the IdP.
+#[utoipa::path(get, path = "/api/v2/auth/oidc/start", operation_id = "get_api_v2_auth_oidc_start", tag = "auth", summary = "Start OIDC login", responses((status = 200, description = "ok")))]
 pub async fn start(
     State(state): State<AppState>,
     jar: CookieJar,
@@ -131,6 +133,7 @@ pub async fn start(
 }
 
 /// Finish login.
+#[utoipa::path(get, path = "/api/v2/auth/oidc/callback", operation_id = "get_api_v2_auth_oidc_callback", tag = "auth", summary = "OIDC callback", responses((status = 200, description = "ok")))]
 pub async fn callback(
     State(state): State<AppState>,
     jar: CookieJar,
@@ -582,7 +585,7 @@ mod tests {
 
     #[test]
     fn unsafe_next_falls_back_to_root() {
-        assert_eq!(safe_next(Some("/inbound")), "/inbound");
+        assert_eq!(safe_next(Some("/admin/users")), "/admin/users");
         assert_eq!(safe_next(Some("//evil.com")), "/");
         assert_eq!(safe_next(Some("https://evil.com")), "/");
         assert_eq!(safe_next(None), "/");

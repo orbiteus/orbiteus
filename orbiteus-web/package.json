@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:live": "playwright test -c playwright.live.config.ts",
     "gen:api": "openapi-typescript ./openapi.json -o src/shared/api/schema.ts",
     "scaffold": "node ./scripts/scaffold.mjs"
   },

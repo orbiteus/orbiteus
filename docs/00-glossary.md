@@ -43,3 +43,7 @@
 | **Harvest now, decrypt later** | Record ciphertext today; decrypt when a CRQC exists. Why public TLS must be hybrid at GA. |
 | **`X25519MLKEM768`** | IANA TLS 1.3 hybrid group: X25519 + ML-KEM-768. Preferred key exchange. |
 | **CRQC** | Cryptographically relevant quantum computer (Shor on RSA/ECDH). |
+| **Personal agent** | Built-in agent owned by one user; always runs as that user (ADR-0042). |
+| **Intelligence asset** | Tenant objects + knowledge + redacted traces + evals — what the firm owns (ADR-0043). |
+| **Eval suite** | Frozen prompts + expected tool traces; replay must not write (48). |
+| **Egress class** | `local` / `private` / `cloud` — where LLM tokens may go (ADR-0044). |

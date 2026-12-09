@@ -58,6 +58,7 @@ async fn record_visible(
 }
 
 /// GET attachments on a record.
+#[utoipa::path(get, path = "/api/v2/objects/{module}/{object}/{id}/attachments", operation_id = "get_api_v2_objects_module_object_id_attachments", tag = "objects", summary = "List record attachments", responses((status = 200, description = "ok")))]
 pub async fn list_for_record(
     State(state): State<AppState>,
     user: AuthUser,
@@ -94,6 +95,7 @@ pub async fn list_for_record(
 }
 
 /// POST multipart file.
+#[utoipa::path(post, path = "/api/v2/objects/{module}/{object}/{id}/attachments", operation_id = "post_api_v2_objects_module_object_id_attachments", tag = "objects", summary = "Upload record attachment", responses((status = 200, description = "ok")))]
 pub async fn upload_for_record(
     State(state): State<AppState>,
     user: AuthUser,
@@ -150,6 +152,14 @@ pub async fn upload_for_record(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.attachment",
+            Some(aid),
+            "create",
+        )
+        .await;
     Ok((
         StatusCode::CREATED,
         Json(json!({ "id": aid, "name": filename, "size_bytes": file.size_bytes })),
@@ -157,6 +167,7 @@ pub async fn upload_for_record(
 }
 
 /// GET download.
+#[utoipa::path(get, path = "/api/v2/attachments/{id}/download", operation_id = "get_api_v2_attachments_id_download", tag = "objects", summary = "Download attachment", responses((status = 200, description = "ok")))]
 pub async fn download(
     State(state): State<AppState>,
     user: AuthUser,
@@ -216,6 +227,7 @@ pub async fn download(
 }
 
 /// Soft delete.
+#[utoipa::path(delete, path = "/api/v2/attachments/{id}", operation_id = "delete_api_v2_attachments_id", tag = "objects", summary = "Delete attachment", responses((status = 200, description = "ok")))]
 pub async fn delete(
     State(state): State<AppState>,
     user: AuthUser,
@@ -266,6 +278,14 @@ pub async fn delete(
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.attachment",
+            Some(id),
+            "delete",
+        )
+        .await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -275,6 +295,7 @@ pub struct ToKnowledge {
 }
 
 /// Convert attachment into a knowledge document (same file_id).
+#[utoipa::path(post, path = "/api/v2/attachments/{id}/to-knowledge", operation_id = "post_api_v2_attachments_id_to_knowledge", tag = "objects", summary = "Attachment to knowledge", responses((status = 200, description = "ok")))]
 pub async fn to_knowledge(
     State(state): State<AppState>,
     user: AuthUser,
@@ -342,6 +363,7 @@ pub struct AdminFilter {
 }
 
 /// Admin list.
+#[utoipa::path(get, path = "/api/v2/admin/attachments", operation_id = "get_api_v2_admin_attachments", tag = "admin", summary = "List attachments", responses((status = 200, description = "ok")))]
 pub async fn admin_list(
     State(state): State<AppState>,
     crate::admin::AdminUser(user): crate::admin::AdminUser,

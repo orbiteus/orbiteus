@@ -125,6 +125,7 @@ async fn ready_ok_metrics_and_status_tiles() {
     assert_eq!(res.status(), StatusCode::OK);
 
     let res = app
+        .clone()
         .oneshot(
             Request::builder()
                 .uri("/api/v2/system/status")
@@ -155,6 +156,13 @@ async fn ready_ok_metrics_and_status_tiles() {
         .expect("rust tile");
     assert_eq!(rust["name"], "Rust");
     assert_eq!(rust["group"], "runtime");
+    let nginx = v["components"]
+        .as_array()
+        .expect("components")
+        .iter()
+        .find(|c| c["id"] == "nginx")
+        .expect("nginx tile");
+    assert_eq!(nginx["status"], "skipped");
     assert!(v["checked_at"].as_str().is_some());
     assert!(
         !ids.iter()
@@ -163,6 +171,28 @@ async fn ready_ok_metrics_and_status_tiles() {
     let blob = bytes.to_ascii_lowercase();
     assert!(!blob.windows(6).any(|w| w == b"python"));
     assert!(!blob.windows(6).any(|w| w == b"nextjs"));
+
+    let res = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/system/status")
+                .header("x-forwarded-proto", "https")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("oneshot");
+    let bytes = axum::body::to_bytes(res.into_body(), 64 * 1024)
+        .await
+        .expect("body");
+    let v: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    let nginx = v["components"]
+        .as_array()
+        .expect("components")
+        .iter()
+        .find(|c| c["id"] == "nginx")
+        .expect("nginx tile");
+    assert_eq!(nginx["status"], "ok");
 }
 
 #[tokio::test]

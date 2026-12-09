@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      (function () {
+        var m = document.cookie.match(/(?:^|; )orb_lang=([^;]*)/);
+        var l = m ? decodeURIComponent(m[1]).slice(0, 2).toLowerCase() : "en";
+        if (!/^(en|pl|de|fr)$/.test(l)) l = "en";
+        document.documentElement.lang = l;
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title></title>

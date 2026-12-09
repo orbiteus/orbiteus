@@ -4,11 +4,14 @@ import { Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { AccessPage } from "@/features/admin/AccessPage";
 import { AgentRunsPage } from "@/features/admin/AgentRunsPage";
-import { AgentsPage } from "@/features/admin/AgentsPage";
+import { EvalDetailPage, EvalFormPage, EvalsPage } from "@/features/admin/EvalsPage";
+import { ConfirmsPage } from "@/features/agents/ConfirmsPage";
+import { MyAgentFormPage, MyAgentsPage } from "@/features/agents/MyAgentsPage";
 import { AiCredentialsPage } from "@/features/admin/AiCredentialsPage";
 import { AttachmentsPage } from "@/features/admin/AttachmentsPage";
 import { AuditPage } from "@/features/admin/AuditPage";
-import { CompaniesPage } from "@/features/admin/CompaniesPage";
+import { BrandingPage } from "@/features/admin/BrandingPage";
+import { CompaniesPage, CompanyFormPage } from "@/features/admin/CompaniesPage";
 import { ConnectorsPage } from "@/features/admin/ConnectorsPage";
 import { MailPage } from "@/features/admin/MailPage";
 import { ModelsPage } from "@/features/admin/ModelsPage";
@@ -17,18 +20,18 @@ import { ParametersPage } from "@/features/admin/ParametersPage";
 import { PartnersPage } from "@/features/admin/PartnersPage";
 import { RolesPage } from "@/features/admin/RolesPage";
 import { RulesPage } from "@/features/admin/RulesPage";
+import { SchedulesPage } from "@/features/admin/SchedulesPage";
 import { SequencesPage } from "@/features/admin/SequencesPage";
 import { SystemPage } from "@/features/admin/SystemPage";
 import { TokensPage } from "@/features/admin/TokensPage";
-import { UsersPage } from "@/features/admin/UsersPage";
-import { WebhooksPage } from "@/features/admin/WebhooksPage";
+import { UserFormPage, UsersPage } from "@/features/admin/UsersPage";
+import { WebhookFormPage, WebhooksPage } from "@/features/admin/WebhooksPage";
 import { AssistantPage } from "@/features/assistant/AssistantPage";
 import { ConsentPage } from "@/features/auth/ConsentPage";
 import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import { InboundPage } from "@/features/inbound/routes/InboundPage";
 import { KnowledgePage } from "@/features/knowledge/KnowledgePage";
 import { PortalPage, ShareLandingPage } from "@/features/portal/PortalPage";
 import { LanguagesPage } from "@/features/settings/LanguagesPage";
@@ -55,11 +58,14 @@ export function App() {
       <Route path="/oauth/consent" element={<ConsentPage />} />
       <Route element={<AppShell />}>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/inbound" element={<InboundPage />} />
-        <Route path="/knowledge" element={<KnowledgePage />} />
         <Route path="/settings/security" element={<SecurityPage />} />
         <Route path="/settings/languages" element={<LanguagesPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
+        <Route path="/agents" element={<MyAgentsPage />} />
+        <Route path="/agents/new" element={<MyAgentFormPage />} />
+        <Route path="/agents/runs" element={<AgentRunsPage />} />
+        <Route path="/agents/confirms" element={<ConfirmsPage />} />
+        <Route path="/agents/:code" element={<MyAgentFormPage />} />
         <Route
           path="/admin/companies"
           element={
@@ -69,10 +75,18 @@ export function App() {
           }
         />
         <Route
-          path="/admin/partners"
+          path="/admin/companies/new"
           element={
             <AdminOnly>
-              <PartnersPage />
+              <CompanyFormPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/companies/:id"
+          element={
+            <AdminOnly>
+              <CompanyFormPage />
             </AdminOnly>
           }
         />
@@ -85,26 +99,26 @@ export function App() {
           }
         />
         <Route
+          path="/admin/users/new"
+          element={
+            <AdminOnly>
+              <UserFormPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/users/:id"
+          element={
+            <AdminOnly>
+              <UserFormPage />
+            </AdminOnly>
+          }
+        />
+        <Route
           path="/admin/modules"
           element={
             <AdminOnly>
               <ModulesPage />
-            </AdminOnly>
-          }
-        />
-        <Route
-          path="/admin/tokens"
-          element={
-            <AdminOnly>
-              <TokensPage />
-            </AdminOnly>
-          }
-        />
-        <Route
-          path="/admin/connectors"
-          element={
-            <AdminOnly>
-              <ConnectorsPage />
             </AdminOnly>
           }
         />
@@ -125,17 +139,84 @@ export function App() {
           }
         />
         <Route path="/admin/ai" element={<AiCredentialsPage />} />
-        <Route path="/admin/agents" element={<AgentsPage />} />
-        <Route path="/admin/agent-runs" element={<AgentRunsPage />} />
+        <Route path="/admin/agents" element={<Navigate to="/agents" replace />} />
+        <Route path="/admin/agent-runs" element={<Navigate to="/agents/runs" replace />} />
+        <Route
+          path="/admin/evals"
+          element={
+            <AdminOnly>
+              <EvalsPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/evals/new"
+          element={
+            <AdminOnly>
+              <EvalFormPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/evals/:id"
+          element={
+            <AdminOnly>
+              <EvalDetailPage />
+            </AdminOnly>
+          }
+        />
         <Route path="/admin/roles" element={<RolesPage />} />
         <Route path="/admin/access" element={<AccessPage />} />
         <Route path="/admin/mail" element={<MailPage />} />
         <Route path="/admin/webhooks" element={<WebhooksPage />} />
+        <Route path="/admin/webhooks/new" element={<WebhookFormPage />} />
+        <Route path="/admin/webhooks/:id" element={<WebhookFormPage />} />
         <Route path="/admin/attachments" element={<AttachmentsPage />} />
         <Route path="/admin/objects" element={<ModelsPage />} />
         <Route path="/admin/rules" element={<RulesPage />} />
         <Route path="/admin/parameters" element={<ParametersPage />} />
-        <Route path="/admin/sequences" element={<SequencesPage />} />
+        <Route path="/admin/tokens" element={<TokensPage />} />
+        <Route
+          path="/admin/connectors"
+          element={
+            <AdminOnly>
+              <ConnectorsPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/sequences"
+          element={
+            <AdminOnly>
+              <SequencesPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/schedules"
+          element={
+            <AdminOnly>
+              <SchedulesPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/partners"
+          element={
+            <AdminOnly>
+              <PartnersPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="/admin/branding"
+          element={
+            <AdminOnly>
+              <BrandingPage />
+            </AdminOnly>
+          }
+        />
+        <Route path="/knowledge" element={<KnowledgePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

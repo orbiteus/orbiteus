@@ -16,6 +16,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// Rotate `orb_rt`; CSRF is enforced in middleware.
+#[utoipa::path(post, path = "/api/v2/auth/refresh", operation_id = "post_api_v2_auth_refresh", tag = "auth", summary = "Refresh", responses((status = 200, description = "ok")))]
 pub async fn refresh(State(state): State<AppState>, jar: CookieJar, meta: LoginMeta) -> Response {
     let Some(plain) = jar.get("orb_rt").map(|c| c.value().to_string()) else {
         return fail(

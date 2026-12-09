@@ -3,6 +3,7 @@ label = "Document"
 description = "A company document. Its text is chunked for semantic search."
 title_field = "title"
 default_sort = "-created_at"
+restricted_egress = true
 
 [[field]]
 name = "collection_id"
@@ -79,7 +80,7 @@ readonly = true
 name = "related_object"
 type = "string"
 max_length = 120
-description = "Optional link to a canonical object type, e.g. inbound.supplier"
+description = "Optional link to a canonical object type, e.g. base.company"
 
 [[field]]
 name = "related_id"

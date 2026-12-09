@@ -27,13 +27,22 @@ pub async fn maybe_bootstrap(cfg: &Config, pool: &PgPool) -> anyhow::Result<()> 
             .fetch_optional(pool)
             .await?;
     if exists.is_none() {
-        tenants::create_on(pool, slug, slug)
-            .await
-            .context("bootstrap tenant")?;
+        match tenants::create_on(pool, slug, slug).await {
+            Ok(_) => {}
+            Err(e) if already_exists(&e) => {}
+            Err(e) => return Err(e).context("bootstrap tenant"),
+        }
     }
-    tenants::create_admin_on(pool, slug, email, Some("Bootstrap admin"), &password)
-        .await
-        .context("bootstrap admin")?;
-    tracing::info!(tenant = %slug, email, "bootstrap admin created");
+    match tenants::create_admin_on(pool, slug, email, Some("Bootstrap admin"), &password).await {
+        Ok(_) => {
+            tracing::info!(tenant = %slug, email, "bootstrap admin created");
+        }
+        Err(e) if already_exists(&e) => {}
+        Err(e) => return Err(e).context("bootstrap admin"),
+    }
     Ok(())
+}
+
+fn already_exists(err: &anyhow::Error) -> bool {
+    err.to_string().contains("already exists")
 }

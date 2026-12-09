@@ -172,11 +172,7 @@ async fn req(
     (status, json, app)
 }
 
-async fn wait_run(
-    mut app: axum::Router,
-    cookie: &str,
-    rid: &str,
-) -> (Value, axum::Router) {
+async fn wait_run(mut app: axum::Router, cookie: &str, rid: &str) -> (Value, axum::Router) {
     for _ in 0..150 {
         let (st, json, next) = req(
             app,
@@ -268,7 +264,7 @@ async fn spawn_openai_forbidden_tool() -> String {
                                     "id": "x1",
                                     "type": "function",
                                     "function": {
-                                        "name": "inbound__explode",
+                                        "name": "okmod__explode",
                                         "arguments": "{}"
                                     }
                                 }]
@@ -434,7 +430,10 @@ async fn action_outside_allowlist_is_not_invoked() {
     let (run, _) = wait_run(app, &cookie, rid).await;
     assert_eq!(run["output"], "declined write");
     let msgs = serde_json::to_string(&run["messages"]).unwrap_or_default();
-    assert!(msgs.contains("allowlist") || msgs.contains("forbidden"), "{msgs}");
+    assert!(
+        msgs.contains("allowlist") || msgs.contains("forbidden"),
+        "{msgs}"
+    );
 }
 
 #[tokio::test]

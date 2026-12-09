@@ -1,12 +1,22 @@
-//! `/api/v2/openapi.json` — OpenAPI 3.1, static kernel + dynamic objects/actions.
+//! `/api/v2/openapi.json` plus Swagger/ReDoc HTML (1.x `/api/docs` analogue).
+
+use std::sync::OnceLock;
 
 use axum::Json;
 use axum::extract::State;
+use axum::response::Html;
 use serde_json::{Value, json};
-use utoipa::openapi::{InfoBuilder, OpenApiBuilder};
+use utoipa::openapi::OpenApi;
 
 use crate::error::ApiError;
 use crate::state::AppState;
+
+static KERNEL_SPEC: OnceLock<OpenApi> = OnceLock::new();
+
+/// Store the utoipa document collected from `#[utoipa::path]` + `routes!()`.
+pub(crate) fn install_kernel_spec(api: OpenApi) {
+    let _ = KERNEL_SPEC.set(api);
+}
 
 fn field_schema(f: &orbiteus_modules::FieldDef) -> Value {
     let mut s = match f.ty {
@@ -51,90 +61,35 @@ fn object_schema(model: &orbiteus_modules::ObjectModel) -> Value {
     })
 }
 
-fn static_paths() -> Value {
-    json!({
-        "/health/live": { "get": { "summary": "Liveness", "responses": { "200": { "description": "ok" } } } },
-        "/health/ready": { "get": { "summary": "Readiness", "responses": { "200": { "description": "ok" }, "503": { "description": "down" } } } },
-        "/api/v2/system/status": { "get": { "summary": "System status", "responses": { "200": { "description": "tiles" } } } },
-        "/.well-known/oauth-protected-resource": { "get": { "summary": "RFC 9728", "responses": { "200": { "description": "metadata" } } } },
-        "/.well-known/oauth-authorization-server": { "get": { "summary": "RFC 8414", "responses": { "200": { "description": "metadata" } } } },
-        "/oauth/register": { "post": { "summary": "Dynamic client registration", "responses": { "201": { "description": "client" } } } },
-        "/oauth/authorize": { "get": { "summary": "Authorize redirect", "responses": { "302": { "description": "consent" } } } },
-        "/oauth/authorize/decision": { "post": { "summary": "Consent decision", "responses": { "302": { "description": "code" } } } },
-        "/oauth/token": { "post": { "summary": "Token", "responses": { "200": { "description": "tokens" } } } },
-        "/api/v2/auth/oauth-grants": { "get": { "summary": "Connected apps", "responses": { "200": { "description": "list" } } } },
-        "/api/v2/auth/oauth-grants/{id}": { "delete": { "summary": "Revoke grant", "responses": { "204": { "description": "ok" } } } },
-        "/api/v2/branding": { "get": { "summary": "Public branding", "responses": { "200": { "description": "identity" } } } },
-        "/api/v2/branding/logo": { "get": { "summary": "Instance logo", "responses": { "200": { "description": "bytes" }, "404": { "description": "missing" } } } },
-        "/api/v2/auth/oidc/config": { "get": { "summary": "OIDC discovery for SPA", "responses": { "200": { "description": "enabled flag" } } } },
-        "/api/v2/auth/oidc/start": { "get": { "summary": "Start OIDC login", "responses": { "302": { "description": "IdP" } } } },
-        "/api/v2/auth/oidc/callback": { "get": { "summary": "OIDC callback", "responses": { "302": { "description": "session" } } } },
-        "/api/v2/knowledge/search": { "post": { "summary": "Search knowledge", "responses": { "200": { "description": "hits" } } } },
-        "/api/v2/knowledge/documents/upload": { "post": { "summary": "Upload document", "responses": { "201": { "description": "pending" } } } },
-        "/api/v2/knowledge/documents/{id}/file": { "get": { "summary": "Download original file", "responses": { "200": { "description": "bytes" } } } },
-        "/api/v2/knowledge/documents/{id}/reindex": { "post": { "summary": "Reindex document", "responses": { "202": { "description": "queued" } } } },
-        "/api/v2/auth/login": { "post": { "summary": "Login", "responses": { "200": { "description": "cookies" } } } },
-        "/api/v2/auth/logout": { "post": { "summary": "Logout", "responses": { "204": { "description": "cleared" } } } },
-        "/api/v2/auth/refresh": { "post": { "summary": "Refresh", "responses": { "204": { "description": "rotated" } } } },
-        "/api/v2/auth/me": {
-            "get": { "summary": "Current user", "responses": { "200": { "description": "me" } } },
-            "patch": { "summary": "Update language or timezone", "responses": { "200": { "description": "me" } } }
-        },
-        "/api/v2/auth/password": { "post": { "summary": "Change password", "responses": { "204": { "description": "ok" } } } },
-        "/api/v2/auth/totp/enroll": { "post": { "summary": "TOTP enroll", "responses": { "200": { "description": "secret" } } } },
-        "/api/v2/auth/totp/confirm": { "post": { "summary": "TOTP confirm", "responses": { "204": { "description": "ok" } } } },
-        "/api/v2/auth/totp/disable": { "post": { "summary": "TOTP disable", "responses": { "204": { "description": "ok" } } } },
-        "/api/v2/auth/tokens": {
-            "get": { "summary": "List PATs", "responses": { "200": { "description": "list" } } },
-            "post": { "summary": "Create PAT", "responses": { "201": { "description": "token once" } } }
-        },
-        "/api/v2/auth/tokens/{id}": { "delete": { "summary": "Revoke PAT", "responses": { "204": { "description": "ok" } } } },
-        "/api/v2/admin/users": {
-            "get": { "summary": "List users", "responses": { "200": { "description": "list" } } },
-            "post": { "summary": "Create user", "responses": { "201": { "description": "created" } } }
-        },
-        "/api/v2/admin/users/{id}": {
-            "get": { "summary": "Get user", "responses": { "200": { "description": "user" } } },
-            "patch": { "summary": "Patch user", "responses": { "200": { "description": "user" } } }
-        },
-        "/api/v2/admin/users/{id}/roles": { "put": { "summary": "Replace roles", "responses": { "200": { "description": "ok" } } } },
-        "/api/v2/admin/roles": { "get": { "summary": "List roles", "responses": { "200": { "description": "roles" } } } },
-        "/api/v2/admin/audit": { "get": { "summary": "Audit log", "responses": { "200": { "description": "list" } } } },
-        "/api/v2/admin/settings": { "get": { "summary": "Settings", "responses": { "200": { "description": "map" } } } },
-        "/api/v2/admin/settings/{key}": { "put": { "summary": "Put setting", "responses": { "200": { "description": "ok" } } } },
-        "/api/v2/admin/connectors": {
-            "get": { "summary": "List connectors", "responses": { "200": { "description": "list" } } },
-            "post": { "summary": "Create connector", "responses": { "201": { "description": "created" } } }
-        },
-        "/api/v2/admin/connectors/{id}": {
-            "get": { "summary": "Get connector", "responses": { "200": { "description": "row" } } },
-            "patch": { "summary": "Patch connector", "responses": { "200": { "description": "row" } } },
-            "delete": { "summary": "Delete connector", "responses": { "204": { "description": "ok" } } }
-        },
-        "/api/v2/admin/connectors/{id}/test": { "post": { "summary": "Test connector", "responses": { "200": { "description": "health" } } } },
-        "/api/v2/admin/connectors/{id}/sync": { "post": { "summary": "Sync now", "responses": { "200": { "description": "counts" } } } },
-        "/api/v2/schema/objects": { "get": { "summary": "Readable objects", "responses": { "200": { "description": "schema" } } } },
-        "/api/v2/realtime/sse": { "get": { "summary": "Realtime SSE", "responses": { "200": { "description": "event-stream" } } } },
-        "/api/v2/actions": { "get": { "summary": "Invocable actions", "responses": { "200": { "description": "list" } } } },
-        "/api/v2/action-runs": { "get": { "summary": "Action runs", "responses": { "200": { "description": "list" } } } },
-        "/api/v2/action-runs/{id}": { "get": { "summary": "Action run", "responses": { "200": { "description": "run" } } } },
-    })
-}
-
 /// OpenAPI 3.1 document; `info.title` is the instance name.
+#[utoipa::path(get, path = "/api/v2/openapi.json", operation_id = "get_api_v2_openapi_json", tag = "system", summary = "OpenAPI document", responses((status = 200, description = "ok")))]
 pub async fn openapi_json(State(state): State<AppState>) -> Result<Json<Value>, ApiError> {
-    let mut paths = static_paths();
-    let Some(paths_obj) = paths.as_object_mut() else {
-        return Err(ApiError::Internal("openapi paths".into()));
-    };
-    let mut schemas = serde_json::Map::new();
+    let api = KERNEL_SPEC
+        .get()
+        .cloned()
+        .unwrap_or_else(|| utoipa::openapi::OpenApiBuilder::new().build());
+    let mut doc = serde_json::to_value(&api).map_err(|e| ApiError::Internal(e.to_string()))?;
+    doc["openapi"] = json!("3.1.0");
+    doc["info"]["title"] = json!(state.cfg.identity.name);
+    doc["info"]["version"] = json!(env!("CARGO_PKG_VERSION"));
+    if !doc["paths"].is_object() {
+        doc["paths"] = json!({});
+    }
+    if !doc["components"].is_object() {
+        doc["components"] = json!({ "schemas": {} });
+    }
+    if !doc["components"]["schemas"].is_object() {
+        doc["components"]["schemas"] = json!({});
+    }
+    let mut extra_paths = serde_json::Map::new();
+    let mut extra_schemas = serde_json::Map::new();
     for m in state.registry.modules.values() {
         for model in &m.models {
             let name = format!("{}_{}", m.name, model.object);
-            schemas.insert(name.clone(), object_schema(model));
+            extra_schemas.insert(name.clone(), object_schema(model));
             let base = format!("/api/v2/objects/{}/{}", m.name, model.object);
             let ref_s = format!("#/components/schemas/{name}");
-            paths_obj.insert(
+            extra_paths.insert(
                 base.clone(),
                 json!({
                     "get": {
@@ -153,7 +108,7 @@ pub async fn openapi_json(State(state): State<AppState>) -> Result<Json<Value>, 
                     }
                 }),
             );
-            paths_obj.insert(
+            extra_paths.insert(
                 format!("{base}/{{id}}"),
                 json!({
                     "get": {
@@ -178,7 +133,7 @@ pub async fn openapi_json(State(state): State<AppState>) -> Result<Json<Value>, 
             );
         }
         for a in &m.actions.action {
-            paths_obj.insert(
+            extra_paths.insert(
                 format!("/api/v2/actions/{}", a.id),
                 json!({
                     "post": {
@@ -192,17 +147,76 @@ pub async fn openapi_json(State(state): State<AppState>) -> Result<Json<Value>, 
             );
         }
     }
-    let built = OpenApiBuilder::new()
-        .info(
-            InfoBuilder::new()
-                .title(&state.cfg.identity.name)
-                .version(env!("CARGO_PKG_VERSION"))
-                .build(),
-        )
-        .build();
-    let mut doc = serde_json::to_value(built).map_err(|e| ApiError::Internal(e.to_string()))?;
-    doc["openapi"] = json!("3.1.0");
-    doc["paths"] = paths;
-    doc["components"] = json!({ "schemas": schemas });
+    if let Some(paths_obj) = doc["paths"].as_object_mut() {
+        paths_obj.extend(extra_paths);
+    }
+    if let Some(schemas) = doc["components"]["schemas"].as_object_mut() {
+        schemas.extend(extra_schemas);
+    }
     Ok(Json(doc))
+}
+
+fn html_esc(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// Swagger UI — 1.x `GET /api/docs`. Spec is same-origin `/api/v2/openapi.json`.
+#[utoipa::path(get, path = "/api/v2/docs", operation_id = "get_api_v2_docs", tag = "system", summary = "Swagger UI", responses((status = 200, description = "ok")))]
+pub async fn swagger_ui(State(state): State<AppState>) -> Html<String> {
+    let title = html_esc(&state.cfg.identity.name);
+    Html(format!(
+        r##"<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} API</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css"/>
+  <style>body {{ margin: 0; }}</style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = function () {{
+      window.ui = SwaggerUIBundle({{
+        url: "/api/v2/openapi.json",
+        dom_id: "#swagger-ui",
+        presets: [SwaggerUIBundle.presets.apis],
+        layout: "BaseLayout",
+        tryItOutEnabled: true,
+        persistAuthorization: true
+      }});
+    }};
+  </script>
+</body>
+</html>"##
+    ))
+}
+
+/// ReDoc — 1.x `GET /api/redoc`.
+#[utoipa::path(get, path = "/api/v2/redoc", operation_id = "get_api_v2_redoc", tag = "system", summary = "ReDoc", responses((status = 200, description = "ok")))]
+pub async fn redoc_ui(State(state): State<AppState>) -> Html<String> {
+    let title = html_esc(&state.cfg.identity.name);
+    Html(format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} API</title>
+  <style>body {{ margin: 0; padding: 0; }}</style>
+</head>
+<body>
+  <div id="redoc"></div>
+  <script src="https://cdn.jsdelivr.net/npm/redoc@2.2.0/bundles/redoc.standalone.js"></script>
+  <script>
+    Redoc.init("/api/v2/openapi.json", {{}}, document.getElementById("redoc"));
+  </script>
+</body>
+</html>"#
+    ))
 }

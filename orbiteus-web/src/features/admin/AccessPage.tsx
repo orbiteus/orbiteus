@@ -1,28 +1,38 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 
-import { CatalogNote, QueryTable } from "@/components/admin/QueryTable";
+import { QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { WorkplaceToolbar } from "@/components/admin/WorkplaceToolbar";
+import { matchesQuery } from "@/lib/filter";
 import { apiFetch } from "@/lib/http";
 import { asItems } from "@/lib/json";
 
 type Row = { role: string; object: string; ops: string[] };
 
 export function AccessPage() {
+  const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin-access"],
     queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/admin/access")).json()),
   });
+  const rows = useMemo(
+    () =>
+      (q.data ?? []).filter((r) => matchesQuery([r.role, r.object, (r.ops ?? []).join(" ")], qtext)),
+    [q.data, qtext],
+  );
   return (
     <div>
-      <PageHeader
-        title="Access rights"
-        description="Compiled grant matrix from access.toml (role × object × ops)."
+      <PageHeader title="Access rights" />
+      <WorkplaceToolbar
+        query={qtext}
+        onQuery={setQtext}
+        placeholder="Search…"
+        count={q.isLoading ? undefined : rows.length}
       />
-      <CatalogNote>
-        Grants are compiled from access.toml. To change them, edit the module policy and reload — this is not a row store.
-      </CatalogNote>
       <QueryTable
         query={q}
+        rows={rows}
         empty="No grants."
         rowKey={(r) => `${r.role}:${r.object}`}
         columns={[

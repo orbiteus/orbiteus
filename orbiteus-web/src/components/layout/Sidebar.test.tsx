@@ -13,11 +13,11 @@ vi.mock("@/lib/branding", () => ({
   }),
 }));
 
-function renderSidebar() {
+function renderSidebar(path = "/") {
   const qc = createQueryClient();
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Sidebar />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -35,5 +35,11 @@ describe("Sidebar hierarchy", () => {
     expect(NAV_CHILD_LIST).toContain("ml-4");
     const settings = screen.getByRole("button", { name: "Settings" });
     expect(settings.compareDocumentPosition(users) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("marks only Runs current on /agents/runs, not Agents", () => {
+    renderSidebar("/agents/runs");
+    expect(screen.getByRole("link", { name: "Runs" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Agents" })).not.toHaveAttribute("aria-current");
   });
 });

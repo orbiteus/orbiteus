@@ -13,8 +13,11 @@ An **AI-agents-first operational layer** beside ERP/CRM/WMS, and a full-stack
 framework for that layer. It stores canonical objects, enforces RBAC and
 audit, exposes **actions** to humans (SPA) and assistants (MCP), and talks
 to source systems through **connectors**. Staff should work through **their
-own AIs** attached at `/mcp`. Built-in agents are prompt + allowlist +
-trigger — **not** a visual workflow canvas ([47](./47-ai-surface.md)).
+own AIs** attached at `/mcp` **and** through **personal built-in agents**
+([48](./48-own-intelligence-and-staff-agents.md)). Built-in agents are
+prompt + allowlist + trigger — **not** a visual workflow canvas
+([47](./47-ai-surface.md)). The tenant owns objects, knowledge, evals,
+and where the model runs; the kernel does not train weights.
 
 It is **not** an ERP. Do not add accounting, tax, or generic "enable a module
 and a CRUD screen appears" behaviour. Do not add a node/DAG workflow editor.
@@ -36,7 +39,7 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
 2. [13-implementation-defaults.md](./13-implementation-defaults.md) — decisions
 3. [14-repository-layout.md](./14-repository-layout.md) — where files go
 4. [15-coding-rules.md](./15-coding-rules.md) — how code must look
-5. The doc for your task (17–28, 35, 38–40, 45)
+5. The doc for your task (17–28, 35, 38–40, 45, 47–49)
 6. [32-implementation-plan.md](./32-implementation-plan.md) — your task card
 7. [44-implementation-tracker.md](./44-implementation-tracker.md) — tick your IDs `[x]`
 8. [30-testing.md](./30-testing.md) — tests you must add

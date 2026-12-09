@@ -149,13 +149,37 @@ impl ServerHandler for OrbiteusMcp {
             "orbiteus__search_knowledge" => self.search_knowledge(&user, &args).await,
             "orbiteus__aggregate_objects" => self.aggregate_objects(&user, &args).await,
             "orbiteus__semantic_search_objects" => self.semantic_search_objects(&user, &args).await,
-            other => self.invoke_action(&user, other, args, &context).await,
+            other => {
+                self.invoke_action(&user, other, args.clone(), &context)
+                    .await
+            }
         };
-        Ok(result.into())
+        Ok(self.egress_mcp(&args, result).into())
     }
 }
 
 impl OrbiteusMcp {
+    /// External MCP clients are outside the kernel: treat payloads as `cloud`.
+    fn egress_mcp(&self, args: &Value, result: CallToolResult) -> CallToolResult {
+        let Some(raw) = result.structured_content.clone() else {
+            return result;
+        };
+        let v = crate::agent_tools::apply_egress_registry(
+            &self.state.registry,
+            args,
+            raw,
+            "cloud",
+            true,
+            32768,
+        );
+        if v.get("error").and_then(Value::as_str) == Some("egress.restricted") {
+            return err_text(
+                "egress.restricted: object cannot leave the tenant toward a cloud client",
+            );
+        }
+        tool_ok(v)
+    }
+
     async fn roles(&self, user: &AuthUser) -> Result<Vec<String>, McpError> {
         self.state
             .role_cache

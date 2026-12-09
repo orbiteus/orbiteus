@@ -4,13 +4,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router";
 
 import { BrandLogo } from "@/components/branding/BrandLogo";
-import {
-  DASHBOARD_ITEM,
-  INBOUND_ITEM,
-  KNOWLEDGE_ITEM,
-  NAV_I18N,
-  SYSTEM_NAV,
-} from "@/components/layout/nav";
+import { DASHBOARD_ITEM, NAV_I18N, SYSTEM_NAV, navHrefActive } from "@/components/layout/nav";
 import { SECTION_ICONS, iconForHref } from "@/components/layout/navIcons";
 import {
   readExpandedSections,
@@ -28,26 +22,26 @@ function Leaf({
   href,
   label,
   compact,
+  pathname,
 }: {
   href: string;
   label: string;
   compact: boolean;
+  pathname: string;
 }) {
   const Icon = iconForHref(href);
+  const isActive = navHrefActive(pathname, href);
   return (
     <NavLink
       to={href}
-      end={href === "/"}
+      end
       title={label}
-      className={({ isActive }) =>
-        cn(
-          "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
-          compact && "justify-center px-1",
-          isActive
-            ? "bg-zinc-900 font-medium text-white"
-            : "text-zinc-700 hover:bg-zinc-100",
-        )
-      }
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+        compact && "justify-center px-1",
+        isActive ? "bg-zinc-900 font-medium text-white" : "text-zinc-700 hover:bg-zinc-100",
+      )}
     >
       <Icon className="h-4 w-4 shrink-0 opacity-80" />
       {compact ? <span className="sr-only">{label}</span> : <span className="truncate">{label}</span>}
@@ -122,9 +116,12 @@ export function Sidebar() {
         {open ? <span className="truncate text-sm font-semibold tracking-tight">{name}</span> : null}
       </div>
       <nav className="flex-1 overflow-y-auto p-2" aria-label="Workplace">
-        <Leaf href={DASHBOARD_ITEM.href} label={labelFor("/", t("nav.dashboard"))} compact={!open} />
-        <Leaf href={INBOUND_ITEM.href} label={labelFor("/inbound", INBOUND_ITEM.label)} compact={!open} />
-        <Leaf href={KNOWLEDGE_ITEM.href} label={labelFor("/knowledge", KNOWLEDGE_ITEM.label)} compact={!open} />
+        <Leaf
+          href={DASHBOARD_ITEM.href}
+          label={labelFor("/", t("nav.dashboard"))}
+          compact={!open}
+          pathname={loc.pathname}
+        />
         {open ? (
           <p className="mt-5 mb-1 px-2 text-[11px] font-semibold tracking-wider text-zinc-400">
             {t("nav.system")}
@@ -135,9 +132,7 @@ export function Sidebar() {
         {SYSTEM_NAV.children.map((section) => {
           const SectionIcon = SECTION_ICONS[section.label] ?? iconForHref(section.items[0]?.href ?? "/");
           const isOpen = expanded.has(section.label);
-          const childActive = section.items.some(
-            (item) => loc.pathname === item.href || loc.pathname.startsWith(`${item.href}/`),
-          );
+          const childActive = section.items.some((item) => navHrefActive(loc.pathname, item.href));
           const sectionTitle =
             section.label === "AI"
               ? t("nav.ai")
@@ -176,7 +171,12 @@ export function Sidebar() {
                 <ul className={cn(!open ? "mt-0.5 space-y-0.5" : NAV_CHILD_LIST)} data-nav-children={section.label}>
                   {section.items.map((item) => (
                     <li key={item.href}>
-                      <Leaf href={item.href} label={labelFor(item.href, item.label)} compact={!open} />
+                      <Leaf
+                        href={item.href}
+                        label={labelFor(item.href, item.label)}
+                        compact={!open}
+                        pathname={loc.pathname}
+                      />
                     </li>
                   ))}
                 </ul>

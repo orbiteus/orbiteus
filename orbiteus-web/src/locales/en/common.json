@@ -24,12 +24,15 @@
     "ai": "AI",
     "settings": "Settings",
     "technical": "Technical",
-    "inbound": "Inbound",
     "knowledge": "Knowledge",
     "aiIntegration": "AI Integration",
     "agentConsole": "Agent Console",
+    "myAgents": "Agents",
+    "myRuns": "Runs",
+    "confirms": "Confirmations",
+    "evals": "Evals",
     "agents": "Agents",
-    "agentRuns": "Agent runs",
+    "agentRuns": "Runs",
     "roles": "Roles",
     "access": "Access rights",
     "mail": "Mail",
@@ -45,7 +48,9 @@
     "parameters": "Parameters",
     "audit": "Audit log",
     "languages": "Languages",
-    "sequences": "Sequences"
+    "sequences": "Sequences",
+    "schedules": "Schedules",
+    "branding": "Branding"
   },
   "dash": {
     "companies": "Companies",
@@ -54,11 +59,14 @@
     "modules": "Modules",
     "open": "Open",
     "engineReady": "Workplace is ready. Open modules to see what is installed.",
+    "engineReadyPrefix": "Workplace is ready. Open",
+    "engineReadySuffix": "to see what is installed.",
     "aiStrip": "AI assistant",
     "aiEmpty": "No assistant conversation yet.",
     "askPlaceholder": "Ask the assistant…",
     "ask": "Ask",
-    "quick": "Quick links"
+    "quick": "Quick links",
+    "myAgents": "Agents"
   },
   "shell": {
     "logout": "Log out",
@@ -68,9 +76,20 @@
     "collapse": "Collapse",
     "expand": "Expand"
   },
+  "languagesPage": {
+    "title": "Languages",
+    "body": "Core workplace locales. Switching language reloads the document.",
+    "code": "Code",
+    "label": "Label",
+    "source": "Source",
+    "status": "Status",
+    "active": "Active",
+    "switch": "Switch"
+  },
   "welcome": {
     "title": "Welcome to {{name}}",
-    "body": "Workplace is ready. Sign in to manage companies, users, and modules."
+    "body": "Workplace is ready. Sign in to manage companies, users, and modules.",
+    "openapiDocs": "OpenAPI docs"
   },
   "conflict": "This record was changed by someone else",
   "reload": "Reload",
@@ -81,5 +100,81 @@
   "loading": "Loading…",
   "error": "Something went wrong",
   "patOnce": "Copy this token now. It will not be shown again.",
-  "comingSoon": "This screen ships in a later card."
+  "comingSoon": "This screen ships in a later card.",
+  "cmdk": {
+    "go": "Go to",
+    "actions": "Actions",
+    "agents": "Agents",
+    "run": "Run",
+    "confirm": "Confirm",
+    "pickRecord": "Record"
+  },
+  "ui": {
+    "new": "New",
+    "name": "Name",
+    "email": "Email",
+    "vat": "VAT",
+    "city": "City",
+    "country": "Country",
+    "currency": "Currency",
+    "search": "Search…",
+    "createRecord": "Create {{label}}",
+    "editRecord": "Edit {{label}}",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "couldNotSave": "Could not save",
+    "couldNotDelete": "Could not delete",
+    "couldNotLoad": "Could not load",
+    "preferences": "Preferences",
+    "account": "Account",
+    "access": "Access",
+    "security": "Security",
+    "password": "Password",
+    "timezone": "Timezone",
+    "language": "Language",
+    "active": "Active",
+    "deactivate": "Deactivate",
+    "followUp": "Needs follow-up",
+    "followUpNote": "Follow-up note",
+    "totpOn": "TOTP on",
+    "totpOff": "TOTP off",
+    "lastLogin": "last login {{when}}",
+    "never": "never",
+    "superadmin": "Superadmin"
+  },
+  "schedules": {
+    "body": "Module cron jobs. Enable, disable, or run now.",
+    "empty": "No schedules declared in enabled modules.",
+    "id": "Id",
+    "action": "Action",
+    "cron": "Cron",
+    "tz": "Timezone",
+    "enabled": "Enabled",
+    "last": "Last",
+    "enable": "Enable",
+    "disable": "Disable",
+    "runNow": "Run now",
+    "runQueued": "Run queued"
+  },
+  "branding": {
+    "body": "Tenant overlay on instance identity. Does not rewrite app.toml.",
+    "name": "Display name",
+    "accent": "Accent",
+    "badge": "Show engine badge",
+    "saved": "Branding saved"
+  },
+  "portal": {
+    "title": "Shared record",
+    "opening": "Opening shared record…",
+    "invalid": "This share link is invalid or expired.",
+    "comments": "Comments",
+    "commentPh": "Write a comment…",
+    "post": "Post",
+    "files": "Files"
+  },
+  "share": {
+    "title": "Share links",
+    "create": "Create share link",
+    "revoke": "Revoke"
+  }
 }

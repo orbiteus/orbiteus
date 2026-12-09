@@ -472,36 +472,15 @@ async fn mcp_confirm_instruction_then_succeeds() {
 }
 
 #[tokio::test]
-async fn mcp_search_objects_respects_own_row_rules() {
+async fn mcp_restricted_egress_blocks_cloud_client() {
     let state = state_with().await;
-    let pool = state.sqlx.clone();
-    let clerk = seed_user(&pool, Some("okmod.clerk")).await;
-    let own = seed_user_in(&pool, clerk.tenant, Some("okmod.own")).await;
+    let clerk = seed_user(&state.sqlx, Some("okmod.clerk")).await;
     let app = router(state);
-    let (cookies, csrf, app) = login(app, &clerk.email).await;
-    let res = app
-        .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri("/api/v2/objects/okmod/item")
-                .header(header::COOKIE, &cookies)
-                .header("x-csrf-token", &csrf)
-                .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(
-                    serde_json::to_vec(&json!({ "number": "MCP-1" })).expect("json"),
-                ))
-                .expect("req"),
-        )
-        .await
-        .expect("create");
-    assert_eq!(res.status(), StatusCode::CREATED, "create");
-
-    let (tok_own, app) = mint_pat(app, &own.email).await;
-    let (sid, app) = session(app, &tok_own).await;
+    let (token, app) = mint_pat(app, &clerk.email).await;
+    let (sid, app) = session(app, &token).await;
     let (status, body, _, _, _) = mcp_post(
         app,
-        Some(&tok_own),
+        Some(&token),
         Some(&sid),
         json!({
             "jsonrpc": "2.0",
@@ -518,13 +497,6 @@ async fn mcp_search_objects_respects_own_row_rules() {
     let text = body
         .pointer("/result/content/0/text")
         .and_then(Value::as_str)
-        .unwrap_or("{}");
-    let out: Value = serde_json::from_str(text).unwrap_or_else(|_| body.clone());
-    let items = out
-        .pointer("/items")
-        .or_else(|| out.pointer("/result/structuredContent/items"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    assert!(items.is_empty(), "{out}");
+        .unwrap_or("");
+    assert!(text.contains("egress.restricted"), "{body}");
 }

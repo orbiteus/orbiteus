@@ -122,7 +122,10 @@ async fn visible_docs(
     .map_err(|e| KnowledgeError::Internal(e.to_string()))?;
     let mut ids = Vec::new();
     for item in listed.items {
-        if let Some(id) = item.get("id").and_then(|v| v.as_str()).and_then(|s| Uuid::parse_str(s).ok())
+        if let Some(id) = item
+            .get("id")
+            .and_then(|v| v.as_str())
+            .and_then(|s| Uuid::parse_str(s).ok())
         {
             ids.push(id);
         }

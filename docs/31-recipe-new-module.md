@@ -1,9 +1,12 @@
 # 31 — Recipe: build a module end-to-end
 
-Worked example: module **`inbound`** — deliveries, shortages, supplier
-returns. It implements the reference scenario *"count today's inbound
-shortages, email a report, propose supplier returns, create the return in
-the ERP"*. Copy this structure for every new module.
+**Not shipped.** This is a copy-paste guide for **customer / product
+modules you add**. The public Orbiteus tree ships `base` and `knowledge`
+only — there is no `modules/inbound` and no `/inbound` screen.
+
+Worked example name: **`inbound`** (warehouse shortages). Copy the
+structure into `modules/<your_name>/`. Do not add a demo module to the
+product rail.
 
 ## Step 0 — spec first
 

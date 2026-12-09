@@ -10,6 +10,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// Current counters.
+#[utoipa::path(get, path = "/api/v2/admin/sequences", operation_id = "get_api_v2_admin_sequences", tag = "admin", summary = "List sequences", responses((status = 200, description = "ok")))]
 pub async fn list(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,

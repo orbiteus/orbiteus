@@ -83,6 +83,7 @@ fn map_store(e: orbiteus_store::StoreError) -> ApiError {
 }
 
 /// `GET /api/v2/admin/connectors`.
+#[utoipa::path(get, path = "/api/v2/admin/connectors", operation_id = "get_api_v2_admin_connectors", tag = "admin", summary = "List connectors", responses((status = 200, description = "ok")))]
 pub async fn list_connectors(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -95,6 +96,7 @@ pub async fn list_connectors(
 }
 
 /// `POST /api/v2/admin/connectors`.
+#[utoipa::path(post, path = "/api/v2/admin/connectors", operation_id = "post_api_v2_admin_connectors", tag = "admin", summary = "Create connector", responses((status = 200, description = "ok")))]
 pub async fn create_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -161,10 +163,19 @@ pub async fn create_connector(
         .await
         .map_err(map_store)?
         .ok_or(ApiError::NotFound)?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.connector",
+            Some(id),
+            "create",
+        )
+        .await;
     Ok((StatusCode::CREATED, Json(out(stored))))
 }
 
 /// `GET /api/v2/admin/connectors/{id}`.
+#[utoipa::path(get, path = "/api/v2/admin/connectors/{id}", operation_id = "get_api_v2_admin_connectors_id", tag = "admin", summary = "Get connector", responses((status = 200, description = "ok")))]
 pub async fn get_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -178,6 +189,7 @@ pub async fn get_connector(
 }
 
 /// `PATCH /api/v2/admin/connectors/{id}`.
+#[utoipa::path(patch, path = "/api/v2/admin/connectors/{id}", operation_id = "patch_api_v2_admin_connectors_id", tag = "admin", summary = "Patch connector", responses((status = 200, description = "ok")))]
 pub async fn patch_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -217,10 +229,19 @@ pub async fn patch_connector(
         .await
         .map_err(map_store)?
         .ok_or(ApiError::NotFound)?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.connector",
+            Some(id),
+            "update",
+        )
+        .await;
     Ok(Json(out(row)))
 }
 
 /// `DELETE /api/v2/admin/connectors/{id}`.
+#[utoipa::path(delete, path = "/api/v2/admin/connectors/{id}", operation_id = "delete_api_v2_admin_connectors_id", tag = "admin", summary = "Delete connector", responses((status = 200, description = "ok")))]
 pub async fn delete_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -232,10 +253,19 @@ pub async fn delete_connector(
     if !ok {
         return Err(ApiError::NotFound);
     }
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.connector",
+            Some(id),
+            "delete",
+        )
+        .await;
     Ok(StatusCode::NO_CONTENT)
 }
 
 /// `POST /api/v2/admin/connectors/{id}/test`.
+#[utoipa::path(post, path = "/api/v2/admin/connectors/{id}/test", operation_id = "post_api_v2_admin_connectors_id_test", tag = "admin", summary = "Test connector", responses((status = 200, description = "ok")))]
 pub async fn test_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -260,6 +290,7 @@ pub async fn test_connector(
 }
 
 /// `POST /api/v2/admin/connectors/{id}/sync`.
+#[utoipa::path(post, path = "/api/v2/admin/connectors/{id}/sync", operation_id = "post_api_v2_admin_connectors_id_sync", tag = "admin", summary = "Sync connector", responses((status = 200, description = "ok")))]
 pub async fn sync_connector(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,

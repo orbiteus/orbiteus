@@ -23,5 +23,8 @@ Accepted for `v1.1.x`. Where a 2.0 ADR supersedes a 1.x ADR, that applies
 | 0039 | [Core ship set = 1.x core modules and screens](./0039-core-ship-set-matches-1x.md) | Accepted | kernel-only GA |
 | 0040 | [Post-quantum TLS (hybrid ML-KEM)](./0040-post-quantum-cryptography.md) | Accepted | classical-only public TLS at GA |
 | 0041 | [Recharts for agent chart fences](./0041-recharts-agent-charts.md) | Accepted | F10 charts without a BI module |
+| 0042 | [Staff-owned agents](./0042-staff-owned-agents.md) | Accepted | admin-only agent create |
+| 0043 | [Intelligence ownership plane](./0043-intelligence-ownership-plane.md) | Accepted | in-kernel trainer |
+| 0044 | [LLM egress policy](./0044-llm-egress-policy.md) | Accepted | unconstrained BYOK payloads |
 
 Template: [`docs/adr/_template.md`](../../adr/_template.md).

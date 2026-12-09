@@ -2,6 +2,7 @@ node_modules
 dist
 playwright-report
 test-results
+tests/e2e-live/.auth
 blob-report
 .vite
 *.local

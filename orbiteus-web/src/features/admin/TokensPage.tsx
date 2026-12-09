@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { QueryTable } from "@/components/admin/QueryTable";
+import { RecordDialog } from "@/components/admin/RecordDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,6 +37,7 @@ export function TokensPage() {
     },
     onSuccess: (data) => {
       setOnce(data?.token ?? null);
+      setOpen(false);
       toast.success("Token created");
       void qc.invalidateQueries({ queryKey: ["auth", "tokens"] });
     },
@@ -72,24 +74,18 @@ export function TokensPage() {
       void qc.invalidateQueries({ queryKey: ["auth", "oauth-grants"] });
     },
   });
+  const [open, setOpen] = useState(false);
   return (
-    <div className="max-w-2xl space-y-4">
-      <PageHeader title="Personal access tokens" description="Bearer tokens for MCP and scripts. Shown once." />
-      <form
-        className="flex items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          create.mutate();
-        }}
-      >
-        <div className="flex-1">
-          <Label htmlFor="tok-name">Name</Label>
-          <Input id="tok-name" value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <Button type="submit" disabled={create.isPending}>
-          {t("create")}
-        </Button>
-      </form>
+    <div className="space-y-4">
+      <PageHeader
+        title="Personal access tokens"
+        description="Bearer tokens for MCP and scripts. Shown once."
+        actions={
+          <Button type="button" onClick={() => setOpen(true)}>
+            New token
+          </Button>
+        }
+      />
       {once ? (
         <div className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">
           <p>{t("patOnce")}</p>
@@ -127,6 +123,23 @@ export function TokensPage() {
           },
         ]}
       />
+      <RecordDialog open={open} onOpenChange={setOpen} title="New personal access token">
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create.mutate();
+          }}
+        >
+          <div>
+            <Label htmlFor="tok-name">Name</Label>
+            <Input id="tok-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <Button type="submit" disabled={create.isPending}>
+            {t("create")}
+          </Button>
+        </form>
+      </RecordDialog>
     </div>
   );
 }

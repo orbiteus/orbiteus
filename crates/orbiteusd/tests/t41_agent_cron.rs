@@ -45,7 +45,7 @@ async fn due_cron_enqueues_agent_run() {
     sqlx::query(
         r#"
         INSERT INTO kernel_agents (id, tenant_id, code, name, instructions, schedule_cron, schedule_prompt, run_as_user_id, active)
-        VALUES ($1,$2,'watch','Watch','x','* * * * *','check inbound', $3, true)
+        VALUES ($1,$2,'watch','Watch','x','* * * * *','check mailbox', $3, true)
         "#,
     )
     .bind(aid)
@@ -72,7 +72,7 @@ async fn due_cron_enqueues_agent_run() {
     let prompt: String = row.get("prompt");
     assert_eq!(trigger, "schedule");
     assert_eq!(user_id, uid);
-    assert_eq!(prompt, "check inbound");
+    assert_eq!(prompt, "check mailbox");
     let n: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM kernel_outbox WHERE tenant_id = $1 AND kind = 'agent.run'",
     )

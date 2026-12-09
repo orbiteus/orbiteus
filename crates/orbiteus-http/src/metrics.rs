@@ -22,6 +22,7 @@ pub fn inc_knowledge_searches() {
 }
 
 /// Encode the default process registry (empty until later cards).
+#[utoipa::path(get, path = "/metrics", operation_id = "get_metrics", tag = "system", summary = "Prometheus metrics", responses((status = 200, description = "ok")))]
 pub async fn metrics() -> (StatusCode, HeaderMap, String) {
     let encoder = TextEncoder::new();
     let metric_families = prometheus::gather();

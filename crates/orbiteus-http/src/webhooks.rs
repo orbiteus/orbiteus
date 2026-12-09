@@ -28,6 +28,7 @@ pub struct CreateBody {
 }
 
 /// List webhooks (secret omitted).
+#[utoipa::path(get, path = "/api/v2/admin/webhooks", operation_id = "get_api_v2_admin_webhooks", tag = "admin", summary = "List webhooks", responses((status = 200, description = "ok")))]
 pub async fn list(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -56,6 +57,7 @@ pub async fn list(
 }
 
 /// Create webhook; returns HMAC secret once.
+#[utoipa::path(post, path = "/api/v2/admin/webhooks", operation_id = "post_api_v2_admin_webhooks", tag = "admin", summary = "Create webhook", responses((status = 200, description = "ok")))]
 pub async fn create(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -86,6 +88,14 @@ pub async fn create(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.webhook",
+            Some(id),
+            "create",
+        )
+        .await;
     Ok((
         StatusCode::CREATED,
         Json(json!({
@@ -103,6 +113,7 @@ pub struct PatchBody {
 }
 
 /// Patch webhook.
+#[utoipa::path(patch, path = "/api/v2/admin/webhooks/{id}", operation_id = "patch_api_v2_admin_webhooks_id", tag = "admin", summary = "Patch webhook", responses((status = 200, description = "ok")))]
 pub async fn patch(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -126,10 +137,19 @@ pub async fn patch(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.webhook",
+            Some(id),
+            "update",
+        )
+        .await;
     Ok(Json(json!({ "id": id })))
 }
 
 /// Delete webhook.
+#[utoipa::path(delete, path = "/api/v2/admin/webhooks/{id}", operation_id = "delete_api_v2_admin_webhooks_id", tag = "admin", summary = "Delete webhook", responses((status = 200, description = "ok")))]
 pub async fn delete(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -141,10 +161,19 @@ pub async fn delete(
         .execute(&state.sqlx)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.webhook",
+            Some(id),
+            "delete",
+        )
+        .await;
     Ok(StatusCode::NO_CONTENT)
 }
 
 /// Synthetic test POST.
+#[utoipa::path(post, path = "/api/v2/admin/webhooks/{id}/test", operation_id = "post_api_v2_admin_webhooks_id_test", tag = "admin", summary = "Test webhook", responses((status = 200, description = "ok")))]
 pub async fn test(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -210,6 +239,7 @@ fn hex(bytes: impl AsRef<[u8]>) -> String {
 }
 
 /// Last 100 outbox rows for this webhook.
+#[utoipa::path(get, path = "/api/v2/admin/webhooks/{id}/deliveries", operation_id = "get_api_v2_admin_webhooks_id_deliveries", tag = "admin", summary = "Webhook deliveries", responses((status = 200, description = "ok")))]
 pub async fn deliveries(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,

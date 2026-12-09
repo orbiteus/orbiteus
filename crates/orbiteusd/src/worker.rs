@@ -20,7 +20,6 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use uuid::Uuid;
 
-use crate::bootstrap;
 use crate::serve::refuse_if_pending;
 
 /// SMTP settings from env.
@@ -276,6 +275,18 @@ async fn deliver_embed(
     .map_err(|e| e.to_string())
 }
 
+async fn deliver_eval(pool: &PgPool, row: &OutboxRow) -> Result<(), String> {
+    let suite_id = row
+        .payload
+        .get("suite_id")
+        .and_then(|v| v.as_str())
+        .and_then(|s| Uuid::parse_str(s).ok())
+        .ok_or_else(|| "eval.run missing suite_id".to_string())?;
+    orbiteus_http::replay_eval_suite(pool, row.tenant_id, suite_id)
+        .await
+        .map(|_| ())
+}
+
 async fn deliver_agent(
     pool: &PgPool,
     row: &OutboxRow,
@@ -358,6 +369,7 @@ async fn handle_kind(
         "knowledge.embed_record" => DrainJob::Finish(deliver_embed(pool, row, rt).await),
         "webhook.deliver" => DrainJob::Finish(deliver_webhook_row(pool, row, rt).await),
         "agent.run" => DrainJob::Finish(deliver_agent(pool, row, rt).await),
+        "eval.run" => DrainJob::Finish(deliver_eval(pool, row).await),
         "schedule.run" => DrainJob::Finish(deliver_schedule(pool, row, rt).await),
         _ => DrainJob::Defer,
     }
@@ -550,7 +562,6 @@ pub async fn run(cfg: Config) -> anyhow::Result<()> {
     let redis = connect_redis(&cfg.redis_url)
         .await
         .with_context(|| format!("redis {}", cfg.redis_url))?;
-    bootstrap::maybe_bootstrap(&cfg, &sqlx).await?;
     let modules = ModuleRegistry::load(&cfg.modules_path, cfg.modules_enabled.as_deref())
         .context("load modules")?;
     let policies = Arc::new(

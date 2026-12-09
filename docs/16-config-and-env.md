@@ -27,7 +27,7 @@ variables abort startup with a clear message.
 | `ORB_SECRETS_KEY` | yes | — | Exactly 32 bytes, base64 (AES-256-GCM for connector secrets, TOTP) |
 | `ORB_SECRETS_KEY_PREVIOUS` | no | empty | Decrypt-only during rotation |
 | `ORB_MODULES_PATH` | no | `./modules` (host); `/usr/share/orbiteus/modules` in compose | Directory with modules. Compose **must** override the host `./modules` from `.env`, or the kernel starts with an empty registry and object CRUD 404s. |
-| `ORB_MODULES_ENABLED` | no | all found | Comma list, e.g. `inbound,crm` |
+| `ORB_MODULES_ENABLED` | no | all found | Comma list, e.g. `base,knowledge` |
 | `ORB_ACTION_TIMEOUT_MS` | no | `30000` | Default per action unless `timeout_ms` set |
 | `ORB_ACCESS_TTL_SECS` | no | `900` | Access JWT TTL |
 | `ORB_REFRESH_TTL_SECS` | no | `604800` | Refresh token TTL |

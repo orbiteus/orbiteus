@@ -27,6 +27,9 @@ impl PolicySet {
         s.roles.insert("kernel.admin".into());
         s.role_titles
             .insert("kernel.admin".into(), "Administrator".into());
+        s.roles.insert("kernel.agent.share".into());
+        s.role_titles
+            .insert("kernel.agent.share".into(), "Share team agents".into());
         s
     }
 
@@ -125,6 +128,11 @@ impl PolicySet {
 
     pub fn is_kernel_admin(&self, principal: &Principal, roles: &[String]) -> bool {
         principal.is_superadmin || roles.iter().any(|r| r == "kernel.admin")
+    }
+
+    /// Superadmin, `kernel.admin`, or `kernel.agent.share`.
+    pub fn can_share_agents(&self, principal: &Principal, roles: &[String]) -> bool {
+        self.is_kernel_admin(principal, roles) || roles.iter().any(|r| r == "kernel.agent.share")
     }
 
     /// Structured scope for SQL builders.
@@ -251,16 +259,15 @@ mod tests {
         let mut ops = OpSet::empty();
         ops.insert(Op::Read);
         ops.insert(Op::Update);
-        s.grants
-            .insert(("clerk".into(), "inbound.item".into()), ops);
-        s.grants.insert(("mgr".into(), "inbound.item".into()), ops);
+        s.grants.insert(("clerk".into(), "stock.item".into()), ops);
+        s.grants.insert(("mgr".into(), "stock.item".into()), ops);
         let f = compile_clause("created_by", "eq", Some(&json!("$user_id"))).expect("f");
         s.rules.insert(
-            ("clerk".into(), "inbound.item".into(), Op::Read),
+            ("clerk".into(), "stock.item".into(), Op::Read),
             vec![vec![f.clone()]],
         );
         s.rules.insert(
-            ("clerk".into(), "inbound.item".into(), Op::Update),
+            ("clerk".into(), "stock.item".into(), Op::Update),
             vec![vec![f]],
         );
         s
@@ -272,13 +279,12 @@ mod tests {
         s.roles.insert("clerk".into());
         let mut ops = OpSet::empty();
         ops.insert(Op::Read);
-        s.grants
-            .insert(("clerk".into(), "inbound.item".into()), ops);
+        s.grants.insert(("clerk".into(), "stock.item".into()), ops);
         let p = principal(new_id(), new_id(), false);
         let roles = vec!["clerk".into()];
-        assert!(s.can(&p, &roles, "inbound.item", Op::Read));
+        assert!(s.can(&p, &roles, "stock.item", Op::Read));
         assert!(matches!(
-            s.row_filter(&p, &roles, "inbound.item", Op::Read),
+            s.row_filter(&p, &roles, "stock.item", Op::Read),
             RowFilter::Unrestricted
         ));
     }
@@ -289,7 +295,7 @@ mod tests {
         let uid = new_id();
         let p = principal(uid, new_id(), false);
         let roles = vec!["clerk".into()];
-        match s.row_filter(&p, &roles, "inbound.item", Op::Read) {
+        match s.row_filter(&p, &roles, "stock.item", Op::Read) {
             RowFilter::Sql(frag) => {
                 assert!(frag.sql.contains("created_by"));
                 assert!(matches!(frag.binds.first(), Some(crate::SqlValue::Uuid(u)) if *u == uid));
@@ -304,7 +310,7 @@ mod tests {
         let p = principal(new_id(), new_id(), false);
         let roles = vec!["clerk".into(), "mgr".into()];
         assert!(matches!(
-            s.row_filter(&p, &roles, "inbound.item", Op::Read),
+            s.row_filter(&p, &roles, "stock.item", Op::Read),
             RowFilter::Unrestricted
         ));
     }
@@ -314,12 +320,12 @@ mod tests {
         let mut s = set_own_rule();
         let f2 = compile_clause("status", "eq", Some(&json!("open"))).expect("f2");
         s.rules.insert(
-            ("mgr".into(), "inbound.item".into(), Op::Read),
+            ("mgr".into(), "stock.item".into(), Op::Read),
             vec![vec![f2]],
         );
         let p = principal(new_id(), new_id(), false);
         let roles = vec!["clerk".into(), "mgr".into()];
-        match s.row_filter(&p, &roles, "inbound.item", Op::Read) {
+        match s.row_filter(&p, &roles, "stock.item", Op::Read) {
             RowFilter::Sql(frag) => {
                 assert!(frag.sql.contains(" OR "));
                 assert!(frag.sql.contains("created_by"));
@@ -338,18 +344,18 @@ mod tests {
         let roles = vec!["clerk".into()];
         let mut row = serde_json::Map::new();
         row.insert("created_by".into(), json!(other.to_string()));
-        assert!(!s.payload_allowed(&p, &roles, "inbound.item", Op::Update, &row));
+        assert!(!s.payload_allowed(&p, &roles, "stock.item", Op::Update, &row));
         row.insert("created_by".into(), json!(uid.to_string()));
-        assert!(s.payload_allowed(&p, &roles, "inbound.item", Op::Update, &row));
+        assert!(s.payload_allowed(&p, &roles, "stock.item", Op::Update, &row));
     }
 
     #[test]
     fn no_role_deny() {
         let s = PolicySet::kernel_only();
         let p = principal(new_id(), new_id(), false);
-        assert!(!s.can(&p, &[], "inbound.item", Op::Read));
+        assert!(!s.can(&p, &[], "stock.item", Op::Read));
         assert!(matches!(
-            s.row_filter(&p, &[], "inbound.item", Op::Read),
+            s.row_filter(&p, &[], "stock.item", Op::Read),
             RowFilter::Deny
         ));
     }

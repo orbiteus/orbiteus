@@ -361,10 +361,13 @@ Shipped in `modules/base/` (core, always enabled), like 1.x `modules/base`:
 
 | Object | Purpose | Key fields |
 |--------|---------|------------|
-| `base.company` | Legal entities of the tenant | `name`, `tax_id`, `country`, `currency` |
+| `base.company` | Legal entities of the tenant | `name`, `tax_id`, `country`, `currency`, `follow_up`, `follow_up_note` |
 | `base.partner` | Organisations and people the company works with (customers, suppliers) | `name`, `kind` (`organization`/`person`), `email`, `phone`, `tax_id`, `parent_id` (ref partner), `tags` (json) |
 
 Roles: `base.reader` (read both), `base.editor` (read/create/update/delete).
+Actions (`modules/base/actions.toml`): `base.search_companies`,
+`base.get_company`, `base.search_partners`, `base.get_partner`,
+`base.flag_company` (confirm), `base.note_company` (confirm).
 Other modules `ref` these objects (e.g. `inbound.supplier` may become
 `base.partner` in deployments that prefer one partner list).
 `kernel_users` gains nothing; user-to-company assignment is on the user

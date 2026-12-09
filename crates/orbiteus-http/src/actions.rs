@@ -52,6 +52,7 @@ pub struct InvokeBody {
 }
 
 /// GET invocable actions.
+#[utoipa::path(get, path = "/api/v2/actions", operation_id = "get_api_v2_actions", tag = "actions", summary = "Invocable actions", responses((status = 200, description = "ok")))]
 pub async fn list_actions(
     State(state): State<AppState>,
     user: AuthUser,
@@ -66,6 +67,7 @@ pub async fn list_actions(
 }
 
 /// POST invoke.
+#[utoipa::path(post, path = "/api/v2/actions/{action_id}", operation_id = "post_api_v2_actions_action_id", tag = "actions", summary = "Invoke action", responses((status = 200, description = "ok")))]
 pub async fn invoke_action(
     State(state): State<AppState>,
     user: AuthUser,
@@ -177,6 +179,7 @@ fn run_json(r: &orbiteus_store::action_runs::ActionRun) -> Value {
 }
 
 /// GET `/action-runs`.
+#[utoipa::path(get, path = "/api/v2/action-runs", operation_id = "get_api_v2_action_runs", tag = "actions", summary = "Action runs", responses((status = 200, description = "ok")))]
 pub async fn list_runs(
     State(state): State<AppState>,
     user: AuthUser,
@@ -218,6 +221,7 @@ pub async fn list_runs(
 }
 
 /// GET `/action-runs/{id}`.
+#[utoipa::path(get, path = "/api/v2/action-runs/{id}", operation_id = "get_api_v2_action_runs_id", tag = "actions", summary = "Action run", responses((status = 200, description = "ok")))]
 pub async fn get_run(
     State(state): State<AppState>,
     user: AuthUser,
@@ -239,4 +243,59 @@ pub async fn get_run(
         return Err(ApiError::NotFound);
     }
     Ok(Json(run_json(&row)))
+}
+
+/// Owner rejects an awaiting confirmation; seeds eval `must_not_call`.
+#[utoipa::path(post, path = "/api/v2/action-runs/{id}/reject", operation_id = "post_api_v2_action_runs_id_reject", tag = "actions", summary = "Reject confirmation", responses((status = 200, description = "ok")))]
+pub async fn reject_run(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<Value>, ApiError> {
+    let Some(row) = orbiteus_store::action_runs::get(&state.sqlx, user.principal.tenant_id, id)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?
+    else {
+        return Err(ApiError::NotFound);
+    };
+    if row.user_id != user.principal.user_id {
+        return Err(ApiError::NotFound);
+    }
+    if row.status != "awaiting_confirmation" {
+        return Err(ApiError::Validation(vec![orbiteus_core::FieldError {
+            pointer: "/status".into(),
+            message: "not awaiting confirmation".into(),
+        }]));
+    }
+    let mut tx = state
+        .sqlx
+        .begin()
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    orbiteus_store::action_runs::finish(
+        &mut tx,
+        id,
+        "failed",
+        None,
+        Some(&json!({"code": "rejected"})),
+    )
+    .await
+    .map_err(|e| ApiError::Internal(e.to_string()))?;
+    tx.commit()
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+    let prompt = format!("Rejected confirm for {}", row.action_id);
+    let case_id = crate::evals::seed_must_not_from_reject(
+        &state.sqlx,
+        user.principal.tenant_id,
+        &row.action_id,
+        &prompt,
+    )
+    .await
+    .map_err(ApiError::Internal)?;
+    Ok(Json(json!({
+        "id": id,
+        "status": "failed",
+        "eval_case_id": case_id
+    })))
 }

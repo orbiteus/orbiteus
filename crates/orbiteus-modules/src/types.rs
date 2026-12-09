@@ -41,6 +41,9 @@ pub struct ObjectModel {
     /// Hidden from AI tools.
     #[serde(default = "default_true")]
     pub ai_visible: bool,
+    /// Cloud LLM credentials must not receive this object's tool payload.
+    #[serde(default)]
+    pub restricted_egress: bool,
     /// Fields for semantic embed.
     #[serde(default)]
     pub embed_fields: Vec<String>,

@@ -11,6 +11,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// Combined module defaults + overrides.
+#[utoipa::path(get, path = "/api/v2/admin/schedules", operation_id = "get_api_v2_admin_schedules", tag = "admin", summary = "List schedules", responses((status = 200, description = "ok")))]
 pub async fn list(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -57,6 +58,7 @@ pub struct Patch {
 }
 
 /// Patch override.
+#[utoipa::path(patch, path = "/api/v2/admin/schedules/{id}", operation_id = "patch_api_v2_admin_schedules_id", tag = "admin", summary = "Patch schedule", responses((status = 200, description = "ok")))]
 pub async fn patch(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -85,6 +87,7 @@ pub async fn patch(
 }
 
 /// Run now: enqueue `schedule.run`.
+#[utoipa::path(post, path = "/api/v2/admin/schedules/{id}/run", operation_id = "post_api_v2_admin_schedules_id_run", tag = "admin", summary = "Run schedule", responses((status = 200, description = "ok")))]
 pub async fn run_now(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,

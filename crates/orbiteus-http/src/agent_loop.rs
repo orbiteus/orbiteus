@@ -178,14 +178,22 @@ pub async fn execute_run(
     let cred = load_cred(env, tenant_id, credential_id, model_override).await;
     let use_mock = match &cred {
         None => true,
-        Some(c) => {
-            c.api_key.as_deref().unwrap_or("").is_empty() && c.provider != "ollama"
-        }
+        Some(c) => c.api_key.as_deref().unwrap_or("").is_empty() && c.provider != "ollama",
     };
 
     if use_mock {
         let output = format!("(mock) I received: {prompt}");
-        finish_ok(env, redis, tenant_id, run_id, &output, 0, 0, json!([{ "role": "assistant", "content": output }])).await?;
+        finish_ok(
+            env,
+            redis,
+            tenant_id,
+            run_id,
+            &output,
+            0,
+            0,
+            json!([{ "role": "assistant", "content": output }]),
+        )
+        .await?;
         return Ok(output);
     }
     let cred = cred.ok_or_else(|| "llm.credential_missing".to_string())?;
@@ -216,6 +224,7 @@ pub async fn execute_run(
         allowed_actions: &allowed_actions,
         can_delegate_to: &can_delegate_to,
         run_id,
+        eval_readonly: false,
     };
     let tools = agent_tools::specs_for(&tool_ctx);
     let budget = std::time::Duration::from_secs(env.cfg.agent_max_seconds.max(1));
@@ -329,8 +338,16 @@ async fn run_steps(
                 )
                 .await
             } else {
-                agent_tools::dispatch(tool_ctx, &call.name, args).await
+                agent_tools::dispatch(tool_ctx, &call.name, args.clone()).await
             };
+            let result = agent_tools::apply_egress(
+                tool_ctx,
+                &args,
+                result,
+                &cred.egress_class,
+                cred.redact_sensitive,
+                cred.max_tool_result_bytes,
+            );
             let text = serde_json::to_string(&result).unwrap_or_else(|_| "{}".into());
             emit(
                 env,
@@ -543,7 +560,7 @@ async fn load_cred(
 ) -> Option<LlmCred> {
     let row = if let Some(id) = credential_id {
         sqlx::query(
-            "SELECT provider, base_url, api_key_enc, default_model FROM kernel_ai_credentials WHERE id = $1 AND tenant_id = $2 AND is_active",
+            "SELECT provider, base_url, api_key_enc, default_model, egress_class, redact_sensitive, max_tool_result_bytes FROM kernel_ai_credentials WHERE id = $1 AND tenant_id = $2 AND is_active",
         )
         .bind(id)
         .bind(tenant_id)
@@ -553,7 +570,7 @@ async fn load_cred(
         .flatten()
     } else {
         sqlx::query(
-            "SELECT provider, base_url, api_key_enc, default_model FROM kernel_ai_credentials WHERE tenant_id = $1 AND is_active ORDER BY is_default DESC, created_at ASC LIMIT 1",
+            "SELECT provider, base_url, api_key_enc, default_model, egress_class, redact_sensitive, max_tool_result_bytes FROM kernel_ai_credentials WHERE tenant_id = $1 AND is_active ORDER BY is_default DESC, created_at ASC LIMIT 1",
         )
         .bind(tenant_id)
         .fetch_optional(env.pool)
@@ -583,6 +600,11 @@ async fn load_cred(
         base_url: base,
         api_key,
         model,
+        egress_class: row
+            .try_get::<String, _>("egress_class")
+            .unwrap_or_else(|_| "cloud".into()),
+        redact_sensitive: row.try_get("redact_sensitive").unwrap_or(true),
+        max_tool_result_bytes: row.try_get("max_tool_result_bytes").unwrap_or(32768),
     })
 }
 
@@ -717,4 +739,3 @@ pub async fn test_provider(
         "model": cred.model,
     }))
 }
-

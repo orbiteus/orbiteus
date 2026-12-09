@@ -2,12 +2,12 @@
 
 #![forbid(unsafe_code)]
 
+mod base;
 mod builtin;
 mod connector;
 mod effects;
 mod error;
 mod handlers;
-mod inbound;
 mod invoke;
 mod mail;
 mod sample_okmod;

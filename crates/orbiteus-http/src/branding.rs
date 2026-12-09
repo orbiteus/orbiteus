@@ -44,6 +44,7 @@ fn defaults(state: &AppState) -> BrandingOut {
 }
 
 /// `GET /api/v2/branding`.
+#[utoipa::path(get, path = "/api/v2/branding", operation_id = "get_api_v2_branding", tag = "branding", summary = "Public branding", responses((status = 200, description = "ok")))]
 pub async fn branding(
     State(state): State<AppState>,
     Query(q): Query<BrandingQ>,
@@ -58,6 +59,7 @@ pub async fn branding(
 }
 
 /// Admin GET overlay (merged with instance defaults).
+#[utoipa::path(get, path = "/api/v2/admin/branding", operation_id = "get_api_v2_admin_branding", tag = "admin", summary = "Get branding", responses((status = 200, description = "ok")))]
 pub async fn admin_get(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -80,6 +82,7 @@ pub struct PutBody {
 }
 
 /// Admin PUT overlay.
+#[utoipa::path(put, path = "/api/v2/admin/branding", operation_id = "put_api_v2_admin_branding", tag = "admin", summary = "Put branding", responses((status = 200, description = "ok")))]
 pub async fn admin_put(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -158,6 +161,7 @@ pub struct LogoQ {
 }
 
 /// `GET /api/v2/branding/logo` — instance logo bytes, or 404.
+#[utoipa::path(get, path = "/api/v2/branding/logo", operation_id = "get_api_v2_branding_logo", tag = "branding", summary = "Instance logo", responses((status = 200, description = "ok")))]
 pub async fn branding_logo(
     State(state): State<AppState>,
     Query(q): Query<LogoQ>,

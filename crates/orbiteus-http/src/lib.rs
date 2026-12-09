@@ -1,21 +1,23 @@
 //! Axum HTTP surface for `orbiteusd`.
 
 #![forbid(unsafe_code)]
-#![recursion_limit = "256"]
+#![recursion_limit = "512"]
 
 mod actions;
 mod admin;
 mod agent_loop;
 mod agent_tools;
 mod agents;
-mod llm;
 mod attachments;
 mod auth;
 mod branding;
 pub mod error;
+mod evals;
 mod health;
 mod idempotency;
+mod intelligence;
 mod knowledge;
+mod llm;
 mod mcp;
 mod metrics;
 mod oauth;
@@ -33,8 +35,9 @@ pub mod state;
 mod status;
 mod webhooks;
 
-pub use agent_loop::{execute_run as execute_agent_run, AgentLoopEnv};
+pub use agent_loop::{AgentLoopEnv, execute_run as execute_agent_run};
 pub use error::ApiError;
+pub use evals::replay_eval_suite;
 pub use router::router;
 pub use state::{AppState, connect_redis};
 pub use webhooks::deliver as deliver_webhook;

@@ -4,6 +4,7 @@ use orbiteus_actions::{
     ActionError, BuiltinCtx, InvokeContext, builtin_get, builtin_search, can_invoke, invoke,
 };
 use orbiteus_core::Principal;
+use orbiteus_modules::ModuleRegistry;
 use orbiteus_rbac::Op;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -28,6 +29,8 @@ pub struct ToolCtx<'a> {
     pub can_delegate_to: &'a [String],
     /// Current run (audit).
     pub run_id: Uuid,
+    /// Eval replay must not invoke write actions.
+    pub eval_readonly: bool,
 }
 
 fn read_schema() -> Value {
@@ -49,19 +52,14 @@ fn read_schema() -> Value {
 }
 
 fn tool_allowed(list: &[String], name: &str) -> bool {
-    list.is_empty()
-        || list.iter().any(|t| t == name)
-        || list.iter().any(|t| t == "*")
+    list.is_empty() || list.iter().any(|t| t == name) || list.iter().any(|t| t == "*")
 }
 
 /// JSON Schema tools for this agent ∩ user.
 pub fn specs_for(ctx: &ToolCtx<'_>) -> Vec<ToolSpec> {
     let schema = read_schema();
     let reads = [
-        (
-            "orbiteus__list_objects",
-            "List objects this user can read.",
-        ),
+        ("orbiteus__list_objects", "List objects this user can read."),
         (
             "orbiteus__search_objects",
             "Search records (capped count, limit ≤ 100).",
@@ -129,8 +127,106 @@ pub fn specs_for(ctx: &ToolCtx<'_>) -> Vec<ToolSpec> {
     out
 }
 
+fn object_restricted_reg(registry: &ModuleRegistry, object: &str) -> bool {
+    let Some((module, name)) = object.split_once('.') else {
+        return false;
+    };
+    registry
+        .object(module, name)
+        .is_some_and(|(_, m)| m.restricted_egress)
+}
+
+fn redact_sensitive_reg(registry: &ModuleRegistry, v: &mut Value) {
+    let mut names = Vec::new();
+    for m in registry.modules.values() {
+        for model in &m.models {
+            for f in &model.field {
+                if f.sensitive {
+                    names.push(f.name.clone());
+                }
+            }
+        }
+    }
+    fn walk(v: &mut Value, names: &[String]) {
+        match v {
+            Value::Object(map) => {
+                for (k, child) in map.iter_mut() {
+                    if names.iter().any(|n| n == k) {
+                        *child = json!("***");
+                    } else {
+                        walk(child, names);
+                    }
+                }
+            }
+            Value::Array(arr) => {
+                for child in arr {
+                    walk(child, names);
+                }
+            }
+            _ => {}
+        }
+    }
+    walk(v, &names);
+}
+
+/// Apply egress using the module registry (LLM loop and MCP).
+pub fn apply_egress_registry(
+    registry: &ModuleRegistry,
+    args: &Value,
+    mut result: Value,
+    egress_class: &str,
+    redact: bool,
+    max_bytes: i32,
+) -> Value {
+    if let Some(object) = args.get("object").and_then(Value::as_str)
+        && object_restricted_reg(registry, object)
+        && egress_class == "cloud"
+    {
+        return err("egress.restricted");
+    }
+    if redact {
+        redact_sensitive_reg(registry, &mut result);
+    }
+    let Ok(text) = serde_json::to_string(&result) else {
+        return result;
+    };
+    let cap = max_bytes.max(64) as usize;
+    if text.len() > cap {
+        return json!({ "error": "egress.truncated", "preview": &text[..cap] });
+    }
+    result
+}
+
+/// Apply credential egress to a tool result (T46).
+pub fn apply_egress(
+    ctx: &ToolCtx<'_>,
+    args: &Value,
+    result: Value,
+    egress_class: &str,
+    redact: bool,
+    max_bytes: i32,
+) -> Value {
+    apply_egress_registry(
+        ctx.env.registry,
+        args,
+        result,
+        egress_class,
+        redact,
+        max_bytes,
+    )
+}
+
 /// Run one tool; JSON result always (errors as `{ "error": ... }`).
 pub async fn dispatch(ctx: &ToolCtx<'_>, name: &str, args: Value) -> Value {
+    if ctx.eval_readonly
+        && !name.starts_with("orbiteus__search")
+        && !name.starts_with("orbiteus__get")
+        && !name.starts_with("orbiteus__list")
+        && !name.starts_with("orbiteus__aggregate")
+        && !name.starts_with("orbiteus__semantic")
+    {
+        return err("eval.readonly");
+    }
     match name {
         "orbiteus__list_objects" => list_objects(ctx),
         "orbiteus__search_objects" => search_objects(ctx, &args).await,
@@ -333,8 +429,7 @@ async fn semantic_search(ctx: &ToolCtx<'_>, args: &Value) -> Value {
 
 async fn invoke_action(ctx: &ToolCtx<'_>, tool: &str, mut args: Value) -> Value {
     let action_id = tool.replace("__", ".");
-    if ctx.allowed_actions.is_empty() || !ctx.allowed_actions.iter().any(|id| id == &action_id)
-    {
+    if ctx.allowed_actions.is_empty() || !ctx.allowed_actions.iter().any(|id| id == &action_id) {
         return err("auth.forbidden: action not on agent allowlist");
     }
     let confirm_token = args

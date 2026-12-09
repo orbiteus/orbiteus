@@ -70,7 +70,7 @@ doc. Do not paste the Python or Mantine.
 | 2 Objects (T08–T12) | Core | TOML loader, SeaORM tables, generic REST, OpenAPI. |
 | 3 Governance (T13–T16) | Core | RBAC, audit, outbox, connectors. |
 | 4 Actions + MCP (T17–T19) | Core | Action runtime, MCP tools, SSE. |
-| 5 Web (T20–T23) | Stitch + core | Scaffold Vite SPA like CalTraining; **write** login/shell/admin/inbound pages. |
+| 5 Web (T20–T23) | Stitch + core | Scaffold Vite SPA like CalTraining; **write** login/shell/admin pages. |
 | 6 Parity (T27–T40) | Core | Knowledge, SSO, F-features, white-label chrome. Capability list from 37–40, implementations new. |
 | 7 Ship (T24–T26) | Stitch | Images, compose, `import-v1` **data**, not code. |
 

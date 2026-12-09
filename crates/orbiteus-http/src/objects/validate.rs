@@ -264,6 +264,7 @@ mod redact_tests {
             ai_visible: true,
             embed_fields: vec![],
             portal: false,
+            restricted_egress: false,
             index_for_grouping: vec![],
             field: vec![FieldDef {
                 name: "notes".into(),

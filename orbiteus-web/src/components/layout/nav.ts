@@ -8,7 +8,7 @@ export type NavGroup = {
   children: { label: string; items: NavItem[] }[];
 };
 
-/** SYSTEM information architecture from docs/43. */
+/** SYSTEM information architecture matching 1.x (docs/43). AI is the 2.0-expanded section. */
 export const SYSTEM_NAV: NavGroup = {
   label: "SYSTEM",
   children: [
@@ -17,8 +17,10 @@ export const SYSTEM_NAV: NavGroup = {
       items: [
         { label: "AI Integration", href: "/admin/ai" },
         { label: "Agent Console", href: "/assistant" },
-        { label: "Agents", href: "/admin/agents" },
-        { label: "Agent runs", href: "/admin/agent-runs" },
+        { label: "Agents", href: "/agents" },
+        { label: "Runs", href: "/agents/runs" },
+        { label: "Confirmations", href: "/agents/confirms" },
+        { label: "Evals", href: "/admin/evals" },
       ],
     },
     {
@@ -33,6 +35,7 @@ export const SYSTEM_NAV: NavGroup = {
         { label: "Personal access tokens", href: "/admin/tokens" },
         { label: "Connectors", href: "/admin/connectors" },
         { label: "Partners", href: "/admin/partners" },
+        { label: "Branding", href: "/admin/branding" },
       ],
     },
     {
@@ -46,6 +49,8 @@ export const SYSTEM_NAV: NavGroup = {
         { label: "Audit log", href: "/admin/audit" },
         { label: "Languages", href: "/settings/languages" },
         { label: "Sequences", href: "/admin/sequences" },
+        { label: "Schedules", href: "/admin/schedules" },
+        { label: "Knowledge", href: "/knowledge" },
       ],
     },
   ],
@@ -53,19 +58,30 @@ export const SYSTEM_NAV: NavGroup = {
 
 export const DASHBOARD_ITEM: NavItem = { label: "Dashboard", href: "/" };
 
-export const INBOUND_ITEM: NavItem = { label: "Inbound", href: "/inbound" };
+/** Every rail href (dashboard + SYSTEM). Must be unique. */
+export const NAV_HREFS: string[] = [
+  DASHBOARD_ITEM.href,
+  ...SYSTEM_NAV.children.flatMap((g) => g.items.map((i) => i.href)),
+];
 
-export const KNOWLEDGE_ITEM: NavItem = { label: "Knowledge", href: "/knowledge" };
+/** Longest matching rail href wins so `/agents/runs` is not also `/agents`. */
+export function navHrefActive(pathname: string, href: string, catalog: string[] = NAV_HREFS): boolean {
+  const hits = catalog.filter(
+    (h) => pathname === h || (h !== "/" && pathname.startsWith(`${h}/`)),
+  );
+  hits.sort((a, b) => b.length - a.length);
+  return hits[0] === href;
+}
 
 /** i18n keys for chrome labels (English `label` stays the IA SSOT). */
 export const NAV_I18N: Record<string, string> = {
   "/": "nav.dashboard",
-  "/inbound": "nav.inbound",
-  "/knowledge": "nav.knowledge",
   "/admin/ai": "nav.aiIntegration",
   "/assistant": "nav.agentConsole",
-  "/admin/agents": "nav.agents",
-  "/admin/agent-runs": "nav.agentRuns",
+  "/agents": "nav.agents",
+  "/agents/runs": "nav.agentRuns",
+  "/agents/confirms": "nav.confirms",
+  "/admin/evals": "nav.evals",
   "/admin/users": "dash.users",
   "/admin/roles": "nav.roles",
   "/admin/access": "nav.access",
@@ -75,6 +91,10 @@ export const NAV_I18N: Record<string, string> = {
   "/admin/tokens": "nav.tokens",
   "/admin/connectors": "nav.connectors",
   "/admin/partners": "nav.partners",
+  "/admin/branding": "nav.branding",
+  "/knowledge": "nav.knowledge",
+  "/admin/sequences": "nav.sequences",
+  "/admin/schedules": "nav.schedules",
   "/admin/system": "nav.systemStatus",
   "/admin/attachments": "nav.attachments",
   "/admin/objects": "nav.models",
@@ -82,6 +102,6 @@ export const NAV_I18N: Record<string, string> = {
   "/admin/parameters": "nav.parameters",
   "/admin/audit": "nav.audit",
   "/settings/languages": "nav.languages",
-  "/admin/sequences": "nav.sequences",
+  "/settings/security": "shell.security",
   "/admin/companies": "dash.companies",
 };

@@ -19,8 +19,10 @@ SYSTEM
   AI
     AI Integration                →  /admin/ai
     Agent Console                 →  /assistant
-    Agents                        →  /admin/agents
-    Agent runs                    →  /admin/agent-runs
+    Agents                        →  /agents
+    Runs                          →  /agents/runs
+    Confirmations                 →  /agents/confirms
+    Evals                         →  /admin/evals
   Settings
     Users                         →  /admin/users
     Roles                         →  /admin/roles
@@ -28,6 +30,10 @@ SYSTEM
     Mail                          →  /admin/mail
     Webhooks                      →  /admin/webhooks
     Module catalog                →  /admin/modules
+    Personal access tokens        →  /admin/tokens
+    Connectors                    →  /admin/connectors
+    Partners                      →  /admin/partners
+    Branding                      →  /admin/branding
   Technical
     System status                 →  /admin/system
     Attachments                   →  /admin/attachments
@@ -36,6 +42,9 @@ SYSTEM
     Parameters                    →  /admin/parameters
     Audit log                     →  /admin/audit
     Languages                     →  /settings/languages
+    Sequences                     →  /admin/sequences
+    Schedules                     →  /admin/schedules
+    Knowledge                     →  /knowledge
 ```
 
 Also shipped (1.x, not in the rail): `/login`, `/welcome`,
@@ -58,9 +67,8 @@ Same three **core / auto-install** cards as 1.x. Core cannot be disabled.
 `base.partner` (F21) is **allowed** as an extra object; it is **not** on
 the 1.x dashboard and is not required to match this screenshot.
 
-`modules/knowledge` and `inbound` are **additional** catalog cards
-(knowledge always-on 2.0; inbound = recipe). They appear **after** the
-three core cards.
+`modules/knowledge` may appear after the three core catalog cards
+(always-on 2.0). There is **no inbound module** in the product tree.
 
 ## Screen jobs (1.x → page)
 
@@ -82,8 +90,9 @@ three core cards.
 | Audit log | `/admin/audit` |
 | Languages | `/settings/languages` |
 | AI Integration | `/admin/ai` — **Connect**: BYOK, token budget, MCP URL ([47](./47-ai-surface.md)) |
-| Agents / Agent runs | `/admin/agents` (identity + allowlist + cron, not a canvas), `/admin/agent-runs` |
+| Agents / runs | `/agents`, `/agents/runs` — one list; kernel RBAC + visibility decide rows. `/admin/agents` and `/admin/agent-runs` redirect here. |
 | Agent Console | `/assistant` |
+| Confirmations / Evals | `/agents/confirms`, `/admin/evals` |
 
 No catch-all `[module]/[model]`. No Mantine JSON-view renderer.
 
@@ -93,11 +102,12 @@ attachments, knowledge, AI credentials, mail, parameters, modules) expose
 create/update/delete (or deactivate) against the kernel API. Compiled
 catalogs (roles, access, rules, models) are read-only.
 
-## 2.0 extras (do not drop the tree above)
+## 2.0 extras (in the rail)
 
-PAT `/admin/tokens`, connectors, branding, sequences, schedules,
-knowledge, portal, security, OAuth consent — [06](./06-frontend.md).
-Put extras under Settings/Technical without deleting 1.x labels.
+PAT, connectors, partners, branding, sequences, schedules, and knowledge
+are **routed screens** (not dead TSX). Portal, security, and OAuth consent
+remain unlisted routes. There is no inbound or CRM sample module in
+`modules/`.
 
 ## Tests
 

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/http";
@@ -20,6 +19,7 @@ export type UserRow = {
   language?: string;
   timezone?: string;
   roles?: string[];
+  companies?: string[];
   totp_enabled?: boolean;
   is_superadmin?: boolean;
   last_login_at?: string | null;
@@ -41,8 +41,14 @@ export function UserEditForm({
   const [active, setActive] = useState(user.active !== false);
   const [password, setPassword] = useState("");
   const [roles, setRoles] = useState<string[]>(user.roles ?? []);
+  const [companies, setCompanies] = useState<string[]>(user.companies ?? []);
   const [conflict, setConflict] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const companyCatalog = useQuery({
+    queryKey: ["base", "company", "list"],
+    queryFn: async () => asItems<{ id: string; name?: string }>(await (await apiFetch("/api/v2/objects/base/company")).json()),
+  });
 
   const roleCatalog = useQuery({
     queryKey: ["admin", "roles"],
@@ -83,8 +89,13 @@ export function UserEditForm({
         return;
       }
       await saveRoles.mutateAsync();
+      const cr = await apiFetch(`/api/v2/admin/users/${user.id}/companies`, {
+        method: "PUT",
+        body: JSON.stringify({ companies }),
+      });
+      if (!cr.ok) throw new Error("companies");
       setPassword("");
-      toast.success("User saved");
+      toast.success(t("ui.saved"));
       onSaved?.();
     } catch {
       setErr(t("error"));
@@ -109,7 +120,7 @@ export function UserEditForm({
         return;
       }
       setActive(false);
-      toast.success("User deactivated");
+      toast.success(t("ui.saved"));
       onSaved?.();
     } catch {
       setErr(t("error"));
@@ -117,42 +128,48 @@ export function UserEditForm({
   }
 
   return (
-    <Card className="flex max-w-md flex-col gap-3">
-      <p className="text-sm font-medium">{user.email}</p>
-      <p className="text-xs text-zinc-500">
-        {user.is_superadmin ? "Superadmin · " : ""}
-        {user.totp_enabled ? "TOTP on · " : "TOTP off · "}
-        last login {user.last_login_at ?? "never"}
-      </p>
-      <div>
-        <Label htmlFor="user-name">Name</Label>
-        <Input id="user-name" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+    <div className="flex flex-col gap-6">
+      <section className="grid gap-3 sm:grid-cols-2">
+        <h2 className="text-sm font-semibold sm:col-span-2">{t("ui.preferences")}</h2>
         <div>
-          <Label htmlFor="user-lang">Language</Label>
+          <Label htmlFor="user-lang">{t("ui.language")}</Label>
           <Input id="user-lang" value={language} onChange={(e) => setLanguage(e.target.value)} />
         </div>
         <div>
-          <Label htmlFor="user-tz">Timezone</Label>
+          <Label htmlFor="user-tz">{t("ui.timezone")}</Label>
           <Input id="user-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
         </div>
-      </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-        Active
-      </label>
-      <div>
-        <Label htmlFor="user-pass">New password (optional, ≥ 12)</Label>
-        <Input
-          id="user-pass"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </div>
+      </section>
+      <section className="grid gap-3 sm:grid-cols-2">
+        <h2 className="text-sm font-semibold sm:col-span-2">{t("ui.account")}</h2>
+        <div className="sm:col-span-2">
+          <Label htmlFor="user-email">{t("ui.email")}</Label>
+          <Input id="user-email" value={user.email} readOnly />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="user-name">{t("ui.name")}</Label>
+          <Input id="user-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="user-pass">{t("ui.password")}</Label>
+          <Input
+            id="user-pass"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          {t("ui.active")}
+        </label>
+        <p className="text-xs text-zinc-500">
+          {user.is_superadmin ? `${t("ui.superadmin")} · ` : ""}
+          {t("ui.lastLogin", { when: user.last_login_at ?? t("ui.never") })}
+        </p>
+      </section>
       <fieldset className="space-y-1">
-        <legend className="text-sm font-medium">Roles</legend>
+        <legend className="text-sm font-semibold">{t("ui.access")}</legend>
         {(roleCatalog.data ?? []).map((r) => (
           <label key={r.code} className="flex items-center gap-2 text-sm">
             <input
@@ -168,6 +185,23 @@ export function UserEditForm({
           </label>
         ))}
       </fieldset>
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-semibold">{t("dash.companies")}</legend>
+        {(companyCatalog.data ?? []).map((c) => (
+          <label key={c.id} className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={companies.includes(c.id)}
+              onChange={(e) =>
+                setCompanies((cur) =>
+                  e.target.checked ? [...cur, c.id] : cur.filter((x) => x !== c.id),
+                )
+              }
+            />
+            {c.name ?? c.id}
+          </label>
+        ))}
+      </fieldset>
       {conflict ? (
         <p role="alert" className="text-sm text-amber-700">
           {CONFLICT_MESSAGE}
@@ -178,12 +212,16 @@ export function UserEditForm({
           {err}
         </p>
       ) : null}
+      <section className="space-y-1">
+        <h2 className="text-sm font-semibold">{t("ui.security")}</h2>
+        <p className="text-sm text-zinc-600">{user.totp_enabled ? t("ui.totpOn") : t("ui.totpOff")}</p>
+      </section>
       <div className="flex gap-2">
         <Button type="button" onClick={() => void save()}>
           {t("save")}
         </Button>
         <Button type="button" variant="destructive" disabled={active === false} onClick={() => void deactivate()}>
-          Deactivate
+          {t("ui.deactivate")}
         </Button>
         {conflict ? (
           <Button type="button" variant="outline" onClick={() => onSaved?.()}>
@@ -191,6 +229,6 @@ export function UserEditForm({
           </Button>
         ) : null}
       </div>
-    </Card>
+    </div>
   );
 }

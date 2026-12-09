@@ -3,6 +3,7 @@ label        = "Item"
 description  = "A thing."
 title_field  = "number"
 default_sort = "-created_at"
+restricted_egress = true
 
 [[field]]
 name       = "number"

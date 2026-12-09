@@ -104,26 +104,27 @@ pub async fn publish(redis: &mut ConnectionManager, envelope: &Value) {
     }
 }
 
-/// Object create/update/delete.
-pub async fn publish_object(
+/// Same-process emit plus Redis so every replica and local SSE see the write.
+pub async fn fanout_object(
+    hub: &RealtimeHub,
     redis: &mut ConnectionManager,
     tenant_id: Uuid,
     object: &str,
-    record_id: Uuid,
+    record_id: Option<Uuid>,
     op: &str,
 ) {
-    publish(
-        redis,
-        &rt::object_envelope(tenant_id, object, Some(record_id), op),
-    )
-    .await;
+    let env = rt::object_envelope(tenant_id, object, record_id, op);
+    hub.emit(&env);
+    publish(redis, &env).await;
 }
 
 #[derive(Clone)]
 enum Topic {
+    ObjectStar,
     Object(String),
     Record { object: String, id: Uuid },
     ActionRun(Uuid),
+    AgentRunStar,
     AgentRun(Uuid),
 }
 
@@ -135,6 +136,10 @@ fn parse_topics(raw: &str) -> Result<Vec<Topic>, ApiError> {
             continue;
         }
         if let Some(rest) = part.strip_prefix("object:") {
+            if rest == "*" {
+                out.push(Topic::ObjectStar);
+                continue;
+            }
             if rest.split('.').count() < 2 {
                 return Err(ApiError::Query(format!("invalid topic `{part}`")));
             }
@@ -148,6 +153,10 @@ fn parse_topics(raw: &str) -> Result<Vec<Topic>, ApiError> {
             continue;
         }
         if let Some(rest) = part.strip_prefix("agent-run:") {
+            if rest == "*" {
+                out.push(Topic::AgentRunStar);
+                continue;
+            }
             let id = Uuid::parse_str(rest)
                 .map_err(|_| ApiError::Query(format!("invalid topic `{part}`")))?;
             out.push(Topic::AgentRun(id));
@@ -216,10 +225,18 @@ fn sse_event(env: &Value) -> Option<Event> {
     Some(Event::default().event(name).id(sse_id).data(text))
 }
 
+fn object_visible(object: &str, is_admin: bool, can_read: impl Fn(&str) -> bool) -> bool {
+    if object.starts_with("kernel.") {
+        return is_admin;
+    }
+    can_read(object)
+}
+
 fn matches(
     topics: &[Topic],
     env: &Value,
     principal: &Principal,
+    is_admin: bool,
     can_read: impl Fn(&str) -> bool,
 ) -> bool {
     let Some(event) = env.get("event").and_then(Value::as_str) else {
@@ -234,10 +251,18 @@ fn matches(
     }
     for t in topics {
         match t {
+            Topic::ObjectStar => {
+                if event.starts_with("object.")
+                    && let Some(obj) = env.get("object").and_then(Value::as_str)
+                    && object_visible(obj, is_admin, &can_read)
+                {
+                    return true;
+                }
+            }
             Topic::Object(obj) => {
                 if event.starts_with("object.")
                     && env.get("object").and_then(Value::as_str) == Some(obj.as_str())
-                    && can_read(obj)
+                    && object_visible(obj, is_admin, &can_read)
                 {
                     return true;
                 }
@@ -250,7 +275,7 @@ fn matches(
                         .and_then(Value::as_str)
                         .and_then(|s| Uuid::parse_str(s).ok())
                         == Some(*id)
-                    && can_read(object)
+                    && object_visible(object, is_admin, &can_read)
                 {
                     return true;
                 }
@@ -263,6 +288,11 @@ fn matches(
                         .and_then(|s| Uuid::parse_str(s).ok())
                         == Some(*id)
                 {
+                    return true;
+                }
+            }
+            Topic::AgentRunStar => {
+                if event == "agent-run.updated" {
                     return true;
                 }
             }
@@ -289,6 +319,7 @@ pub struct SseQuery {
 }
 
 /// Cookie or bearer SSE stream.
+#[utoipa::path(get, path = "/api/v2/realtime/sse", operation_id = "get_api_v2_realtime_sse", tag = "system", summary = "Realtime SSE", responses((status = 200, description = "ok")))]
 pub async fn sse(
     State(state): State<AppState>,
     user: AuthUser,
@@ -303,6 +334,7 @@ pub async fn sse(
     let rx = state.realtime.tx.subscribe();
     let policies = state.policies.clone();
     let principal = user.principal.clone();
+    let is_admin = policies.is_kernel_admin(&principal, &roles);
     let stream = unfold(rx, move |mut rx| {
         let topics = topics.clone();
         let policies = policies.clone();
@@ -314,7 +346,7 @@ pub async fn sse(
                     Ok(env) => {
                         let can_read =
                             |object: &str| policies.can(&principal, &roles, object, Op::Read);
-                        if matches(&topics, env.as_ref(), &principal, can_read)
+                        if matches(&topics, env.as_ref(), &principal, is_admin, can_read)
                             && let Some(ev) = sse_event(env.as_ref())
                         {
                             return Some((Ok(ev), rx));

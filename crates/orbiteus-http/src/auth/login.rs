@@ -70,6 +70,7 @@ struct LoadedUser {
 }
 
 /// Password login; sets cookies on success.
+#[utoipa::path(post, path = "/api/v2/auth/login", operation_id = "post_api_v2_auth_login", tag = "auth", summary = "Login", responses((status = 200, description = "ok")))]
 pub async fn login(
     State(state): State<AppState>,
     jar: CookieJar,

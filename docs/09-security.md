@@ -42,6 +42,9 @@ assistant.
 | Threat | Mitigation |
 |--------|------------|
 | Prompt injection makes the assistant call an extra tool | Tools limited to the user's RBAC; destructive actions use `confirm = true` (user must approve the summary) |
+| Personal agent used as confused deputy | Personal agents always `run_as` owner; allowlist ∩ owner grants (ADR-0042) |
+| Tenant data trained at a lab by accident | Credential `allow_vendor_train` default false; `egress_class`; `restricted_egress` blocks cloud (ADR-0044) |
+| Sensitive fields in LLM payloads | `sensitive` stripped when `redact_sensitive` (default); keys/PAT/SMTP never in traces |
 | Prompt injection exfiltrates data | Assistant only sees what the user may read; audit records every tool call with `mcp_client` |
 | Stolen refresh token | Rotation + reuse detection revokes the whole session family |
 | Stolen PAT | Revocable, shown once, hashed at rest, `last_used_at` visible to the user |

@@ -24,10 +24,13 @@
     "ai": "AI",
     "settings": "Ustawienia",
     "technical": "Techniczne",
-    "inbound": "Inbound",
     "knowledge": "Wiedza",
     "aiIntegration": "Integracja AI",
     "agentConsole": "Konsola agenta",
+    "myAgents": "Agenci",
+    "myRuns": "Uruchomienia",
+    "confirms": "Potwierdzenia",
+    "evals": "Ewaluacje",
     "agents": "Agenci",
     "agentRuns": "Uruchomienia",
     "roles": "Role",
@@ -45,7 +48,9 @@
     "parameters": "Parametry",
     "audit": "Dziennik audytu",
     "languages": "Języki",
-    "sequences": "Sekwencje"
+    "sequences": "Sekwencje",
+    "schedules": "Harmonogramy",
+    "branding": "Identyfikacja"
   },
   "dash": {
     "companies": "Firmy",
@@ -54,11 +59,14 @@
     "modules": "Moduły",
     "open": "Otwórz",
     "engineReady": "Stanowisko gotowe. Otwórz moduły, żeby zobaczyć instalację.",
+    "engineReadyPrefix": "Stanowisko gotowe. Otwórz",
+    "engineReadySuffix": "żeby zobaczyć instalację.",
     "aiStrip": "Asystent AI",
     "aiEmpty": "Brak rozmowy z asystentem.",
     "askPlaceholder": "Zapytaj asystenta…",
     "ask": "Pytaj",
-    "quick": "Szybkie skróty"
+    "quick": "Szybkie skróty",
+    "myAgents": "Agenci"
   },
   "shell": {
     "logout": "Wyloguj",
@@ -68,9 +76,20 @@
     "collapse": "Zwiń",
     "expand": "Rozwiń"
   },
+  "languagesPage": {
+    "title": "Języki",
+    "body": "Języki stanowiska. Zmiana języka przeładowuje dokument.",
+    "code": "Kod",
+    "label": "Nazwa",
+    "source": "Źródło",
+    "status": "Status",
+    "active": "Aktywny",
+    "switch": "Przełącz"
+  },
   "welcome": {
     "title": "Witamy w {{name}}",
-    "body": "Stanowisko jest gotowe. Zaloguj się, żeby zarządzać firmami, użytkownikami i modułami."
+    "body": "Stanowisko jest gotowe. Zaloguj się, żeby zarządzać firmami, użytkownikami i modułami.",
+    "openapiDocs": "Dokumentacja OpenAPI"
   },
   "conflict": "Ten rekord zmienił ktoś inny",
   "reload": "Odśwież",
@@ -81,5 +100,81 @@
   "loading": "Ładowanie…",
   "error": "Coś poszło nie tak",
   "patOnce": "Skopiuj token teraz. Nie pokażemy go ponownie.",
-  "comingSoon": "Ten ekran pojawi się w kolejnym etapie."
+  "comingSoon": "Ten ekran pojawi się w kolejnym etapie.",
+  "cmdk": {
+    "go": "Przejdź",
+    "actions": "Akcje",
+    "agents": "Agenci",
+    "run": "Uruchom",
+    "confirm": "Potwierdź",
+    "pickRecord": "Rekord"
+  },
+  "ui": {
+    "new": "Nowy",
+    "name": "Nazwa",
+    "email": "E-mail",
+    "vat": "NIP",
+    "city": "Miasto",
+    "country": "Kraj",
+    "currency": "Waluta",
+    "search": "Szukaj…",
+    "createRecord": "Utwórz {{label}}",
+    "editRecord": "Edytuj {{label}}",
+    "saved": "Zapisano",
+    "deleted": "Usunięto",
+    "couldNotSave": "Nie udało się zapisać",
+    "couldNotDelete": "Nie udało się usunąć",
+    "couldNotLoad": "Nie udało się wczytać",
+    "preferences": "Preferencje",
+    "account": "Konto",
+    "access": "Dostęp",
+    "security": "Bezpieczeństwo",
+    "password": "Hasło",
+    "timezone": "Strefa",
+    "language": "Język",
+    "active": "Aktywny",
+    "deactivate": "Dezaktywuj",
+    "followUp": "Do follow-up",
+    "followUpNote": "Notatka follow-up",
+    "totpOn": "TOTP włączone",
+    "totpOff": "TOTP wyłączone",
+    "lastLogin": "ostatnie logowanie {{when}}",
+    "never": "nigdy",
+    "superadmin": "Superadmin"
+  },
+  "schedules": {
+    "body": "Zadania cron z modułów. Włącz, wyłącz albo uruchom teraz.",
+    "empty": "Brak harmonogramów w włączonych modułach.",
+    "id": "Id",
+    "action": "Akcja",
+    "cron": "Cron",
+    "tz": "Strefa",
+    "enabled": "Włączony",
+    "last": "Ostatni",
+    "enable": "Włącz",
+    "disable": "Wyłącz",
+    "runNow": "Uruchom",
+    "runQueued": "Uruchomienie w kolejce"
+  },
+  "branding": {
+    "body": "Nakładka tenanta na tożsamość instancji. Nie nadpisuje app.toml.",
+    "name": "Nazwa",
+    "accent": "Akcent",
+    "badge": "Pokaż znaczek silnika",
+    "saved": "Zapisano identyfikację"
+  },
+  "portal": {
+    "title": "Udostępniony rekord",
+    "opening": "Otwieranie udostępnienia…",
+    "invalid": "Link jest nieważny albo wygasł.",
+    "comments": "Komentarze",
+    "commentPh": "Napisz komentarz…",
+    "post": "Wyślij",
+    "files": "Pliki"
+  },
+  "share": {
+    "title": "Linki udostępnienia",
+    "create": "Utwórz link",
+    "revoke": "Unieważnij"
+  }
 }

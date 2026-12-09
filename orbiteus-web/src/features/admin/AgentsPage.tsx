@@ -41,7 +41,7 @@ export function AgentsPage() {
 
   const q = useQuery({
     queryKey: ["admin", "agents"],
-    queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/agents")).json()),
+    queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/admin/agents")).json()),
   });
   const users = useQuery({
     queryKey: ["kernel", "user", "list"],
@@ -50,9 +50,9 @@ export function AgentsPage() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const r = await apiFetch("/api/v2/agents", {
+      const r = await apiFetch("/api/v2/admin/agents", {
         method: "POST",
-        body: JSON.stringify({ code, name, instructions }),
+        body: JSON.stringify({ code, name, instructions, visibility: "tenant" }),
       });
       if (!r.ok) throw new Error("create failed");
       return r.json() as Promise<Row>;
@@ -111,7 +111,7 @@ export function AgentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Agents"
-        description="Identity, instructions, tool allowlist, and trigger. Not a workflow canvas."
+        description="Tenant catalogue. Staff personal agents live under My agents. Not a visual workflow canvas."
       />
       <Card className="max-w-xl space-y-3">
         <p className="text-sm font-medium">Create</p>

@@ -58,11 +58,27 @@ What to back up:
 | PostgreSQL | `pg_dump -Fc -d orbiteus -f orbiteus-$(date +%F).dump` | daily, keep 30 |
 | Files volume (`ORB_FILES_PATH`) | `restic`/`rsync` snapshot of the volume | daily, keep 30 |
 | `.env` secrets | password manager / secret store (not with the dumps) | on change |
-| Redis | **not needed** (no source-of-truth data) | — |
+| Redis | **not needed** (no source-of-truth data; see Cache flush) | — |
 
 Take the database dump **before** the files snapshot: a file referenced by a
 newer document can be missing only if it was uploaded between the two; the
 reverse (orphan file) is harmless.
+
+## Cache flush ([23](./23-realtime-cache-ratelimit.md))
+
+There is **no object cache**. Clearing Redis does not “refresh CRM rows”.
+
+| Goal | Do this | What actually drops |
+|------|---------|---------------------|
+| Stale RBAC / PAT in RAM | rolling restart `orbiteusd` + `orbiteusd-worker` | `RoleCache`, `PatCache`, `PolicySet`, OpenAPI `OnceLock` |
+| Role cache on other replicas | already: grant/revoke `PUBLISH orb:rbac:invalidate` | local maps; TTL 60 s is the backstop |
+| Revoke a PAT immediately | `DELETE` the token (or deactivate user) | `PatCache.invalidate_user`; 30 s TTL if a replica missed it |
+| Stale SPA lists | wait SSE (2 s debounce) or hard-reload; logout clears TanStack | browser Query + HTTP cache |
+| Stuck hashed JS | rebuild `web` (new content hash) | Vite filenames; `index.html` must be `no-store` (T51.3) |
+| Redis only | **dev:** `redis-cli FLUSHDB` | rate-limit counters + locks. **prod: do not.** Users may burst until windows refill; sync/prune locks drop |
+
+Do **not** `FLUSHALL` in production. Do **not** vacuum Postgres as a cache
+clear.
 
 ## Restore (tested at least once per release — DoD item)
 

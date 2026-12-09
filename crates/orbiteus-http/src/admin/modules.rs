@@ -11,12 +11,16 @@ use crate::objects::tenant;
 use crate::state::AppState;
 
 /// Installed modules + enabled flag.
+#[utoipa::path(get, path = "/api/v2/admin/modules", operation_id = "get_api_v2_admin_modules", tag = "admin", summary = "List modules", responses((status = 200, description = "ok")))]
 pub async fn list(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
 ) -> Result<Json<Value>, ApiError> {
     let mut items = Vec::new();
     for name in &state.registry.order {
+        if name == "inbound" {
+            continue;
+        }
         let m = &state.registry.modules[name];
         let on = tenant::enabled(&state, user.principal.tenant_id, name).await?;
         items.push(json!({
@@ -37,6 +41,7 @@ pub struct PutBody {
 }
 
 /// Enable/disable (core cannot disable).
+#[utoipa::path(put, path = "/api/v2/admin/modules/{name}", operation_id = "put_api_v2_admin_modules_name", tag = "admin", summary = "Put module", responses((status = 200, description = "ok")))]
 pub async fn put(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -79,6 +84,14 @@ pub async fn put(
         .arg("orb:modules:invalidate")
         .arg(user.principal.tenant_id.to_string())
         .query_async(&mut redis)
+        .await;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.module",
+            Some(user.principal.tenant_id),
+            "update",
+        )
         .await;
     Ok(Json(json!({ "name": name, "enabled": body.enabled })))
 }

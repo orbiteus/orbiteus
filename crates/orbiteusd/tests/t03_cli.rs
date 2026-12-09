@@ -168,6 +168,52 @@ async fn bootstrap_creates_admin_once(pool: PgPool) {
     assert_eq!(n2, 1);
 }
 
+#[sqlx::test(migrations = false)]
+async fn bootstrap_concurrent_replicas_one_admin(pool: PgPool) {
+    migrate::run(&pool, &MigrationDirs::from_crate_dir())
+        .await
+        .expect("migrate");
+    let vars = std::collections::HashMap::from([
+        ("ORB_PUBLIC_URL".into(), "http://localhost:8080".into()),
+        (
+            "ORB_DATABASE_URL".into(),
+            std::env::var("DATABASE_URL")
+                .or_else(|_| std::env::var("ORB_DATABASE_URL"))
+                .unwrap_or_else(|_| {
+                    "postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test".into()
+                }),
+        ),
+        ("ORB_REDIS_URL".into(), "redis://127.0.0.1:6380/0".into()),
+        (
+            "ORB_JWT_SECRET".into(),
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".into(),
+        ),
+        (
+            "ORB_SECRETS_KEY".into(),
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=".into(),
+        ),
+        ("ORB_APP_NAME".into(), "Acme Ops".into()),
+        ("ORB_BOOTSTRAP_EMAIL".into(), "admin@acme.test".into()),
+        (
+            "ORB_BOOTSTRAP_PASSWORD".into(),
+            "change-me-in-dev-16".into(),
+        ),
+        ("ORB_BOOTSTRAP_TENANT_SLUG".into(), "acme".into()),
+        ("ORB_ENV".into(), "test".into()),
+    ]);
+    let cfg = Config::from_map(vars).expect("cfg");
+    let a = orbiteusd::bootstrap::maybe_bootstrap(&cfg, &pool);
+    let b = orbiteusd::bootstrap::maybe_bootstrap(&cfg, &pool);
+    let (ra, rb) = tokio::join!(a, b);
+    ra.expect("boot a");
+    rb.expect("boot b");
+    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM kernel_users")
+        .fetch_one(&pool)
+        .await
+        .expect("n");
+    assert_eq!(n, 1);
+}
+
 #[test]
 fn check_subcommand_ok() {
     let out = Command::new(bin())

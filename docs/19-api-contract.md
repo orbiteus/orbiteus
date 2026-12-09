@@ -71,7 +71,7 @@ Collections and document metadata use the generic object endpoints
 | GET/POST | `/objects/{m}/{o}/{id}/comments` | F11 |
 | GET | `/objects/{m}/{o}/{id}/share-links` | F11 |
 | POST / DELETE | `/share-links`, `/share-links/{id}` | F11 |
-| POST | `/portal/exchange`; GET `/portal/record`; GET/POST `/portal/comments`, `/portal/attachments` | F11 |
+| POST | `/portal/exchange`; GET `/portal/record`; GET/POST `/portal/comments`, `/portal/attachments`; GET `/portal/attachments/{id}/download` | F11 |
 | POST | `/auth/password/forgot`, `/auth/password/reset` | F12 |
 | GET | `/agents`; POST `/agents/{code}/runs` | F10 |
 | GET | `/agent-runs`, `/agent-runs/{id}`; POST `/agent-runs/{id}/cancel` | F10 |
@@ -173,8 +173,10 @@ Unknown keys ⇒ `422`.
 | GET | `/health/ready` | none (checks DB + Redis) |
 | GET | `/metrics` | none, bind to internal network in prod |
 | GET | `/api/v2/openapi.json` | none |
+| GET | `/api/v2/docs` | none — Swagger UI (1.x `/api/docs`) |
+| GET | `/api/v2/redoc` | none — ReDoc (1.x `/api/redoc`) |
 | GET | `/api/v2/system/status` | any — see below |
-| GET | `/api/v2/realtime/sse` | cookie/bearer |
+| GET | `/api/v2/realtime/sse` | cookie/bearer (`topics=object:*,agent-run:*`) |
 | ANY | `/mcp` | bearer — [25-mcp-server.md](./25-mcp-server.md) |
 
 `GET /api/v2/system/status`:
@@ -207,7 +209,7 @@ superadmin / `kernel.admin` (others get `null`). No Python component ids.
 
 ## List query
 
-`GET /api/v2/objects/inbound/delivery?status=received&created_at__gte=2026-11-01T00:00:00Z&sort=-created_at&limit=50&offset=0&q=PZ-`
+`GET /api/v2/objects/base/company?country=PL&created_at__gte=2026-11-01T00:00:00Z&sort=-created_at&limit=50&offset=0&q=Acme`
 
 | Parameter | Rule |
 |-----------|------|
@@ -329,12 +331,17 @@ Error body format: [29-errors-observability.md](./29-errors-observability.md).
 
 ## OpenAPI generation
 
-- Static part (auth, actions, admin, system): `utoipa` derives in `orbiteus-http`.
-- Dynamic part: at boot, for every object in the registry, add the five
-  object paths with request/response schemas derived from the model TOML.
-- Each action is added as `POST /api/v2/actions/{action_id}` with its
-  `input_schema` as request body and extension `x-orbiteus-action: true`.
-- Served at `/api/v2/openapi.json`; the SPA generates types from it
+- Static kernel routes: each handler has `#[utoipa::path]`; `router.rs`
+  registers them with `utoipa-axum` `routes!()` so the Axum path and the
+  spec path are the same string. Adding a kernel endpoint is: annotate the
+  handler, then `.routes(routes!(crate::…::handler))`.
+- Dynamic part: at request time, for every object in the registry, add the
+  five object paths with request/response schemas derived from the model TOML
+  (in addition to the generic `/api/v2/objects/{module}/{object}` templates).
+- Each module action is added as `POST /api/v2/actions/{action_id}` with
+  extension `x-orbiteus-action: true`.
+- Served at `/api/v2/openapi.json`; Swagger `/api/v2/docs`; ReDoc `/api/v2/redoc`.
+  The SPA generates types from the JSON
   ([28-frontend-conventions.md](./28-frontend-conventions.md)).
 - `info.title` = instance `name` ([40](./40-white-label.md)); `info.version`
   = kernel version. Do not hardcode `Orbiteus` as the API title.

@@ -12,8 +12,8 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::base;
 use crate::error::ActionError;
-use crate::inbound;
 use crate::sample_okmod;
 
 /// Result of a `module:` function.
@@ -78,10 +78,8 @@ impl HandlerRegistry {
         r.insert("okmod.ping", Arc::new(sample_okmod::Ping));
         r.insert("okmod.emit_mail", Arc::new(sample_okmod::EmitMail));
         r.insert("okmod.atomic_fail", Arc::new(sample_okmod::AtomicFail));
-        r.insert(
-            "inbound.draft_return_proposals",
-            Arc::new(inbound::DraftReturnProposals),
-        );
+        r.insert("base.flag_company", Arc::new(base::FlagCompany));
+        r.insert("base.note_company", Arc::new(base::NoteCompany));
         r
     }
 

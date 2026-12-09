@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 
-import { CatalogNote, QueryTable } from "@/components/admin/QueryTable";
+import { QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { WorkplaceToolbar } from "@/components/admin/WorkplaceToolbar";
+import { matchesQuery } from "@/lib/filter";
 import { apiFetch } from "@/lib/http";
 import { asItems } from "@/lib/json";
 
@@ -15,22 +18,28 @@ type Row = {
 };
 
 export function ModelsPage() {
+  const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin", "schema-objects"],
     queryFn: async () =>
       asItems<Row>(await (await apiFetch("/api/v2/schema/objects")).json()),
   });
+  const rows = useMemo(
+    () => (q.data ?? []).filter((r) => matchesQuery([r.id, r.label], qtext)),
+    [q.data, qtext],
+  );
   return (
     <div>
-      <PageHeader
-        title="Models"
-        description="Registry objects this principal can read, with allowed operations."
+      <PageHeader title="Models" />
+      <WorkplaceToolbar
+        query={qtext}
+        onQuery={setQtext}
+        placeholder="Search…"
+        count={q.isLoading ? undefined : rows.length}
       />
-      <CatalogNote>
-        Object registry from loaded modules. Fields and ops are schema, not tenant CRUD.
-      </CatalogNote>
       <QueryTable
         query={q}
+        rows={rows}
         empty="No readable objects."
         rowKey={(r) => r.id}
         columns={[

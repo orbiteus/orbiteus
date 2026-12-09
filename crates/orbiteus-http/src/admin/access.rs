@@ -9,6 +9,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// `GET /api/v2/admin/access`.
+#[utoipa::path(get, path = "/api/v2/admin/access", operation_id = "get_api_v2_admin_access", tag = "admin", summary = "List access", responses((status = 200, description = "ok")))]
 pub async fn list_access(
     State(state): State<AppState>,
     AdminUser(_): AdminUser,
@@ -23,6 +24,7 @@ pub async fn list_access(
 }
 
 /// `GET /api/v2/admin/rules`.
+#[utoipa::path(get, path = "/api/v2/admin/rules", operation_id = "get_api_v2_admin_rules", tag = "admin", summary = "List rules", responses((status = 200, description = "ok")))]
 pub async fn list_rules(
     State(state): State<AppState>,
     AdminUser(_): AdminUser,

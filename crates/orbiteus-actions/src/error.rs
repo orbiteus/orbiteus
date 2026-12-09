@@ -48,7 +48,7 @@ pub enum ActionError {
     /// Bug.
     #[error("{0}")]
     Internal(String),
-    /// Module business code (`inbound.no_shortages`).
+    /// Module business code (`module.no_rows`).
     #[error("{code}")]
     Domain {
         /// Stable code.

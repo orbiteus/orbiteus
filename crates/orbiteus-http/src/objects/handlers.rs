@@ -102,6 +102,7 @@ fn idem_key(headers: &HeaderMap) -> Result<Option<String>, ApiError> {
 }
 
 /// GET list.
+#[utoipa::path(get, path = "/api/v2/objects/{module}/{object}", operation_id = "get_api_v2_objects_module_object", tag = "objects", summary = "List objects", responses((status = 200, description = "ok")))]
 pub async fn list_objects(
     State(state): State<AppState>,
     user: AuthUser,
@@ -159,6 +160,7 @@ pub async fn list_objects(
 }
 
 /// GET one.
+#[utoipa::path(get, path = "/api/v2/objects/{module}/{object}/{id}", operation_id = "get_api_v2_objects_module_object_id", tag = "objects", summary = "Get object", responses((status = 200, description = "ok")))]
 pub async fn get_object(
     State(state): State<AppState>,
     user: AuthUser,
@@ -202,6 +204,7 @@ pub async fn get_object(
 }
 
 /// POST create.
+#[utoipa::path(post, path = "/api/v2/objects/{module}/{object}", operation_id = "post_api_v2_objects_module_object", tag = "objects", summary = "Create object", responses((status = 200, description = "ok")))]
 pub async fn create_object(
     State(state): State<AppState>,
     user: AuthUser,
@@ -317,12 +320,14 @@ async fn create_inner(
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let mut redis = state.redis.clone();
-    crate::realtime::publish_object(&mut redis, user.principal.tenant_id, &key, id, "create").await;
+    state
+        .notify_object(user.principal.tenant_id, &key, Some(id), "create")
+        .await;
     Ok(stored_record(201, rec))
 }
 
 /// PATCH.
+#[utoipa::path(patch, path = "/api/v2/objects/{module}/{object}/{id}", operation_id = "patch_api_v2_objects_module_object_id", tag = "objects", summary = "Update object", responses((status = 200, description = "ok")))]
 pub async fn patch_object(
     State(state): State<AppState>,
     user: AuthUser,
@@ -464,12 +469,14 @@ async fn patch_inner(
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let mut redis = state.redis.clone();
-    crate::realtime::publish_object(&mut redis, user.principal.tenant_id, &key, id, "update").await;
+    state
+        .notify_object(user.principal.tenant_id, &key, Some(id), "update")
+        .await;
     Ok(stored_record(200, rec))
 }
 
 /// DELETE soft.
+#[utoipa::path(delete, path = "/api/v2/objects/{module}/{object}/{id}", operation_id = "delete_api_v2_objects_module_object_id", tag = "objects", summary = "Soft-delete object", responses((status = 200, description = "ok")))]
 pub async fn delete_object(
     State(state): State<AppState>,
     user: AuthUser,
@@ -572,8 +579,9 @@ async fn delete_inner(
     tx.commit()
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
-    let mut redis = state.redis.clone();
-    crate::realtime::publish_object(&mut redis, user.principal.tenant_id, &key, id, "delete").await;
+    state
+        .notify_object(user.principal.tenant_id, &key, Some(id), "delete")
+        .await;
     Ok(Stored {
         status: 204,
         body: Value::Null,

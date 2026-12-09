@@ -115,7 +115,7 @@ async fn sequence_allocates_inside_tx() {
     let a = orbiteus_store::sequences::next_formatted(
         &mut tx,
         tenant,
-        "inbound.delivery",
+        "base.company",
         "number",
         "DEL-{YYYY}-{seq:4}",
         time::OffsetDateTime::now_utc(),
@@ -125,7 +125,7 @@ async fn sequence_allocates_inside_tx() {
     let b = orbiteus_store::sequences::next_formatted(
         &mut tx,
         tenant,
-        "inbound.delivery",
+        "base.company",
         "number",
         "DEL-{YYYY}-{seq:4}",
         time::OffsetDateTime::now_utc(),
@@ -155,7 +155,7 @@ async fn aggregate_requires_auth() {
     let app = router(state().await);
     let res = app
         .oneshot(
-            Request::get("/api/v2/objects/inbound/delivery/aggregate?op=count")
+            Request::get("/api/v2/objects/base/company/aggregate?op=count")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -169,7 +169,7 @@ async fn semantic_search_requires_auth() {
     let app = router(state().await);
     let res = app
         .oneshot(
-            Request::post("/api/v2/objects/inbound/delivery/semantic-search")
+            Request::post("/api/v2/objects/base/company/semantic-search")
                 .header("content-type", "application/json")
                 .body(Body::from(json!({"query":"DEL"}).to_string()))
                 .unwrap(),
@@ -180,10 +180,10 @@ async fn semantic_search_requires_auth() {
 }
 
 #[tokio::test]
-async fn inbound_has_embed_fields_and_schedule() {
+async fn product_modules_are_base_and_knowledge() {
     let st = state().await;
-    let model = st.registry.object("inbound", "delivery").expect("delivery");
-    assert!(!model.1.embed_fields.is_empty());
-    let inbound = st.registry.modules.get("inbound").expect("inbound");
-    assert!(!inbound.actions.schedule.is_empty());
+    assert!(st.registry.modules.contains_key("base"));
+    assert!(st.registry.modules.contains_key("knowledge"));
+    assert!(!st.registry.modules.contains_key("inbound"));
+    assert!(st.registry.object("base", "company").is_some());
 }

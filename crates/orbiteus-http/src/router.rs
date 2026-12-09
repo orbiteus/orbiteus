@@ -3,67 +3,20 @@
 use axum::Router;
 use axum::http::{HeaderName, HeaderValue, Request};
 use axum::middleware;
-use axum::routing::{delete, get, post, put};
+use axum::routing::get;
 use orbiteus_core::new_id;
 use tower_http::request_id::{
     MakeRequestId, PropagateRequestIdLayer, RequestId, SetRequestIdLayer,
 };
 use tower_http::trace::TraceLayer;
+use utoipa_axum::router::OpenApiRouter;
+use utoipa_axum::routes;
 
-use crate::actions::{
-    get_run as get_action_run, invoke_action, list_actions, list_runs as list_action_runs,
-};
-use crate::admin::{
-    create_connector, create_user, delete_connector, get_connector, get_mail, get_settings,
-    get_user, list_access, list_audit, list_connectors, list_modules, list_roles, list_rules,
-    list_schedules, list_sequences, list_users, patch_connector, patch_schedule, patch_user,
-    put_mail, put_module, put_roles, put_setting, run_schedule, sync_connector, test_connector,
-    test_mail,
-};
-use crate::agents::{
-    cancel as cancel_agent_run, create_agent, create_credential, delete_agent, delete_credential,
-    get_run as get_agent_run, list as list_agents, list_credentials, list_runs as list_agent_runs,
-    patch_agent, start_run as start_agent_run, test_credential,
-};
-use crate::attachments::{
-    admin_list as admin_attachments, delete as delete_attachment, download as download_attachment,
-    list_for_record, to_knowledge, upload_for_record,
-};
-use crate::auth::{
-    change_password, create_token, csrf_middleware, list_tokens, login, logout, me, patch_me,
-    refresh, revoke_token, totp_confirm, totp_disable, totp_enroll,
-};
-use crate::branding::{
-    admin_get as admin_branding_get, admin_put as admin_branding_put, branding, branding_logo,
-};
-use crate::health::{live, ready};
-use crate::knowledge::{download, reindex, search_http, upload};
+use crate::auth::csrf_middleware;
 use crate::mcp;
-use crate::metrics::metrics;
-use crate::oauth::{
-    authorization_server, authorize, decision, list_grants, protected_resource, register,
-    revoke_grant, token,
-};
-use crate::objects::{
-    aggregate, create_object, delete_object, get_object, list_objects, patch_object,
-    schema_objects, semantic_search,
-};
-use crate::oidc::{callback as oidc_callback, oidc_config, start as oidc_start};
-use crate::openapi::openapi_json;
-use crate::password_reset::{forgot as password_forgot, reset as password_reset};
-use crate::portal::{
-    comments_get, comments_post, create_share, exchange as portal_exchange, list_shares,
-    object_comments_get, object_comments_post, record as portal_record, revoke_share,
-};
 use crate::rate_layer::RateLimitLayer;
-use crate::realtime;
 use crate::request_id;
 use crate::state::AppState;
-use crate::status::system_status;
-use crate::webhooks::{
-    create as create_webhook, delete as delete_webhook, deliveries as webhook_deliveries,
-    list as list_webhooks, patch as patch_webhook, test as test_webhook,
-};
 
 const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
@@ -77,174 +30,178 @@ impl MakeRequestId for MakeRequestV7 {
     }
 }
 
-/// Kernel HTTP surface (T03 + T04).
+/// Kernel HTTP surface (T03 + T04). Paths come from `#[utoipa::path]` via `routes!()`.
 pub fn router(state: AppState) -> Router {
     let rate = RateLimitLayer {
         state: state.clone(),
     };
-    Router::new()
-        .route("/health/live", get(live))
-        .route("/health/ready", get(ready))
-        .route("/metrics", get(metrics))
-        .route("/api/v2/system/status", get(system_status))
-        .route(
-            "/.well-known/oauth-protected-resource",
-            get(protected_resource),
-        )
-        .route(
-            "/.well-known/oauth-authorization-server",
-            get(authorization_server),
-        )
-        .route("/oauth/register", post(register))
-        .route("/oauth/authorize", get(authorize))
-        .route("/oauth/authorize/decision", post(decision))
-        .route("/oauth/token", post(token))
-        .route("/api/v2/auth/oauth-grants", get(list_grants))
-        .route("/api/v2/auth/oauth-grants/{id}", delete(revoke_grant))
-        .route("/api/v2/branding", get(branding))
-        .route("/api/v2/branding/logo", get(branding_logo))
-        .route(
-            "/api/v2/admin/branding",
-            get(admin_branding_get).put(admin_branding_put),
-        )
-        .route("/api/v2/auth/oidc/config", get(oidc_config))
-        .route("/api/v2/auth/oidc/start", get(oidc_start))
-        .route("/api/v2/auth/oidc/callback", get(oidc_callback))
-        .route("/api/v2/auth/login", post(login))
-        .route("/api/v2/auth/refresh", post(refresh))
-        .route("/api/v2/auth/logout", post(logout))
-        .route("/api/v2/auth/me", get(me).patch(patch_me))
-        .route("/api/v2/auth/password", post(change_password))
-        .route("/api/v2/auth/password/forgot", post(password_forgot))
-        .route("/api/v2/auth/password/reset", post(password_reset))
-        .route("/api/v2/auth/totp/enroll", post(totp_enroll))
-        .route("/api/v2/auth/totp/confirm", post(totp_confirm))
-        .route("/api/v2/auth/totp/disable", post(totp_disable))
-        .route("/api/v2/auth/tokens", get(list_tokens).post(create_token))
-        .route("/api/v2/auth/tokens/{id}", delete(revoke_token))
-        .route("/api/v2/admin/users", get(list_users).post(create_user))
-        .route("/api/v2/admin/users/{id}", get(get_user).patch(patch_user))
-        .route("/api/v2/admin/users/{id}/roles", put(put_roles))
-        .route("/api/v2/admin/roles", get(list_roles))
-        .route("/api/v2/admin/access", get(list_access))
-        .route("/api/v2/admin/rules", get(list_rules))
-        .route("/api/v2/admin/modules", get(list_modules))
-        .route("/api/v2/admin/modules/{name}", put(put_module))
-        .route("/api/v2/admin/mail", get(get_mail).put(put_mail))
-        .route("/api/v2/admin/mail/test", post(test_mail))
-        .route("/api/v2/admin/schedules", get(list_schedules))
-        .route(
-            "/api/v2/admin/schedules/{id}",
-            axum::routing::patch(patch_schedule),
-        )
-        .route("/api/v2/admin/schedules/{id}/run", post(run_schedule))
-        .route("/api/v2/admin/sequences", get(list_sequences))
-        .route(
-            "/api/v2/admin/webhooks",
-            get(list_webhooks).post(create_webhook),
-        )
-        .route(
-            "/api/v2/admin/webhooks/{id}",
-            axum::routing::patch(patch_webhook).delete(delete_webhook),
-        )
-        .route("/api/v2/admin/webhooks/{id}/test", post(test_webhook))
-        .route(
-            "/api/v2/admin/webhooks/{id}/deliveries",
-            get(webhook_deliveries),
-        )
-        .route("/api/v2/admin/attachments", get(admin_attachments))
-        .route(
-            "/api/v2/admin/ai/credentials",
-            get(list_credentials).post(create_credential),
-        )
-        .route(
-            "/api/v2/admin/ai/credentials/{id}",
-            delete(delete_credential),
-        )
-        .route(
-            "/api/v2/admin/ai/credentials/{id}/test",
-            post(test_credential),
-        )
-        .route("/api/v2/agents", get(list_agents).post(create_agent))
-        .route(
-            "/api/v2/agents/{code}",
-            axum::routing::patch(patch_agent).delete(delete_agent),
-        )
-        .route("/api/v2/agents/{code}/runs", post(start_agent_run))
-        .route("/api/v2/agent-runs", get(list_agent_runs))
-        .route("/api/v2/agent-runs/{id}", get(get_agent_run))
-        .route("/api/v2/agent-runs/{id}/cancel", post(cancel_agent_run))
-        .route("/api/v2/share-links", post(create_share))
-        .route("/api/v2/share-links/{id}", delete(revoke_share))
-        .route("/api/v2/portal/exchange", post(portal_exchange))
-        .route("/api/v2/portal/record", get(portal_record))
-        .route(
-            "/api/v2/portal/comments",
-            get(comments_get).post(comments_post),
-        )
-        .route("/api/v2/admin/audit", get(list_audit))
-        .route("/api/v2/admin/settings", get(get_settings))
-        .route("/api/v2/admin/settings/{key}", put(put_setting))
-        .route(
-            "/api/v2/admin/connectors",
-            get(list_connectors).post(create_connector),
-        )
-        .route(
-            "/api/v2/admin/connectors/{id}",
-            get(get_connector)
-                .patch(patch_connector)
-                .delete(delete_connector),
-        )
-        .route("/api/v2/admin/connectors/{id}/test", post(test_connector))
-        .route("/api/v2/admin/connectors/{id}/sync", post(sync_connector))
-        .route("/api/v2/knowledge/search", post(search_http))
-        .route("/api/v2/knowledge/documents/upload", post(upload))
-        .route("/api/v2/knowledge/documents/{id}/file", get(download))
-        .route("/api/v2/knowledge/documents/{id}/reindex", post(reindex))
-        .route("/api/v2/actions", get(list_actions))
-        .route("/api/v2/actions/{action_id}", post(invoke_action))
-        .route("/api/v2/action-runs", get(list_action_runs))
-        .route("/api/v2/action-runs/{id}", get(get_action_run))
-        .route("/api/v2/schema/objects", get(schema_objects))
-        .route("/api/v2/realtime/sse", get(realtime::sse))
-        .route("/api/v2/openapi.json", get(openapi_json))
-        .route(
-            "/api/v2/objects/{module}/{object}",
-            get(list_objects).post(create_object),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/aggregate",
-            get(aggregate),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/semantic-search",
-            post(semantic_search),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/{id}",
-            get(get_object).patch(patch_object).delete(delete_object),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/{id}/attachments",
-            get(list_for_record).post(upload_for_record),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/{id}/share-links",
-            get(list_shares),
-        )
-        .route(
-            "/api/v2/objects/{module}/{object}/{id}/comments",
-            get(object_comments_get).post(object_comments_post),
-        )
-        .route(
-            "/api/v2/attachments/{id}/download",
-            get(download_attachment),
-        )
-        .route("/api/v2/attachments/{id}", delete(delete_attachment))
-        .route("/api/v2/attachments/{id}/to-knowledge", post(to_knowledge))
+    let api =
+        OpenApiRouter::<AppState>::with_openapi(utoipa::openapi::OpenApiBuilder::new().build())
+            .routes(routes!(crate::health::live))
+            .routes(routes!(crate::health::ready))
+            .routes(routes!(crate::metrics::metrics))
+            .routes(routes!(crate::status::system_status))
+            .routes(routes!(crate::oauth::protected_resource))
+            .routes(routes!(crate::oauth::authorization_server))
+            .routes(routes!(crate::oauth::register))
+            .routes(routes!(crate::oauth::authorize))
+            .routes(routes!(crate::oauth::decision))
+            .routes(routes!(crate::oauth::token))
+            .routes(routes!(crate::oauth::list_grants))
+            .routes(routes!(crate::oauth::revoke_grant))
+            .routes(routes!(crate::branding::branding))
+            .routes(routes!(crate::branding::branding_logo))
+            .routes(routes!(
+                crate::branding::admin_get,
+                crate::branding::admin_put
+            ))
+            .routes(routes!(crate::oidc::oidc_config))
+            .routes(routes!(crate::oidc::start))
+            .routes(routes!(crate::oidc::callback))
+            .routes(routes!(crate::auth::login::login))
+            .routes(routes!(crate::auth::refresh::refresh))
+            .routes(routes!(crate::auth::handlers::logout))
+            .routes(routes!(
+                crate::auth::handlers::me,
+                crate::auth::handlers::patch_me
+            ))
+            .routes(routes!(crate::auth::handlers::change_password))
+            .routes(routes!(crate::password_reset::forgot))
+            .routes(routes!(crate::password_reset::reset))
+            .routes(routes!(crate::auth::totp::enroll))
+            .routes(routes!(crate::auth::totp::confirm))
+            .routes(routes!(crate::auth::totp::disable))
+            .routes(routes!(
+                crate::auth::tokens::list_tokens,
+                crate::auth::tokens::create_token
+            ))
+            .routes(routes!(crate::auth::tokens::revoke_token))
+            .routes(routes!(
+                crate::admin::users::list_users,
+                crate::admin::users::create_user
+            ))
+            .routes(routes!(
+                crate::admin::users::get_user,
+                crate::admin::users::patch_user
+            ))
+            .routes(routes!(crate::admin::users::put_roles))
+            .routes(routes!(crate::admin::users::put_companies))
+            .routes(routes!(crate::admin::roles::list_roles))
+            .routes(routes!(crate::admin::access::list_access))
+            .routes(routes!(crate::admin::access::list_rules))
+            .routes(routes!(crate::admin::modules::list))
+            .routes(routes!(crate::admin::modules::put))
+            .routes(routes!(crate::admin::mail::get, crate::admin::mail::put))
+            .routes(routes!(crate::admin::mail::test_send))
+            .routes(routes!(crate::admin::schedules::list))
+            .routes(routes!(crate::admin::schedules::patch))
+            .routes(routes!(crate::admin::schedules::run_now))
+            .routes(routes!(crate::admin::sequences::list))
+            .routes(routes!(crate::webhooks::list, crate::webhooks::create))
+            .routes(routes!(crate::webhooks::patch, crate::webhooks::delete))
+            .routes(routes!(crate::webhooks::test))
+            .routes(routes!(crate::webhooks::deliveries))
+            .routes(routes!(crate::attachments::admin_list))
+            .routes(routes!(
+                crate::agents::list_credentials,
+                crate::agents::create_credential
+            ))
+            .routes(routes!(crate::agents::delete_credential))
+            .routes(routes!(crate::agents::test_credential))
+            .routes(routes!(crate::agents::list, crate::agents::create_agent))
+            .routes(routes!(
+                crate::agents::admin_list,
+                crate::agents::admin_create_agent
+            ))
+            .routes(routes!(
+                crate::agents::get_agent,
+                crate::agents::patch_agent,
+                crate::agents::delete_agent
+            ))
+            .routes(routes!(crate::agents::start_run))
+            .routes(routes!(crate::agents::list_runs))
+            .routes(routes!(crate::agents::get_run))
+            .routes(routes!(crate::agents::cancel))
+            .routes(routes!(crate::evals::eval_draft))
+            .routes(routes!(
+                crate::evals::list_suites,
+                crate::evals::create_suite
+            ))
+            .routes(routes!(crate::evals::list_cases, crate::evals::add_case))
+            .routes(routes!(crate::evals::run_suite))
+            .routes(routes!(crate::evals::results))
+            .routes(routes!(crate::intelligence::export))
+            .routes(routes!(crate::portal::create_share))
+            .routes(routes!(crate::portal::revoke_share))
+            .routes(routes!(crate::portal::exchange))
+            .routes(routes!(crate::portal::record))
+            .routes(routes!(
+                crate::portal::comments_get,
+                crate::portal::comments_post
+            ))
+            .routes(routes!(
+                crate::portal::attachments_get,
+                crate::portal::attachments_post
+            ))
+            .routes(routes!(crate::portal::attachments_download))
+            .routes(routes!(crate::admin::audit::list_audit))
+            .routes(routes!(crate::admin::settings::get_settings))
+            .routes(routes!(crate::admin::settings::put_setting))
+            .routes(routes!(
+                crate::admin::connectors::list_connectors,
+                crate::admin::connectors::create_connector
+            ))
+            .routes(routes!(
+                crate::admin::connectors::get_connector,
+                crate::admin::connectors::patch_connector,
+                crate::admin::connectors::delete_connector
+            ))
+            .routes(routes!(crate::admin::connectors::test_connector))
+            .routes(routes!(crate::admin::connectors::sync_connector))
+            .routes(routes!(crate::knowledge::search_http))
+            .routes(routes!(crate::knowledge::upload))
+            .routes(routes!(crate::knowledge::download))
+            .routes(routes!(crate::knowledge::reindex))
+            .routes(routes!(crate::actions::list_actions))
+            .routes(routes!(crate::actions::invoke_action))
+            .routes(routes!(crate::actions::list_runs))
+            .routes(routes!(crate::actions::get_run))
+            .routes(routes!(crate::actions::reject_run))
+            .routes(routes!(crate::objects::schema::schema_objects))
+            .routes(routes!(crate::realtime::sse))
+            .routes(routes!(crate::openapi::openapi_json))
+            .routes(routes!(crate::openapi::swagger_ui))
+            .routes(routes!(crate::openapi::redoc_ui))
+            .routes(routes!(
+                crate::objects::handlers::list_objects,
+                crate::objects::handlers::create_object
+            ))
+            .routes(routes!(crate::objects::aggregate::aggregate))
+            .routes(routes!(crate::objects::semantic::semantic_search))
+            .routes(routes!(
+                crate::objects::handlers::get_object,
+                crate::objects::handlers::patch_object,
+                crate::objects::handlers::delete_object
+            ))
+            .routes(routes!(
+                crate::attachments::list_for_record,
+                crate::attachments::upload_for_record
+            ))
+            .routes(routes!(crate::portal::list_shares))
+            .routes(routes!(
+                crate::portal::object_comments_get,
+                crate::portal::object_comments_post
+            ))
+            .routes(routes!(crate::attachments::download))
+            .routes(routes!(crate::attachments::delete))
+            .routes(routes!(crate::attachments::to_knowledge));
+    crate::openapi::install_kernel_spec(api.get_openapi().clone());
+    let (inner, _) = api
         .nest_service("/mcp", mcp::service(state.clone()))
         .route("/", get(crate::spa::index))
         .fallback(crate::spa::fallback)
+        .split_for_parts();
+    inner
         .with_state(state.clone())
         .layer(middleware::from_fn_with_state(state, mcp::mcp_auth))
         .layer(middleware::from_fn(csrf_middleware))

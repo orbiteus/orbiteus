@@ -68,7 +68,7 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 | D39 | HTTP | `openapi-fetch` with `credentials: "include"`; no axios |
 | D40 | Server state | TanStack Query; no fetch inside `useEffect` |
 | D41 | Forms | react-hook-form + zod on **feature pages**. Never loop SeaORM/TOML fields into inputs. If the request is a kanban/pipeline/calendar, ship that — not a generic object form. |
-| D42 | i18n | i18next + react-i18next; JSON in `orbiteus-web/src/locales/<lang>/` |
+| D42 | i18n | i18next + react-i18next; JSON in `orbiteus-web/src/locales/<lang>/`. Switch = persist + full document reload (`orb_lang` cookie, `<html lang>`). No in-place `changeLanguage`. |
 
 ## Runtime and ports
 
@@ -148,3 +148,14 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 | D79 | Access JWT | Stays **HS256** (symmetric). No engine-issued RS256/ES256. OIDC consume-IdP as-is |
 | D80 | Secrets at rest | Stay **AES-256-GCM**; no experimental KEM wrap |
 | D81 | PQC libraries | No homemade Kyber, no liboqs in `crates/`; no PQ-only default group |
+
+## Added by ADR-0042–0044 (own intelligence, staff agents)
+
+| # | Topic | Decision |
+|---|-------|----------|
+| D82 | Staff agents | Every user may create **personal** agents; they run as the owner; tenant agents stay admin ([48](./48-own-intelligence-and-staff-agents.md), ADR-0042) |
+| D83 | Intelligence asset | Objects + knowledge + redacted traces + evals; kernel does **not** train models (ADR-0043) |
+| D84 | Model host | Same F9 credentials: cloud, private OpenAI-compatible, local Ollama; swap = new credential after evals |
+| D85 | LLM egress | Per-credential `egress_class`; default no vendor training; `sensitive` stripped; `restricted_egress` blocks cloud (ADR-0044) |
+| D86 | No canvas | Staff builder is identity+allowlist+trigger only ([47](./47-ai-surface.md)) |
+| D87 | Cache | No object bodies in Redis/RAM. Roles 60 s + pub/sub; PAT 30 s + revoke. API `no-store`. Hashed SPA assets immutable; `index.html` `no-store`. TanStack 30 s + SSE. ([23](./23-realtime-cache-ratelimit.md) T51) |

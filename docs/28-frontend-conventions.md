@@ -24,7 +24,9 @@ orbiteus-web/
       api.ts                   # openapi-fetch client + middlewares
       auth.ts                  # useMe, requireAuth loader, logout
       query.ts                 # QueryClient factory
-      i18n.ts                  # i18next init
+      realtime.ts              # workplace EventSource → query invalidation
+      i18n.ts                  # i18next init from orb_lang cookie
+      locale.ts                # cookie + html lang + persist then reload
       utils.ts                 # cn()
       problem.ts               # parse problem+json → ApiProblem
     shared/api/schema.ts       # GENERATED from /api/v2/openapi.json — do not edit
@@ -145,42 +147,25 @@ session was refreshed.
 ## Query keys and hooks — pattern
 
 ```ts
-// src/features/inbound/api.ts
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import { toProblem } from "@/lib/problem";
+// src/features/admin/companiesApi.ts
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/http";
+import { asItems } from "@/lib/json";
 
-export const inboundKeys = {
-  deliveries: (params: Record<string, string>) => ["inbound", "delivery", "list", params] as const,
+export const companyKeys = {
+  list: (params: Record<string, string>) => ["base", "company", "list", params] as const,
 };
 
-export function useDeliveries(params: Record<string, string>) {
+export function useCompanies(params: Record<string, string>) {
   return useQuery({
-    queryKey: inboundKeys.deliveries(params),
+    queryKey: companyKeys.list(params),
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v2/objects/inbound/delivery", {
-        params: { query: params },
-      });
-      if (error) throw toProblem(error);
-      return data;
+      const r = await apiFetch("/api/v2/objects/base/company");
+      if (!r.ok) throw new Error("load failed");
+      return asItems(await r.json());
     },
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-  });
-}
-
-export function useInvokeAction(actionId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: Record<string, unknown>) => {
-      const { data, error } = await api.POST("/api/v2/actions/{action_id}", {
-        params: { path: { action_id: actionId } },
-        body: { input },
-      });
-      if (error) throw toProblem(error);
-      return data;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["inbound"] }),
   });
 }
 ```
@@ -191,8 +176,8 @@ Rules: keys start with `[module, object, …]`; invalidate by prefix; never
 ## Routes — `src/app/App.tsx`
 
 CalTraining: `<Routes>` / `<Route>` (React Router). This list must match
-[06-frontend.md](./06-frontend.md). Example: `/login`, `/`, `/inbound`,
-`/knowledge`, `/admin/*`, `/portal`.
+[06-frontend.md](./06-frontend.md). Example: `/login`, `/`, `/admin/companies`,
+`/admin/*`, `/portal`.
 Admin routes are hidden in `nav.ts` and guarded in the page (redirect to
 `/` with a toast) unless `me.is_superadmin` or `me.roles` contains
 `kernel.admin`; the server enforces it anyway.

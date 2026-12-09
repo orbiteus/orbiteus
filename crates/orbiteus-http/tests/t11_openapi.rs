@@ -96,4 +96,125 @@ async fn openapi_31_has_okmod_paths_and_instance_title() {
         doc["paths"]["/api/v2/actions/okmod.list_items"]["post"]["x-orbiteus-action"],
         true
     );
+    for path in [
+        "/api/v2/agents",
+        "/api/v2/admin/webhooks",
+        "/api/v2/auth/password/forgot",
+        "/api/v2/admin/mail",
+        "/health/live",
+        "/api/v2/docs",
+    ] {
+        assert!(paths.contains_key(path), "missing {path}");
+    }
+    assert!(paths["/api/v2/agents"].get("get").is_some());
+    assert!(paths["/api/v2/agents"].get("post").is_some());
+}
+
+#[tokio::test]
+async fn openapi_static_paths_come_from_utoipa_not_hand_map() {
+    let url = database_url();
+    let sqlx = orbiteus_store::connect_sqlx(&url, 5).await.expect("sqlx");
+    let registry = ModuleRegistry::load(&fixtures(), None).expect("registry");
+    migrate::run(
+        &sqlx,
+        &MigrationDirs::from_crate_dir().with_modules(registry.migration_dirs()),
+    )
+    .await
+    .expect("migrate");
+    let cfg = Config::from_map(std::collections::HashMap::from([
+        ("ORB_PUBLIC_URL".into(), "http://localhost:8080".into()),
+        ("ORB_DATABASE_URL".into(), url.clone()),
+        ("ORB_REDIS_URL".into(), redis_url()),
+        ("ORB_JWT_SECRET".into(), jwt()),
+        ("ORB_SECRETS_KEY".into(), secrets()),
+        ("ORB_APP_NAME".into(), "Acme Ops".into()),
+        ("ORB_ENV".into(), "test".into()),
+        ("ORB_RATE_LIMIT_ENABLED".into(), "false".into()),
+    ]))
+    .expect("cfg");
+    let app = router(AppState::with_registry(
+        Arc::new(cfg),
+        orbiteus_store::connect_sea(&url, 5).await.expect("sea"),
+        sqlx,
+        connect_redis(&redis_url()).await.expect("redis"),
+        Arc::new(registry),
+    ));
+    let res = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/openapi.json")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("res");
+    let bytes = axum::body::to_bytes(res.into_body(), 2_000_000)
+        .await
+        .expect("bytes");
+    let doc: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    let login = &doc["paths"]["/api/v2/auth/login"]["post"];
+    assert_eq!(login["operationId"], "post_api_v2_auth_login");
+    assert!(
+        login["tags"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t == "auth"),
+        "{login}"
+    );
+}
+
+#[tokio::test]
+async fn swagger_and_redoc_html_use_instance_title() {
+    let url = database_url();
+    let sqlx = orbiteus_store::connect_sqlx(&url, 5).await.expect("sqlx");
+    let registry = ModuleRegistry::load(&fixtures(), None).expect("registry");
+    migrate::run(
+        &sqlx,
+        &MigrationDirs::from_crate_dir().with_modules(registry.migration_dirs()),
+    )
+    .await
+    .expect("migrate");
+    let cfg = Config::from_map(std::collections::HashMap::from([
+        ("ORB_PUBLIC_URL".into(), "http://localhost:8080".into()),
+        ("ORB_DATABASE_URL".into(), url.clone()),
+        ("ORB_REDIS_URL".into(), redis_url()),
+        ("ORB_JWT_SECRET".into(), jwt()),
+        ("ORB_SECRETS_KEY".into(), secrets()),
+        ("ORB_APP_NAME".into(), "Acme Ops".into()),
+        ("ORB_ENV".into(), "test".into()),
+        ("ORB_RATE_LIMIT_ENABLED".into(), "false".into()),
+    ]))
+    .expect("cfg");
+    let app = router(AppState::with_registry(
+        Arc::new(cfg),
+        orbiteus_store::connect_sea(&url, 5).await.expect("sea"),
+        sqlx,
+        connect_redis(&redis_url()).await.expect("redis"),
+        Arc::new(registry),
+    ));
+    for path in ["/api/v2/docs", "/api/v2/redoc"] {
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(path)
+                    .body(Body::empty())
+                    .expect("req"),
+            )
+            .await
+            .expect("res");
+        assert_eq!(res.status(), StatusCode::OK, "{path}");
+        let bytes = axum::body::to_bytes(res.into_body(), 200_000)
+            .await
+            .expect("bytes");
+        let html = String::from_utf8(bytes.to_vec()).expect("utf8");
+        assert!(html.contains("Acme Ops"), "{path}");
+        assert!(html.contains("/api/v2/openapi.json"), "{path}");
+        if path.ends_with("docs") {
+            assert!(html.contains("SwaggerUIBundle"), "{path}");
+        } else {
+            assert!(html.contains("Redoc.init"), "{path}");
+        }
+    }
 }

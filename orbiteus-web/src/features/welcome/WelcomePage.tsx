@@ -25,9 +25,19 @@ export function WelcomePage() {
         {t("welcome.title", { name })}
       </h1>
       <p className="mt-3 max-w-lg text-center text-zinc-600">{t("welcome.body")}</p>
-      <Button className="mt-8" asChild>
-        <Link to="/login">{t("login.submit")}</Link>
-      </Button>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Button asChild>
+          <Link to="/login">{t("login.submit")}</Link>
+        </Button>
+        <a
+          className="text-sm font-medium text-zinc-600 underline-offset-4 hover:underline"
+          href="/api/v2/docs"
+          rel="noreferrer"
+          target="_blank"
+        >
+          {t("welcome.openapiDocs")}
+        </a>
+      </div>
     </div>
   );
 }

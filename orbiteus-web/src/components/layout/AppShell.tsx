@@ -3,7 +3,6 @@ import { Search, Sparkles, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router";
-import i18n from "i18next";
 
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -11,7 +10,13 @@ import { CommandPalette, openCommandPalette } from "@/features/command/CommandPa
 import { Button } from "@/components/ui/button";
 import { logoutRequest, useMe } from "@/lib/auth";
 import { applyBranding, useBranding } from "@/lib/branding";
-import { apiFetch } from "@/lib/http";
+import {
+  canonicalLocale,
+  persistLocaleAndReload,
+  readLocaleCookie,
+  writeLocaleCookie,
+} from "@/lib/locale";
+import { useWorkplaceRealtime } from "@/lib/realtime";
 
 export function AppShell() {
   const me = useMe();
@@ -21,15 +26,25 @@ export function AppShell() {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const [menu, setMenu] = useState(false);
+  useWorkplaceRealtime(Boolean(me.data));
 
   useEffect(() => {
     if (branding.data) applyBranding(branding.data);
   }, [branding.data]);
 
   useEffect(() => {
-    if (me.data?.language && me.data.language !== i18n.language) {
-      void i18n.changeLanguage(me.data.language);
+    if (!me.data?.language) {
+      return;
     }
+    const fromMe = canonicalLocale(me.data.language);
+    if (readLocaleCookie() === fromMe) {
+      return;
+    }
+    writeLocaleCookie(fromMe);
+    if (canonicalLocale(document.documentElement.lang) === fromMe) {
+      return;
+    }
+    window.location.reload();
   }, [me.data?.language]);
 
   if (me.isLoading) {
@@ -51,13 +66,8 @@ export function AppShell() {
   }
 
   async function onLang(lang: string) {
-    await i18n.changeLanguage(lang);
-    await apiFetch("/api/v2/auth/me", {
-      method: "PATCH",
-      body: JSON.stringify({ language: lang }),
-    });
-    await qc.invalidateQueries({ queryKey: ["auth", "me"] });
     setMenu(false);
+    await persistLocaleAndReload(lang);
   }
 
   return (

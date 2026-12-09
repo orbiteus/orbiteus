@@ -33,6 +33,7 @@ max_length = 64
 name = "tax_id"
 type = "string"
 max_length = 64
+sensitive = true
 
 [[field]]
 name = "parent_id"

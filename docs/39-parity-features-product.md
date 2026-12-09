@@ -201,6 +201,7 @@ CREATE INDEX kernel_comments_record_idx ON kernel_comments (tenant_id, object, r
 | GET | `/api/v2/portal/record` | portal cookie ⇒ record with `portal_visible` fields only |
 | GET/POST | `/api/v2/portal/comments` | `comment` permission |
 | GET/POST | `/api/v2/portal/attachments` | `upload` permission for POST (stored as attachment `source = portal`) |
+| GET | `/api/v2/portal/attachments/{id}/download` | `read` or `upload`; scoped to the shared record |
 | GET/POST | `/api/v2/objects/{m}/{o}/{id}/comments` | internal users: `read` to list, `update` to post |
 
 - Audit actor `portal` for portal mutations (`kernel_audit_log.actor` CHECK
@@ -285,14 +286,15 @@ product after install.
 
 ## F18 — Command palette (⌘K) and action dialogs
 
-- shadcn `command` component (`cmdk`). Opens with ⌘K / Ctrl+K.
-- Groups: **Go to** (routes from `nav.ts` the user may see), **Actions**
-  (from `GET /api/v2/actions`, fuzzy matched on title/description), **Agents**
+- Palette opens with ⌘K / Ctrl+K.
+- Groups: **Go to** (routes from `nav.ts`), **Actions**
+  (`GET /api/v2/actions`, substring match on title/description), **Agents**
   (start a chat with an agent).
 - Choosing an action opens `ActionDialog`: a form generated from the
   action's `input_schema` (supported: string, number/integer, boolean, enum,
   `format: date`, `format: uuid` with an object picker when the schema has
-  `x-orbiteus-object: "<module>.<object>"`, arrays of strings). Submit ⇒
+  `x-orbiteus-object: "<module>.<object>"`, arrays of strings as one value
+  per line). Submit ⇒
   `POST /api/v2/actions/{id}`; `409 confirmation_required` ⇒ confirm step;
   result shown as JSON table.
 - This is the only generic UI generated at runtime, and it renders

@@ -114,7 +114,7 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T10.4** Tenant isolation 404; audit per mutation
 - [x] **T10.5** `/schema/objects`
 - [x] **T10.6** Ten RBAC tests from 21 green
-- [x] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name
+- [x] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name; static paths from `#[utoipa::path]` + `routes!()`
 - [x] **T12.1** Idempotency-Key
 - [x] **T12.2** Rate limits; Redis down fail-open
 
@@ -147,10 +147,11 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T18.2** Connected apps revoke
 - [x] **T19.1** SSE `/api/v2/realtime/sse`
 - [x] **T19.2** RBAC on topics; keep-alive 20s
+- [x] **T19.3** Workplace SPA `object:*` EventSource invalidates lists (no F5)
 
 ---
 
-## T20–T23 — SPA + inbound  · spec 06, 28, 40, 43, 31
+## T20–T23 — SPA + module recipe  · spec 06, 28, 40, 43, 31
 
 - [x] **T20.1** Vite + React Router + Tailwind + shadcn (CalTraining layout)
 - [x] **T20.2** Dev: Vite in Docker **or** host with proxy to `orbiteusd`; documented in README
@@ -165,8 +166,8 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T22.3** `/admin/users`
 - [x] **T22.4** `/admin/modules` catalog shell (Base, Locales, Authentication cards)
 - [x] **T22.5** `/admin/tokens`, `/admin/connectors`, `/admin/audit`, `/admin/system`
-- [x] **T23.1** `modules/inbound` TOML + handler + `/inbound` page
-- [x] **T23.2** Recipe 31 tests + MCP scenario
+- [x] **T23.1** Recipe 31 is documentation only — no shipped `inbound` module
+- [x] **T23.2** `orbiteusd check` on product modules (`base`, `knowledge`)
 
 ---
 
@@ -269,6 +270,42 @@ and on a server.
 - [x] **T41.7** SPA Connect / Agents / Console / Runs (no canvas)
 - [x] **T41.8** Tests: mock LLM tool call, allowlist deny, budget, mock fallback
 - [x] **T41.9** F10 close-out: SSE deltas, conversations, Recharts, `actor=ai`, cron, `needs_llm`
+
+---
+
+## T42–T49 — Own intelligence + staff agents  · spec 48, ADR-0042–0044
+
+Same 2.0 line after T41. Not a deferred T41 bug list.
+
+- [x] **T42.1** `visibility` / `owner_user_id` / `shared_roles` migration
+- [x] **T42.2** Staff `/api/v2/agents` CRUD; personal `run_as` = owner
+- [x] **T42.3** Isolation tests: 404 other user’s personal agent; 422 impersonation
+- [x] **T43.1** Team share grant + `shared_roles`
+- [x] **T43.2** SPA `/agents` list + `/new` + `/:id` (no canvas)
+- [x] **T43.3** Console agent picker = usable set
+- [x] **T44.1** Mine filter on runs
+- [x] **T44.2** Mark run as eval draft
+- [x] **T45.1** Eval suite/case tables + admin API
+- [x] **T45.2** Worker replay; writes never auto-invoked
+- [x] **T45.3** Rejected confirm → `must_not_call` seed
+- [x] **T46.1** Credential egress columns + model `restricted_egress`
+- [x] **T46.2** Loop + MCP redaction; cloud deny test
+- [x] **T47.1** JSONL export + audit; cross-tenant 404
+- [x] **T48.1** Connect UX: egress, vendor-train, MCP vs My agents
+- [x] **T49.1** Fixture `restricted_egress`; 18 + 30 + 44 close-out
+
+---
+
+## T51 — Cache management (all layers)  · spec 23
+
+Specified in [23](./23-realtime-cache-ratelimit.md). Open until tests exist.
+
+- [x] **T51.1** Inventory in 23 matches code (roles, PAT, Query, nginx, ETag)
+- [ ] **T51.2** `Cache-Control: no-store` on `/api/v2`, `/mcp`, `/oauth`
+- [ ] **T51.3** Public branding `max-age=60`; SPA hashed assets immutable; `index.html` `no-store`
+- [ ] **T51.4** SSE query keys match workplace screens (agents, runs, evals)
+- [ ] **T51.5** Status tile `cache` probes Redis; `degraded` on PING fail
+- [x] **T51.6** Runbook: what a restart vs Redis flush actually clears
 
 ---
 

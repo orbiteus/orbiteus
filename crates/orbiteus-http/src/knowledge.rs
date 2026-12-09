@@ -123,6 +123,7 @@ pub async fn after_document_delete(
 }
 
 /// Multipart upload.
+#[utoipa::path(post, path = "/api/v2/knowledge/documents/upload", operation_id = "post_api_v2_knowledge_documents_upload", tag = "knowledge", summary = "Upload document", responses((status = 200, description = "ok")))]
 pub async fn upload(
     State(state): State<AppState>,
     user: AuthUser,
@@ -276,6 +277,7 @@ pub struct SearchBody {
 }
 
 /// POST search.
+#[utoipa::path(post, path = "/api/v2/knowledge/search", operation_id = "post_api_v2_knowledge_search", tag = "knowledge", summary = "Search knowledge", responses((status = 200, description = "ok")))]
 pub async fn search_http(
     State(state): State<AppState>,
     user: AuthUser,
@@ -316,6 +318,7 @@ pub async fn search_http(
 }
 
 /// Download original file.
+#[utoipa::path(get, path = "/api/v2/knowledge/documents/{id}/file", operation_id = "get_api_v2_knowledge_documents_id_file", tag = "knowledge", summary = "Download original file", responses((status = 200, description = "ok")))]
 pub async fn download(
     State(state): State<AppState>,
     user: AuthUser,
@@ -377,6 +380,7 @@ pub async fn download(
 }
 
 /// Reindex.
+#[utoipa::path(post, path = "/api/v2/knowledge/documents/{id}/reindex", operation_id = "post_api_v2_knowledge_documents_id_reindex", tag = "knowledge", summary = "Reindex document", responses((status = 200, description = "ok")))]
 pub async fn reindex(
     State(state): State<AppState>,
     user: AuthUser,

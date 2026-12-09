@@ -5,8 +5,10 @@
 [25-mcp-server.md](./25-mcp-server.md). Tools = actions: [10](./10-mcp-and-ai.md).
 
 This document is the SSOT for **what Orbiteus is for AI**, what we refuse to
-become, the workplace IA, the gap vs the mock loop, and the inbound
-discrepancy example.
+become, the workplace IA, and the gap vs the mock loop. **Own intelligence**
+and **staff-owned agents** (every employee builds):
+[48](./48-own-intelligence-and-staff-agents.md) (ADR-0042–0044). 48 wins on
+ownership/egress/personal agents; this file still wins on **no canvas**.
 
 ## Product identity
 
@@ -47,7 +49,7 @@ an action, not a canvas.
 Employees' assistants  ──MCP (PAT / OAuth)──▶  /mcp
 Management assistants  ──MCP / REST─────────▶  actions + reads
 Built-in agents        ──kernel LLM loop────▶  same tools, actor=ai
-Humans                 ──CalTraining SPA─────▶  confirm, lists, inbound
+Humans                 ──CalTraining SPA─────▶  confirm, lists, My agents
 Satellite systems      ──connectors─────────▶  objects (inbound, partners, …)
 ```
 

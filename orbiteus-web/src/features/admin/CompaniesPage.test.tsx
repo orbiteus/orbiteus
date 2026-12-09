@@ -1,9 +1,10 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { vi } from "vitest";
 
-import { CompaniesPage } from "@/features/admin/CompaniesPage";
+import { CompaniesPage, CompanyFormPage } from "@/features/admin/CompaniesPage";
 import { createQueryClient } from "@/lib/query";
 import i18n from "@/lib/i18n";
 
@@ -15,8 +16,21 @@ vi.mock("@/lib/http", () => ({
   apiFetch: (...args: unknown[]) => fetchMock(...args),
 }));
 
+function renderCompanies() {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={["/admin/companies"]}>
+        <Routes>
+          <Route path="/admin/companies" element={<CompaniesPage />} />
+          <Route path="/admin/companies/new" element={<CompanyFormPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
 describe("CompaniesPage", () => {
-  it("lists, creates, and deletes a company", async () => {
+  it("lists, opens new, creates, and deletes a company", async () => {
     let rows = [{ id: "1", name: "Acme", tax_id: "PL1", country: "PL", currency: "PLN" }];
     fetchMock.mockImplementation(async (path: string, init?: RequestInit) => {
       const method = init?.method ?? "GET";
@@ -34,10 +48,14 @@ describe("CompaniesPage", () => {
       }
       return { ok: true, status: 200, json: async () => ({}) };
     });
-    render(
-      <QueryClientProvider client={createQueryClient()}>
-        <CompaniesPage />
-      </QueryClientProvider>,
+    renderCompanies();
+    expect(await screen.findByText("Acme")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "New" }));
+    await userEvent.type(screen.getByLabelText("Name"), "Beta");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v2/objects/base/company",
+      expect.objectContaining({ method: "POST" }),
     );
     expect(await screen.findByText("Acme")).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);

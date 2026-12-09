@@ -29,6 +29,7 @@ pub struct PutBody {
 }
 
 /// `GET /api/v2/admin/settings`.
+#[utoipa::path(get, path = "/api/v2/admin/settings", operation_id = "get_api_v2_admin_settings", tag = "admin", summary = "Settings", responses((status = 200, description = "ok")))]
 pub async fn get_settings(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -53,6 +54,7 @@ pub async fn get_settings(
 }
 
 /// `PUT /api/v2/admin/settings/{key}`.
+#[utoipa::path(put, path = "/api/v2/admin/settings/{key}", operation_id = "put_api_v2_admin_settings_key", tag = "admin", summary = "Put setting", responses((status = 200, description = "ok")))]
 pub async fn put_setting(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -101,6 +103,14 @@ pub async fn put_setting(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.setting",
+            Some(user.principal.tenant_id),
+            "update",
+        )
+        .await;
     Ok(Json(SettingOut {
         key,
         value: body.value,

@@ -33,6 +33,7 @@ fn default_limit() -> i64 {
 }
 
 /// Tenant-scoped audit list.
+#[utoipa::path(get, path = "/api/v2/admin/audit", operation_id = "get_api_v2_admin_audit", tag = "admin", summary = "Audit log", responses((status = 200, description = "ok")))]
 pub async fn list_audit(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,

@@ -61,13 +61,14 @@ test.beforeEach(async ({ page }) => {
 
 test("PAT is shown once; user edit surfaces 412", async ({ page }) => {
   await page.goto("/admin/tokens");
+  await page.getByRole("button", { name: "New token" }).click();
   await page.getByLabel("Name").fill("ci");
   await page.getByRole("button", { name: /create/i }).click();
   await expect(page.getByText(/will not be shown again/i)).toBeVisible();
   await expect(page.getByText("orb_pat_ONCEONLY")).toBeVisible();
 
   await page.goto("/admin/users");
-  await page.getByRole("button", { name: "ada@acme.test" }).click();
+  await page.getByText("ada@acme.test").click();
   await page.getByRole("button", { name: /save/i }).click();
   await expect(page.getByRole("alert")).toHaveText(/changed by someone else/i);
 

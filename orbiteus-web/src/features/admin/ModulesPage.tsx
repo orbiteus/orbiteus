@@ -41,7 +41,9 @@ export function ModulesPage() {
     onError: () => toast.error("Core modules cannot be disabled"),
   });
 
-  const extras = (q.data ?? []).filter((m) => !["base", "locales", "auth"].includes(m.name));
+  const extras = (q.data ?? []).filter(
+    (m) => !["base", "locales", "auth", "inbound"].includes(m.name),
+  );
 
   return (
     <div className="space-y-8">

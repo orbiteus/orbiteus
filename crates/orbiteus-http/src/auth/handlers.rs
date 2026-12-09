@@ -18,6 +18,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// `GET /api/v2/auth/me`.
+#[utoipa::path(get, path = "/api/v2/auth/me", operation_id = "get_api_v2_auth_me", tag = "auth", summary = "Current user", responses((status = 200, description = "ok")))]
 pub async fn me(
     State(state): State<AppState>,
     user: AuthUser,
@@ -78,6 +79,7 @@ pub struct PatchMeBody {
 }
 
 /// `PATCH /api/v2/auth/me`.
+#[utoipa::path(patch, path = "/api/v2/auth/me", operation_id = "patch_api_v2_auth_me", tag = "auth", summary = "Update language or timezone", responses((status = 200, description = "ok")))]
 pub async fn patch_me(
     State(state): State<AppState>,
     user: AuthUser,
@@ -116,6 +118,7 @@ pub async fn patch_me(
 }
 
 /// `POST /api/v2/auth/logout`.
+#[utoipa::path(post, path = "/api/v2/auth/logout", operation_id = "post_api_v2_auth_logout", tag = "auth", summary = "Logout", responses((status = 200, description = "ok")))]
 pub async fn logout(
     State(state): State<AppState>,
     user: AuthUser,
@@ -143,6 +146,7 @@ pub struct PasswordBody {
 }
 
 /// `POST /api/v2/auth/password`.
+#[utoipa::path(post, path = "/api/v2/auth/password", operation_id = "post_api_v2_auth_password", tag = "auth", summary = "Change password", responses((status = 200, description = "ok")))]
 pub async fn change_password(
     State(state): State<AppState>,
     user: AuthUser,

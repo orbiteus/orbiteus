@@ -10,6 +10,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// GET mail settings (password redacted).
+#[utoipa::path(get, path = "/api/v2/admin/mail", operation_id = "get_api_v2_admin_mail", tag = "admin", summary = "Get mail settings", responses((status = 200, description = "ok")))]
 pub async fn get(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -41,6 +42,7 @@ pub struct PutMail {
 }
 
 /// PUT mail settings.
+#[utoipa::path(put, path = "/api/v2/admin/mail", operation_id = "put_api_v2_admin_mail", tag = "admin", summary = "Put mail settings", responses((status = 200, description = "ok")))]
 pub async fn put(
     State(state): State<AppState>,
     AdminUser(user): AdminUser,
@@ -95,10 +97,19 @@ pub async fn put(
     .execute(&state.sqlx)
     .await
     .map_err(|e| ApiError::Internal(e.to_string()))?;
+    state
+        .notify_object(
+            user.principal.tenant_id,
+            "kernel.mail",
+            Some(user.principal.tenant_id),
+            "update",
+        )
+        .await;
     Ok(Json(json!({ "ok": true })))
 }
 
 /// Test SMTP (logs when unset).
+#[utoipa::path(post, path = "/api/v2/admin/mail/test", operation_id = "post_api_v2_admin_mail_test", tag = "admin", summary = "Test mail", responses((status = 200, description = "ok")))]
 pub async fn test_send(
     State(_state): State<AppState>,
     AdminUser(_): AdminUser,

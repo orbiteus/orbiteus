@@ -16,6 +16,7 @@ use crate::error::ApiError;
 use crate::state::AppState;
 
 /// Aggregate query params plus list filters.
+#[utoipa::path(get, path = "/api/v2/objects/{module}/{object}/aggregate", operation_id = "get_api_v2_objects_module_object_aggregate", tag = "objects", summary = "Aggregate objects", responses((status = 200, description = "ok")))]
 pub async fn aggregate(
     State(state): State<AppState>,
     user: AuthUser,

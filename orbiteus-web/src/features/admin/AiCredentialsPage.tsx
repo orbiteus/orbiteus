@@ -20,6 +20,8 @@ type Row = {
   default_model: string;
   is_default: boolean;
   key_set: boolean;
+  egress_class?: string;
+  allow_vendor_train?: boolean;
 };
 
 const PROVIDERS = [
@@ -45,6 +47,8 @@ export function AiCredentialsPage() {
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [budget, setBudget] = useState("");
+  const [egress, setEgress] = useState("cloud");
+  const [vendorTrain, setVendorTrain] = useState(false);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -56,6 +60,8 @@ export function AiCredentialsPage() {
           default_model: model,
           api_key: apiKey || undefined,
           base_url: baseUrl || undefined,
+          egress_class: egress,
+          allow_vendor_train: vendorTrain,
         }),
       });
       if (!r.ok) throw new Error("save failed");
@@ -109,7 +115,7 @@ export function AiCredentialsPage() {
     <div className="space-y-6">
       <PageHeader
         title="AI Integration"
-        description="Connect external assistants over MCP. Built-in agents use BYOK. This is not a visual workflow canvas."
+        description="Connect your own assistant over MCP. Built-in cron agents live under My agents. This is not a visual workflow canvas."
       />
       <Card className="max-w-xl space-y-3">
         <p className="text-sm font-medium">Connect (MCP)</p>
@@ -127,8 +133,26 @@ export function AiCredentialsPage() {
           )}
         </pre>
         <p className="text-xs text-zinc-500">
-          Create a token under Settings → Personal access tokens.
+          Use a personal access token (`orb_pat_`) in the Authorization header. Keep your client for
+          Connect; use My agents when you need schedule-in-product.
         </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={async () => {
+            const r = await apiFetch("/api/v2/admin/intelligence/export", {
+              method: "POST",
+              body: "{}",
+            });
+            if (!r.ok) {
+              toast.error("Export failed");
+              return;
+            }
+            toast.success("Export ready");
+          }}
+        >
+          Export redacted traces
+        </Button>
         <Label htmlFor="ai-budget">Monthly token budget (empty = unlimited)</Label>
         <div className="flex gap-2">
           <Input
@@ -181,6 +205,28 @@ export function AiCredentialsPage() {
           />
         </div>
         <div>
+          <Label htmlFor="ai-egress">Egress class</Label>
+          <select
+            id="ai-egress"
+            className="mt-1 h-9 w-full rounded-md border border-zinc-200 px-2 text-sm"
+            value={egress}
+            onChange={(e) => setEgress(e.target.value)}
+          >
+            <option value="cloud">cloud</option>
+            <option value="private">private</option>
+            <option value="local">local</option>
+          </select>
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            id="ai-vendor-train"
+            type="checkbox"
+            checked={vendorTrain}
+            onChange={(e) => setVendorTrain(e.target.checked)}
+          />
+          Allow vendor training (off by default)
+        </label>
+        <div>
           <Label htmlFor="ai-key">API key</Label>
           <Input
             id="ai-key"
@@ -205,6 +251,7 @@ export function AiCredentialsPage() {
           { key: "p", header: "Provider", cell: (r) => r.provider },
           { key: "l", header: "Label", cell: (r) => r.label },
           { key: "m", header: "Model", cell: (r) => r.default_model },
+          { key: "e", header: "Egress", cell: (r) => r.egress_class ?? "cloud" },
           { key: "k", header: "Key", cell: (r) => (r.key_set ? "set" : "missing") },
           {
             key: "t",

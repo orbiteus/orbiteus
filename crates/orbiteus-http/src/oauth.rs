@@ -26,6 +26,7 @@ fn public_url(state: &AppState) -> String {
 }
 
 /// RFC 9728.
+#[utoipa::path(get, path = "/.well-known/oauth-protected-resource", operation_id = "get__well_known_oauth_protected_resource", tag = "oauth", summary = "RFC 9728", responses((status = 200, description = "ok")))]
 pub async fn protected_resource(State(state): State<AppState>) -> Json<Value> {
     let base = public_url(&state);
     Json(json!({
@@ -35,6 +36,7 @@ pub async fn protected_resource(State(state): State<AppState>) -> Json<Value> {
 }
 
 /// RFC 8414.
+#[utoipa::path(get, path = "/.well-known/oauth-authorization-server", operation_id = "get__well_known_oauth_authorization_server", tag = "oauth", summary = "RFC 8414", responses((status = 200, description = "ok")))]
 pub async fn authorization_server(State(state): State<AppState>) -> Json<Value> {
     let base = public_url(&state);
     Json(json!({
@@ -63,6 +65,7 @@ pub struct Registered {
 }
 
 /// RFC 7591 public client.
+#[utoipa::path(post, path = "/oauth/register", operation_id = "post_oauth_register", tag = "oauth", summary = "Dynamic client registration", responses((status = 200, description = "ok")))]
 pub async fn register(
     State(state): State<AppState>,
     Json(body): Json<RegisterBody>,
@@ -112,6 +115,7 @@ pub struct AuthorizeQuery {
 }
 
 /// Redirect to SPA consent (or login).
+#[utoipa::path(get, path = "/oauth/authorize", operation_id = "get_oauth_authorize", tag = "oauth", summary = "Authorize redirect", responses((status = 200, description = "ok")))]
 pub async fn authorize(
     State(state): State<AppState>,
     jar: CookieJar,
@@ -148,6 +152,7 @@ pub struct DecisionBody {
 }
 
 /// Cookie + CSRF: approve or deny.
+#[utoipa::path(post, path = "/oauth/authorize/decision", operation_id = "post_oauth_authorize_decision", tag = "oauth", summary = "Consent decision", responses((status = 200, description = "ok")))]
 pub async fn decision(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,
@@ -206,6 +211,7 @@ pub struct TokenForm {
 }
 
 /// `authorization_code` and `refresh_token`.
+#[utoipa::path(post, path = "/oauth/token", operation_id = "post_oauth_token", tag = "oauth", summary = "Token", responses((status = 200, description = "ok")))]
 pub async fn token(State(state): State<AppState>, Form(form): Form<TokenForm>) -> Response {
     match form.grant_type.as_str() {
         "authorization_code" => match exchange_code(&state, &form).await {
@@ -394,6 +400,7 @@ pub struct GrantOut {
 }
 
 /// `GET /api/v2/auth/oauth-grants`.
+#[utoipa::path(get, path = "/api/v2/auth/oauth-grants", operation_id = "get_api_v2_auth_oauth_grants", tag = "auth", summary = "Connected apps", responses((status = 200, description = "ok")))]
 pub async fn list_grants(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,
@@ -435,6 +442,7 @@ pub async fn list_grants(
 }
 
 /// `DELETE /api/v2/auth/oauth-grants/{id}`.
+#[utoipa::path(delete, path = "/api/v2/auth/oauth-grants/{id}", operation_id = "delete_api_v2_auth_oauth_grants_id", tag = "auth", summary = "Revoke grant", responses((status = 200, description = "ok")))]
 pub async fn revoke_grant(
     State(state): State<AppState>,
     CookieSession(user): CookieSession,

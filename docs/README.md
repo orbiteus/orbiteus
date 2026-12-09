@@ -56,7 +56,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | # | Document | Topic |
 |---|----------|--------|
 | — | [pre-prompt.md](./pre-prompt.md) | **Read first** — hard rules for agents |
-| 13 | [13-implementation-defaults.md](./13-implementation-defaults.md) | Every decided default (D1–D81) |
+| 13 | [13-implementation-defaults.md](./13-implementation-defaults.md) | Every decided default (D1–D87) |
 | 14 | [14-repository-layout.md](./14-repository-layout.md) | Crates, folders, naming |
 | 15 | [15-coding-rules.md](./15-coding-rules.md) | Rust / TypeScript rules |
 | 16 | [16-config-and-env.md](./16-config-and-env.md) | All environment variables |
@@ -66,7 +66,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 20 | [20-auth-sessions.md](./20-auth-sessions.md) | Login, cookies, CSRF, refresh, TOTP, PAT |
 | 21 | [21-rbac-engine.md](./21-rbac-engine.md) | Grants, rules, algorithm, role cache |
 | 22 | [22-audit-outbox-idempotency.md](./22-audit-outbox-idempotency.md) | Audit ops, outbox drain, idempotency |
-| 23 | [23-realtime-cache-ratelimit.md](./23-realtime-cache-ratelimit.md) | SSE, Redis keys, rate limits |
+| 23 | [23-realtime-cache-ratelimit.md](./23-realtime-cache-ratelimit.md) | SSE, Redis keys, rate limits, **cache inventory + policy (T51)** |
 | 24 | [24-actions-runtime.md](./24-actions-runtime.md) | Invoke pipeline, built-ins, confirmation, effects |
 | 25 | [25-mcp-server.md](./25-mcp-server.md) | MCP tools, auth, OAuth 2.1 |
 | 26 | [26-worker-protocol.md](./26-worker-protocol.md) | **Removed** — no Python worker |
@@ -74,7 +74,7 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 28 | [28-frontend-conventions.md](./28-frontend-conventions.md) | SPA folders, code templates |
 | 29 | [29-errors-observability.md](./29-errors-observability.md) | Error codes, logs, metrics |
 | 30 | [30-testing.md](./30-testing.md) | Test layers, mandatory themes, CI jobs |
-| 31 | [31-recipe-new-module.md](./31-recipe-new-module.md) | Full worked module (`inbound`) |
+| 31 | [31-recipe-new-module.md](./31-recipe-new-module.md) | How to add a module (not shipped) |
 | 32 | [32-implementation-plan.md](./32-implementation-plan.md) | Task cards T00–T40 |
 | 33 | [33-definition-of-done.md](./33-definition-of-done.md) | v2.0.0 checklist |
 | 34 | [34-scope-and-backlog.md](./34-scope-and-backlog.md) | What is in 2.0.0 vs out of product scope |
@@ -91,10 +91,12 @@ Start at [pre-prompt.md](./pre-prompt.md) and task T00.
 | 45 | [45-pqc.md](./45-pqc.md) | Post-quantum TLS: hybrid ML-KEM (`X25519MLKEM768`) |
 | 46 | [46-to-be-solved.md](./46-to-be-solved.md) | Open defects in **completed** tracker stages |
 | 47 | [47-ai-surface.md](./47-ai-surface.md) | Agents-first SSOT: MCP, built-in loop, no canvas, T41 |
+| 48 | [48-own-intelligence-and-staff-agents.md](./48-own-intelligence-and-staff-agents.md) | Own intelligence + every employee builds agents; T42–T49 |
+| 49 | [49-intelligence-implementation.md](./49-intelligence-implementation.md) | Stitch: API, RBAC, SPA views, PR order |
 
-**Decisions:** [adr/](./adr/README.md) (0025–0040). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md). PQC: [45](./45-pqc.md).
+**Decisions:** [adr/](./adr/README.md) (0025–0044). **Diagram sources:** [assets/](./assets/README.md). Licenses: [42](./42-licenses.md). Core ship set: [43](./43-core-ship-set.md). PQC: [45](./45-pqc.md). Own intelligence: [48](./48-own-intelligence-and-staff-agents.md).
 
-**Precedence when documents disagree:** ADRs > Part B (13–47) > Part A (00–12). Tracker ticks do not override specs.
+**Precedence when documents disagree:** ADRs > Part B (13–48) > Part A (00–12). Tracker ticks do not override specs.
 
 ## One-line architecture
 

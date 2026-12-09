@@ -3,7 +3,8 @@ export function formatWhen(raw: string | null | undefined): string {
   if (!raw) return "—";
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return raw;
-  return d.toLocaleString();
+  const locale = document.documentElement.lang || undefined;
+  return d.toLocaleString(locale);
 }
 
 export function formatBytes(n: number | null | undefined): string {
