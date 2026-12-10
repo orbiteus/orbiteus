@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -11,6 +12,7 @@ import { asItems } from "@/lib/json";
 type Row = { role: string; object: string; ops: string[] };
 
 export function AccessPage() {
+  const { t } = useTranslation();
   const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin-access"],
@@ -23,7 +25,7 @@ export function AccessPage() {
   );
   return (
     <div>
-      <PageHeader title="Access rights" />
+      <PageHeader title={t("nav.access")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -18,6 +19,7 @@ type Row = {
 };
 
 export function ModelsPage() {
+  const { t } = useTranslation();
   const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin", "schema-objects"],
@@ -30,7 +32,7 @@ export function ModelsPage() {
   );
   return (
     <div>
-      <PageHeader title="Models" />
+      <PageHeader title={t("nav.models")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

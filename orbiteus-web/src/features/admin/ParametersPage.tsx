@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -18,6 +19,7 @@ type Row = { key: string; value: unknown };
 const KEYS = ["audit.retention_days", "mail.reply_to"];
 
 export function ParametersPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin", "settings"],
@@ -52,7 +54,7 @@ export function ParametersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Parameters" />
+      <PageHeader title={t("nav.parameters")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

@@ -254,7 +254,7 @@ and on a server.
 - [x] **T25.2** Idempotent rerun; old bcrypt login
 - [x] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
 - [x] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
-- [x] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha` then `v2.0.0-rc.1`
+- [x] **T26.3** CHANGELOG `2.0.0`; GitLab/GitHub tag `v2.0.0`
 - [x] **T26.4** This tracker: all items `[x]`
 
 ---

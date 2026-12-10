@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -22,6 +23,7 @@ type Row = {
 };
 
 export function ConnectorsPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
@@ -81,7 +83,7 @@ export function ConnectorsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Connectors" description="http_json pulls into canonical objects." />
+      <PageHeader title={t("nav.connectors")} description={t("pages.connectorsBody")} />
       <Card className="max-w-xl space-y-3">
         <p className="text-sm font-medium">Create</p>
         <div>

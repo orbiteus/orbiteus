@@ -63,7 +63,10 @@ if command -v gh >/dev/null 2>&1 && [[ -n "$GH_REPO" ]]; then
   if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
     echo "GitHub Release $TAG already exists — skipping gh release create."
   else
-    RELEASE_ARGS=(release create "$TAG" --repo "$GH_REPO" --title "Orbiteus $TAG" --prerelease)
+    RELEASE_ARGS=(release create "$TAG" --repo "$GH_REPO" --title "Orbiteus $TAG")
+    if [[ "$TAG" == *alpha* || "$TAG" == *rc* ]]; then
+      RELEASE_ARGS+=(--prerelease)
+    fi
     if [[ -n "$NOTES_FILE" && -f "$NOTES_FILE" ]]; then
       RELEASE_ARGS+=(--notes-file "$NOTES_FILE")
     else

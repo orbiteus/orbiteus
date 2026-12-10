@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.0.0 — 2026-12-10
+
+General availability of the 2.0 line. Rust kernel + CalTraining SPA.
+Cookie sessions, RBAC, MCP, staff agents, knowledge (vector with an
+OpenAI-compatible provider or full-text fallback), portal, PQC hybrid TLS
+at nginx. Cache policy T51. Nginx re-resolves `orbiteusd` via Docker DNS
+so kernel recreate does not 502 on stale keepalive.
+
 ## 2.0.0-rc.1 — 2026-12-10
 
 Release candidate of the 2.0 line. Not GA.

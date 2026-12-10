@@ -135,7 +135,7 @@ legal accepts RSALv2 on `redis:7`.
 | Artifact | Version | Date |
 |----------|---------|------|
 | Rust stable | 1.100.1 | 2026-12-07 |
-| Workspace `orbiteusd` | **2.0.0-rc.1** (`CHANGELOG`) | 2026-12-10 |
+| Workspace `orbiteusd` | **2.0.0** (`CHANGELOG`) | 2026-12-10 |
 | `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-07 |
 | `sqlx` | 0.9 | 2026-12-07 |
 | `sea-orm` | 2.0 | 2026-12-07 |

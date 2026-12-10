@@ -69,6 +69,38 @@ jobs:
       - run: pnpm --dir orbiteus-web exec playwright install --with-deps chromium
       - run: pnpm --dir orbiteus-web test:e2e
 
+  e2e-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: orbiteus-web/pnpm-lock.yaml
+      - run: cp .env.example .env
+      - run: ./scripts/compose-host-env.sh
+      - run: docker compose --env-file .env.host up --build -d
+      - name: Wait for engine
+        run: |
+          for i in $(seq 1 90); do
+            curl -sf http://127.0.0.1:18080/health/ready && exit 0
+            sleep 5
+          done
+          docker compose logs --tail=80
+          exit 1
+      - run: pnpm --dir orbiteus-web install --frozen-lockfile
+      - run: pnpm --dir orbiteus-web exec playwright install --with-deps chromium
+      - run: pnpm --dir orbiteus-web test:e2e:live
+        env:
+          E2E_BASE_URL: http://127.0.0.1:18080
+      - if: always()
+        run: docker compose down -v
+
   docs:
     runs-on: ubuntu-latest
     steps:

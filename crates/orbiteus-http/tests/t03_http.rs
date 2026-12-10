@@ -267,6 +267,17 @@ fn spa_nginx_hashes_are_immutable_index_is_no_store() {
     assert!(conf.contains("location /assets/"), "{conf}");
 }
 
+#[test]
+fn edge_nginx_resolves_kernel_via_docker_dns() {
+    let conf = include_str!("../../../deploy/nginx.conf");
+    assert!(conf.contains("resolver 127.0.0.11"), "{conf}");
+    assert!(conf.contains("$orb_kernel"), "{conf}");
+    assert!(
+        !conf.contains("keepalive 32"),
+        "stale keepalive to orbiteusd causes 502 after recreate"
+    );
+}
+
 #[tokio::test]
 async fn not_ready_body_names_redis() {
     let res = ApiError::NotReady {

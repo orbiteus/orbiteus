@@ -180,5 +180,22 @@
   "systemStatus": {
     "title": "Status systemu",
     "description": "Kondycja komponentów stosu — GET /api/v2/system/status"
+  },
+  "pages": {
+    "tokensBody": "Tokeny Bearer dla MCP i skryptów. Pokazywane raz.",
+    "newToken": "Nowy token",
+    "newPat": "Nowy token dostępu",
+    "connectedApps": "Połączone aplikacje",
+    "newEval": "Nowy zestaw ewaluacji",
+    "evalSuite": "Zestaw ewaluacji",
+    "evalBody": "Bez canvasu workflow. Replay jest tylko do odczytu.",
+    "connectorsBody": "http_json wciąga rekordy do kanonicznych obiektów.",
+    "sequencesBody": "Liczniki numerów dokumentów per obiekt i okres.",
+    "createUser": "Utwórz użytkownika",
+    "editUser": "Edytuj użytkownika",
+    "confirmsBody": "Odrzuć zapis, żeby zasiać must_not_call w zestawie ewaluacji.",
+    "modulesBody": "Moduły rdzenia zostają włączone. Extra można przełączać per tenant.",
+    "aiBody": "Podłącz własnego asystenta przez MCP. Agenty cron są pod Agents. To nie jest canvas workflow.",
+    "consoleBody": "Wbudowana konsola. MCP na AI Integration jest preferowany dla własnego asystenta."
   }
 }

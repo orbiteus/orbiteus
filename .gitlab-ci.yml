@@ -129,5 +129,30 @@ web:
     - pnpm --dir orbiteus-web build
     - pnpm --dir orbiteus-web exec playwright install --with-deps chromium
     - pnpm --dir orbiteus-web test:e2e
-    # Live e2e (`test:e2e:live`) needs a running compose stack on :18080;
-    # run it on the cut host, not in this job.
+
+e2e-live:
+  stage: test
+  allow_failure: true
+  image: docker:24
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    E2E_BASE_URL: http://127.0.0.1:18080
+  before_script:
+    - apk add --no-cache curl nodejs npm bash
+    - npm i -g pnpm@9.15.9
+  script:
+    - cp .env.example .env
+    - ./scripts/compose-host-env.sh
+    - docker compose --env-file .env.host up --build -d
+    - |
+      for i in $(seq 1 90); do
+        curl -sf http://127.0.0.1:18080/health/ready && break
+        sleep 5
+      done
+    - pnpm --dir orbiteus-web install --frozen-lockfile
+    - pnpm --dir orbiteus-web exec playwright install --with-deps chromium
+    - pnpm --dir orbiteus-web test:e2e:live
+  after_script:
+    - docker compose down -v || true

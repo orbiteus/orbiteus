@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "@/components/admin/PageHeader";
 import { QueryTable } from "@/components/admin/QueryTable";
@@ -20,6 +21,7 @@ type Row = {
 };
 
 export function AuditPage() {
+  const { t } = useTranslation();
   const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin", "audit"],
@@ -35,7 +37,7 @@ export function AuditPage() {
   );
   return (
     <div>
-      <PageHeader title="Audit log" />
+      <PageHeader title={t("nav.audit")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

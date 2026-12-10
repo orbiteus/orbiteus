@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -33,6 +34,7 @@ const PROVIDERS = [
 ];
 
 export function AiCredentialsPage() {
+  const { t } = useTranslation();
   const branding = useBranding();
   const mcpUrl = branding.data?.mcp_url ?? `${window.location.origin}/mcp`;
   const qc = useQueryClient();
@@ -114,8 +116,8 @@ export function AiCredentialsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="AI Integration"
-        description="Connect your own assistant over MCP. Built-in cron agents live under My agents. This is not a visual workflow canvas."
+        title={t("nav.aiIntegration")}
+        description={t("pages.aiBody")}
       />
       <Card className="max-w-xl space-y-3">
         <p className="text-sm font-medium">Connect (MCP)</p>

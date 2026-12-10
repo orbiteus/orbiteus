@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -11,6 +12,7 @@ import { asItems } from "@/lib/json";
 type Row = { code: string; title: string };
 
 export function RolesPage() {
+  const { t } = useTranslation();
   const [qtext, setQtext] = useState("");
   const q = useQuery({
     queryKey: ["admin", "roles"],
@@ -22,7 +24,7 @@ export function RolesPage() {
   );
   return (
     <div>
-      <PageHeader title="Roles" />
+      <PageHeader title={t("nav.roles")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

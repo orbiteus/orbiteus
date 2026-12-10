@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -15,6 +16,7 @@ type Row = {
 };
 
 export function ConfirmsPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["action-runs", "awaiting"],
@@ -37,8 +39,8 @@ export function ConfirmsPage() {
   return (
     <div>
       <PageHeader
-        title="Confirmations"
-        description="Reject a proposed write to seed must_not_call on the eval suite."
+        title={t("nav.confirms")}
+        description={t("pages.confirmsBody")}
       />
       <QueryTable
         query={q}

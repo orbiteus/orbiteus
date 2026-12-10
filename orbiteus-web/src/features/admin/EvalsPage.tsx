@@ -54,6 +54,7 @@ export function EvalsPage() {
 }
 
 export function EvalFormPage() {
+  const { t } = useTranslation();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [name, setName] = useState("");
@@ -74,7 +75,7 @@ export function EvalFormPage() {
     onError: () => toast.error("Could not create suite"),
   });
   return (
-    <RecordFormShell title="New eval suite" backHref="/admin/evals">
+    <RecordFormShell title={t("pages.newEval")} backHref="/admin/evals">
       <form
         className="max-w-xl space-y-3"
         onSubmit={(e) => {
@@ -95,6 +96,7 @@ export function EvalFormPage() {
 }
 
 export function EvalDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const qc = useQueryClient();
   const [prompt, setPrompt] = useState("");
@@ -149,7 +151,7 @@ export function EvalDetailPage() {
   });
   return (
     <div className="space-y-6">
-      <PageHeader title="Eval suite" description="No workflow canvas. Replay is read-only." />
+      <PageHeader title={t("pages.evalSuite")} description={t("pages.evalBody")} />
       <Button type="button" variant="outline" asChild>
         <Link to="/admin/evals">Back</Link>
       </Button>

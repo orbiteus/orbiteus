@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -26,6 +27,7 @@ type Row = {
 };
 
 export function AttachmentsPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [qtext, setQtext] = useState("");
   const [open, setOpen] = useState(false);
@@ -76,7 +78,7 @@ export function AttachmentsPage() {
 
   return (
     <div>
-      <PageHeader title="Attachments" />
+      <PageHeader title={t("nav.attachments")} />
       <WorkplaceToolbar
         query={qtext}
         onQuery={setQtext}

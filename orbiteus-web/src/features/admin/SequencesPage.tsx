@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { CatalogNote, QueryTable } from "@/components/admin/QueryTable";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -8,13 +9,14 @@ import { asItems } from "@/lib/json";
 type Row = { object: string; field: string; period_key: string; next_value: number };
 
 export function SequencesPage() {
+  const { t } = useTranslation();
   const q = useQuery({
     queryKey: ["admin", "sequences"],
     queryFn: async () => asItems<Row>(await (await apiFetch("/api/v2/admin/sequences")).json()),
   });
   return (
     <div>
-      <PageHeader title="Sequences" description="Document number counters per object and period." />
+      <PageHeader title={t("nav.sequences")} description={t("pages.sequencesBody")} />
       <CatalogNote>
         Counters increment when documents are created. They appear after the first numbered record.
       </CatalogNote>

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Globe, Lock, Plug } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ErrorState, LoadingState } from "@/components/common/EmptyState";
@@ -24,6 +25,7 @@ const CORE_CARDS = [
 ];
 
 export function ModulesPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin", "modules"],
@@ -48,8 +50,8 @@ export function ModulesPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Module catalog"
-        description="Core workplace modules stay on. Extra modules can be toggled per tenant."
+        title={t("nav.modules")}
+        description={t("pages.modulesBody")}
       />
       {q.isLoading ? <LoadingState message="Loading modules…" /> : null}
       {q.isError ? <ErrorState message="Could not load module catalog." /> : null}

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -40,6 +41,7 @@ function ToolSteps({ run }: { run: Run }) {
 }
 
 export function AssistantPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [params] = useSearchParams();
   const [prompt, setPrompt] = useState("");
@@ -109,8 +111,8 @@ export function AssistantPage() {
   return (
     <div>
       <PageHeader
-        title="Agent Console"
-        description="Built-in console. Prefer MCP on AI Integration for your own assistant."
+        title={t("nav.agentConsole")}
+        description={t("pages.consoleBody")}
       />
       <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
         <aside className="space-y-2">

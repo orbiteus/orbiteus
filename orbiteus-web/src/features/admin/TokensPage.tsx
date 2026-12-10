@@ -78,11 +78,11 @@ export function TokensPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Personal access tokens"
-        description="Bearer tokens for MCP and scripts. Shown once."
+        title={t("nav.tokens")}
+        description={t("pages.tokensBody")}
         actions={
           <Button type="button" onClick={() => setOpen(true)}>
-            New token
+            {t("pages.newToken")}
           </Button>
         }
       />
@@ -106,7 +106,7 @@ export function TokensPage() {
           },
         ]}
       />
-      <h2 className="pt-4 text-lg font-semibold">Connected apps</h2>
+      <h2 className="pt-4 text-lg font-semibold">{t("pages.connectedApps")}</h2>
       <QueryTable
         query={grants}
         empty={t("empty")}
@@ -123,7 +123,7 @@ export function TokensPage() {
           },
         ]}
       />
-      <RecordDialog open={open} onOpenChange={setOpen} title="New personal access token">
+      <RecordDialog open={open} onOpenChange={setOpen} title={t("pages.newPat")}>
         <form
           className="grid gap-3"
           onSubmit={(e) => {

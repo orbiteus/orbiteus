@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
@@ -32,6 +33,7 @@ const emptyForm = (): Omit<Partner, "id"> => ({
 });
 
 export function PartnersPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [qtext, setQtext] = useState("");
   const [open, setOpen] = useState(false);
@@ -119,7 +121,7 @@ export function PartnersPage() {
   return (
     <div>
       <PageHeader
-        title="Partners"
+        title={t("nav.partners")}
         description="Organisations and people this tenant works with."
         actions={
           <Button type="button" onClick={openCreate}>

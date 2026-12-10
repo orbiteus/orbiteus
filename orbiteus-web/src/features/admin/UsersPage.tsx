@@ -129,7 +129,7 @@ export function UserFormPage() {
 
   if (isNew) {
     return (
-      <RecordFormShell title="Create User" backHref="/admin/users">
+      <RecordFormShell title={t("pages.createUser")} backHref="/admin/users">
         <form
           className="grid max-w-xl gap-3"
           onSubmit={(e) => {
@@ -170,7 +170,7 @@ export function UserFormPage() {
 
   if (loaded.isLoading) {
     return (
-      <RecordFormShell title="Edit User" backHref="/admin/users">
+      <RecordFormShell title={t("pages.editUser")} backHref="/admin/users">
         <p className="text-sm text-zinc-500">{t("loading")}</p>
       </RecordFormShell>
     );
@@ -178,14 +178,14 @@ export function UserFormPage() {
 
   if (!loaded.data) {
     return (
-      <RecordFormShell title="Edit User" backHref="/admin/users">
+      <RecordFormShell title={t("pages.editUser")} backHref="/admin/users">
         <p className="text-sm text-red-600">{t("error")}</p>
       </RecordFormShell>
     );
   }
 
   return (
-    <RecordFormShell title="Edit User" backHref="/admin/users">
+    <RecordFormShell title={t("pages.editUser")} backHref="/admin/users">
       <UserEditForm
         key={loaded.data.id + (loaded.data.etag ?? "")}
         user={loaded.data}

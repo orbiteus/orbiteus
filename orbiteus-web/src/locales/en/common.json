@@ -180,5 +180,22 @@
   "systemStatus": {
     "title": "System status",
     "description": "Health of stack components — GET /api/v2/system/status"
+  },
+  "pages": {
+    "tokensBody": "Bearer tokens for MCP and scripts. Shown once.",
+    "newToken": "New token",
+    "newPat": "New personal access token",
+    "connectedApps": "Connected apps",
+    "newEval": "New eval suite",
+    "evalSuite": "Eval suite",
+    "evalBody": "No workflow canvas. Replay is read-only.",
+    "connectorsBody": "http_json pulls into canonical objects.",
+    "sequencesBody": "Document number counters per object and period.",
+    "createUser": "Create user",
+    "editUser": "Edit user",
+    "confirmsBody": "Reject a proposed write to seed must_not_call on the eval suite.",
+    "modulesBody": "Core workplace modules stay on. Extra modules can be toggled per tenant.",
+    "aiBody": "Connect your own assistant over MCP. Built-in cron agents live under Agents. This is not a visual workflow canvas.",
+    "consoleBody": "Built-in console. Prefer MCP on AI Integration for your own assistant."
   }
 }
