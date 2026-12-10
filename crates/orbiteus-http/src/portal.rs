@@ -19,9 +19,9 @@ use uuid::Uuid;
 use crate::auth::extract::AuthUser;
 use crate::error::ApiError;
 use crate::state::AppState;
+use orbiteus_knowledge::LocalFileStore;
 use orbiteus_modules::table_name;
 use orbiteus_rbac::Op;
-use orbiteus_knowledge::LocalFileStore;
 use orbiteus_store::objects as obj;
 
 use orbiteus_store::objects::ScopeSql;

@@ -20,6 +20,19 @@ describe("queryKeysForObject", () => {
       ["admin", "audit"],
       ["kernel", "user"],
     ]);
+    expect(queryKeysForObject("kernel.agent")).toEqual([
+      ["admin", "audit"],
+      ["admin", "agents"],
+      ["my", "agents"],
+      ["agents"],
+    ]);
+    expect(queryKeysForObject("kernel.agent_run")).toEqual([
+      ["admin", "audit"],
+      ["admin", "agent-runs"],
+      ["agent-runs"],
+    ]);
+    expect(queryKeysForObject("knowledge.document")[0]).toEqual(["admin", "audit"]);
+    expect(queryKeysForObject("knowledge.document")).toContainEqual(["knowledge"]);
   });
 });
 

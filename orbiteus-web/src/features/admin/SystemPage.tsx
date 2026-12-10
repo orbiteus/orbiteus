@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,7 @@ function StatusTile({ component }: { component: SystemComponent }) {
 }
 
 export function SystemPage() {
+  const { t } = useTranslation();
   const q = useQuery({
     queryKey: ["system", "status"],
     queryFn: async () => asRecord(await (await apiFetch("/api/v2/system/status")).json()) as SystemStatusPayload,
@@ -120,8 +122,8 @@ export function SystemPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader
-          title="System status"
-          description="Health of Orbiteus stack components — GET /api/v2/system/status"
+          title={t("systemStatus.title")}
+          description={t("systemStatus.description")}
         />
         <div className="flex flex-wrap items-center gap-2">
           {q.data?.version ? (

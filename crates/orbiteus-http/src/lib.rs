@@ -11,6 +11,7 @@ mod agents;
 mod attachments;
 mod auth;
 mod branding;
+mod cache_headers;
 pub mod error;
 mod evals;
 mod health;

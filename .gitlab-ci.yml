@@ -129,3 +129,5 @@ web:
     - pnpm --dir orbiteus-web build
     - pnpm --dir orbiteus-web exec playwright install --with-deps chromium
     - pnpm --dir orbiteus-web test:e2e
+    # Live e2e (`test:e2e:live`) needs a running compose stack on :18080;
+    # run it on the cut host, not in this job.

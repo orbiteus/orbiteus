@@ -176,5 +176,9 @@
     "title": "Linki udostępnienia",
     "create": "Utwórz link",
     "revoke": "Unieważnij"
+  },
+  "systemStatus": {
+    "title": "Status systemu",
+    "description": "Kondycja komponentów stosu — GET /api/v2/system/status"
   }
 }

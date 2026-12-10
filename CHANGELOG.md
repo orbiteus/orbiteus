@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.0.0-rc.1 — 2026-12-10
+
+Release candidate of the 2.0 line. Not GA.
+
+T51 cache: API/MCP/OAuth `Cache-Control: no-store`; public branding
+`max-age=60`; SPA hashed assets immutable; `index.html` `no-store`; SSE
+query keys cover workplace agents/runs/evals; status `cache` tile is
+Redis PING. Dead admin Agents page removed; nginx reload after kernel
+recreate is in the runbook.
+
 Removed the `inbound` recipe module from the product tree (no
 `modules/inbound`, no `/inbound` screen). Recipe 31 remains documentation
 for teams adding their own modules.

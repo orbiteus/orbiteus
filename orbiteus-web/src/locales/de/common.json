@@ -176,5 +176,9 @@
     "title": "Share links",
     "create": "Create share link",
     "revoke": "Revoke"
+  },
+  "systemStatus": {
+    "title": "Systemstatus",
+    "description": "Health of stack components — GET /api/v2/system/status"
   }
 }

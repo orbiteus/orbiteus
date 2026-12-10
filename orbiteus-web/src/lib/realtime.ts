@@ -6,16 +6,25 @@ export const REALTIME_DEBOUNCE_MS = 2_000;
 
 const WORKPLACE_TOPICS = "object:*,agent-run:*";
 
-const KERNEL_QUERY: Record<string, readonly string[]> = {
-  "kernel.user": ["kernel", "user"],
-  "kernel.webhook": ["admin", "webhooks"],
-  "kernel.agent": ["admin", "agents"],
-  "kernel.agent_run": ["admin", "agent-runs"],
-  "kernel.attachment": ["admin", "attachments"],
-  "kernel.mail": ["admin", "mail"],
-  "kernel.connector": ["admin", "connectors"],
-  "kernel.module": ["admin", "modules"],
-  "kernel.setting": ["admin", "settings"],
+const KERNEL_QUERY: Record<string, readonly (readonly string[])[]> = {
+  "kernel.user": [["kernel", "user"]],
+  "kernel.webhook": [["admin", "webhooks"]],
+  "kernel.agent": [
+    ["admin", "agents"],
+    ["my", "agents"],
+    ["agents"],
+  ],
+  "kernel.agent_run": [
+    ["admin", "agent-runs"],
+    ["agent-runs"],
+  ],
+  "kernel.attachment": [["admin", "attachments"]],
+  "kernel.mail": [["admin", "mail"]],
+  "kernel.connector": [["admin", "connectors"]],
+  "kernel.module": [["admin", "modules"]],
+  "kernel.setting": [["admin", "settings"]],
+  "kernel.eval_suite": [["admin", "evals"]],
+  "kernel.share_link": [["share-links"], ["portal"]],
 };
 
 export type ObjectEvent = {
@@ -30,7 +39,9 @@ export function queryKeysForObject(object: string): string[][] {
   const keys: string[][] = [["admin", "audit"]];
   const mapped = KERNEL_QUERY[object];
   if (mapped) {
-    keys.push([...mapped]);
+    for (const key of mapped) {
+      keys.push([...key]);
+    }
     return keys;
   }
   const dot = object.indexOf(".");
@@ -97,7 +108,6 @@ export function useWorkplaceRealtime(enabled: boolean): void {
 
     const onAgent = () => {
       applyObjectEvent(qc, "kernel.agent_run", lastAt.current);
-      void qc.invalidateQueries({ queryKey: ["agent-runs"] });
     };
 
     const connect = () => {

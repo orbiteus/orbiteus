@@ -13,6 +13,7 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
 use crate::auth::csrf_middleware;
+use crate::cache_headers;
 use crate::mcp;
 use crate::rate_layer::RateLimitLayer;
 use crate::request_id;
@@ -210,4 +211,5 @@ pub fn router(state: AppState) -> Router {
         .layer(TraceLayer::new_for_http())
         .layer(PropagateRequestIdLayer::new(X_REQUEST_ID))
         .layer(SetRequestIdLayer::new(X_REQUEST_ID, MakeRequestV7))
+        .layer(middleware::from_fn(cache_headers::attach))
 }

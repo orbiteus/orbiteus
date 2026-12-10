@@ -193,6 +193,78 @@ async fn ready_ok_metrics_and_status_tiles() {
         .find(|c| c["id"] == "nginx")
         .expect("nginx tile");
     assert_eq!(nginx["status"], "ok");
+    let cache = v["components"]
+        .as_array()
+        .expect("components")
+        .iter()
+        .find(|c| c["id"] == "cache")
+        .expect("cache tile");
+    assert_eq!(cache["status"], "ok");
+    let msg = cache["message"].as_str().unwrap_or("");
+    assert!(msg.contains("Redis PING"), "{msg}");
+}
+
+#[tokio::test]
+async fn api_responses_are_not_stored_branding_is_short_cached() {
+    let app = router(state_ok().await);
+    let me = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/auth/me")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("oneshot");
+    let cc = me
+        .headers()
+        .get("cache-control")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    assert!(cc.contains("no-store"), "{cc}");
+
+    let objects = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/objects/base/company")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("oneshot");
+    let cc = objects
+        .headers()
+        .get("cache-control")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    assert!(cc.contains("no-store"), "{cc}");
+
+    let branding = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/branding")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("oneshot");
+    assert_eq!(branding.status(), StatusCode::OK);
+    let cc = branding
+        .headers()
+        .get("cache-control")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    assert!(cc.contains("max-age=60"), "{cc}");
+}
+
+#[test]
+fn spa_nginx_hashes_are_immutable_index_is_no_store() {
+    let conf = include_str!("../../../deploy/nginx.web.conf");
+    assert!(conf.contains("immutable"), "{conf}");
+    assert!(conf.contains("no-store"), "{conf}");
+    assert!(conf.contains("location /assets/"), "{conf}");
 }
 
 #[tokio::test]

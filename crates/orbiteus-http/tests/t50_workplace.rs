@@ -151,7 +151,13 @@ async fn base_actions_list_search_flag_and_confirm() {
     )
     .await;
     assert_eq!(st_search, StatusCode::OK, "{found}");
-    assert!(found["output"]["items"].as_array().unwrap().iter().any(|r| r["id"] == company.to_string()));
+    assert!(
+        found["output"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["id"] == company.to_string())
+    );
 
     let (st409, conf, app) = req(
         app,

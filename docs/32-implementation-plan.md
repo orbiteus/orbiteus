@@ -548,7 +548,7 @@ in 36.
 **Acceptance:** tests in 30 T51; no object rows in Redis; logout still
 `queryClient.clear()`.
 
-### T26 — DoD verification and `v2.0.0-alpha`
+### T26 — DoD verification and `v2.0.0-rc.1`
 **Depends on:** T25  **Read:** 33
 **Deliverables:** checklist in 33 ticked with evidence links; "Locked at freeze" table in 03 filled;
 CHANGELOG entry; tag on GitLab; publish via `scripts/publish_github.sh` only for GA.

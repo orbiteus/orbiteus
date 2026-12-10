@@ -93,9 +93,10 @@ on the internal network.
 
 ## Demo / GitHub
 
-1.x demo stays on tags `v1.1.x`. The 2.0 demo uses `docker-compose.v2.yml`
-from tag `v2.0.0-alpha` or later. Publish to GitHub only via
-`scripts/publish_github.sh` after a GitLab tag ([../21-release-and-versioning.md](../21-release-and-versioning.md)).
+1.x demo stays on tags `v1.1.x` of the old tree. This repository’s demo uses
+`docker compose` from tag `v2.0.0-rc.1` or later. Publish to GitHub via
+`scripts/publish_github.sh` **after** the GitLab tag exists
+(`ORBITEUS_GITHUB_REMOTE`, `ORBITEUS_GITHUB_REPO`).
 
 ## Health
 

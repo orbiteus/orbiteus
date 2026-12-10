@@ -117,17 +117,13 @@ and runs under `["agent-runs"]`; SSE still maps `kernel.agent` →
    rate-limit/lock DB as a “cache clear” (it is the same Redis). There is
    no object cache to flush.
 
-### Remaining work (T51)
+### T51 (implemented)
 
-Until T51 is ticked, cache management is **specified here** and **partial
-in code**. Implement in the same PR as tests in [30](./30-testing.md):
-
-- Middleware (or nginx) `Cache-Control` as in § Correct management.4.
-- `web` nginx: immutable hashed assets; `no-store` on `index.html`.
-- Align SSE `KERNEL_QUERY` with every workplace `queryKey` (agents, runs,
-  evals, confirms, share-links, portal).
-- Status tile `cache` probes Redis; fail `degraded` on PING error.
-- Runbook flush procedure in [36](./36-operations-runbook.md).
+Middleware `cache_headers` sets API/MCP/OAuth `no-store` and public branding
+`max-age=60`. `deploy/nginx.web.conf` sets hashed `/assets/` immutable and
+`index.html` `no-store`. SSE `queryKeysForObject` covers workplace agents,
+runs, evals, share-links. Status tile `cache` follows Redis PING. Tests:
+[30](./30-testing.md) T51.
 
 ## Rate limiting
 

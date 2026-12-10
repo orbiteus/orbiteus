@@ -1,0 +1,76 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust-fmt-clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  rust-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: orbiteus
+          POSTGRES_PASSWORD: orbiteus
+          POSTGRES_DB: orbiteus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orbiteus -d orbiteus_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://orbiteus:orbiteus@127.0.0.1:5432/orbiteus_test
+      ORB_DATABASE_URL: postgres://orbiteus:orbiteus@127.0.0.1:5432/orbiteus_test
+      ORB_REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: orbiteus-web/pnpm-lock.yaml
+      - run: pnpm --dir orbiteus-web install --frozen-lockfile
+      - run: pnpm --dir orbiteus-web lint
+      - run: pnpm --dir orbiteus-web typecheck
+      - run: pnpm --dir orbiteus-web test
+      - run: pnpm --dir orbiteus-web build
+      - run: pnpm --dir orbiteus-web exec playwright install --with-deps chromium
+      - run: pnpm --dir orbiteus-web test:e2e
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_docs.py

@@ -254,7 +254,7 @@ and on a server.
 - [x] **T25.2** Idempotent rerun; old bcrypt login
 - [x] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
 - [x] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
-- [x] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha`
+- [x] **T26.3** CHANGELOG `2.0.0`; GitLab tag `v2.0.0-alpha` then `v2.0.0-rc.1`
 - [x] **T26.4** This tracker: all items `[x]`
 
 ---
@@ -298,13 +298,13 @@ Same 2.0 line after T41. Not a deferred T41 bug list.
 
 ## T51 — Cache management (all layers)  · spec 23
 
-Specified in [23](./23-realtime-cache-ratelimit.md). Open until tests exist.
+Specified in [23](./23-realtime-cache-ratelimit.md).
 
 - [x] **T51.1** Inventory in 23 matches code (roles, PAT, Query, nginx, ETag)
-- [ ] **T51.2** `Cache-Control: no-store` on `/api/v2`, `/mcp`, `/oauth`
-- [ ] **T51.3** Public branding `max-age=60`; SPA hashed assets immutable; `index.html` `no-store`
-- [ ] **T51.4** SSE query keys match workplace screens (agents, runs, evals)
-- [ ] **T51.5** Status tile `cache` probes Redis; `degraded` on PING fail
+- [x] **T51.2** `Cache-Control: no-store` on `/api/v2`, `/mcp`, `/oauth`
+- [x] **T51.3** Public branding `max-age=60`; SPA hashed assets immutable; `index.html` `no-store`
+- [x] **T51.4** SSE query keys match workplace screens (agents, runs, evals)
+- [x] **T51.5** Status tile `cache` probes Redis; `degraded` on PING fail
 - [x] **T51.6** Runbook: what a restart vs Redis flush actually clears
 
 ---

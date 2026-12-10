@@ -157,7 +157,10 @@ Two levels:
 2. Back up (see above).
 3. Pull new images / checkout the new tag.
 4. `orbiteusd migrate` (one-shot service), then restart `orbiteusd`.
-5. Rolling restart is safe for patch and minor versions: migrations are
+5. After recreate of `orbiteusd`, **reload nginx** so keepalive to the old
+   upstream is dropped (`docker compose exec nginx nginx -s reload`).
+   Skipping this step can 502 the public listener until the old connections die.
+6. Rolling restart is safe for patch and minor versions: migrations are
    additive (expand → migrate → contract across releases).
 
 ## Health checklist

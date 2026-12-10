@@ -73,8 +73,8 @@ fn tile(
 }
 
 fn nginx_tile(headers: &HeaderMap) -> Component {
-    let proxied = headers.get("x-forwarded-for").is_some()
-        || headers.get("x-forwarded-proto").is_some();
+    let proxied =
+        headers.get("x-forwarded-for").is_some() || headers.get("x-forwarded-proto").is_some();
     if proxied {
         tile(
             "nginx",
@@ -104,7 +104,7 @@ async fn count(pool: &PgPool, sql: &'static str) -> Option<i64> {
     sqlx::query_scalar::<_, i64>(sql).fetch_one(pool).await.ok()
 }
 
-async fn probe_postgres(pool: &PgPool) -> (Component, Component, Component) {
+async fn probe_postgres(pool: &PgPool) -> (Component, Component) {
     let started = Instant::now();
     let ver: Result<String, _> = sqlx::query_scalar("SELECT version()").fetch_one(pool).await;
     let latency = Some(ms(started));
@@ -144,15 +144,29 @@ async fn probe_postgres(pool: &PgPool) -> (Component, Component, Component) {
         ),
     };
 
-    let cache = tile(
-        "cache",
-        "Cache",
-        "data",
-        if pg_status == "ok" { "ok" } else { "degraded" },
-        "Kernel cache API · RBAC TTL · rate limits",
-        None,
-    );
-    (pg, pgvector, cache)
+    (pg, pgvector)
+}
+
+fn cache_tile(redis_ok: bool, latency: Option<f64>) -> Component {
+    if redis_ok {
+        tile(
+            "cache",
+            "Cache",
+            "data",
+            "ok",
+            "Redis PING · RBAC TTL 60s · PAT 30s · rate limits",
+            latency,
+        )
+    } else {
+        tile(
+            "cache",
+            "Cache",
+            "data",
+            "degraded",
+            "Redis PING failed; identity caches RAM-only until TTL",
+            latency,
+        )
+    }
 }
 
 async fn probe_redis(redis: &ConnectionManager) -> (Component, Component) {
@@ -193,8 +207,9 @@ pub async fn system_status(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Json<StatusBody>, ApiError> {
-    let (pg, pgvector, cache) = probe_postgres(&state.sqlx).await;
+    let (pg, pgvector) = probe_postgres(&state.sqlx).await;
     let (redis_tile, event_bus) = probe_redis(&state.redis).await;
+    let cache = cache_tile(redis_tile.status == "ok", redis_tile.latency_ms);
     let overall = if pg.status == "ok" && redis_tile.status == "ok" {
         "ok"
     } else {
