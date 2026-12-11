@@ -87,9 +87,40 @@
     "switch": "Switch"
   },
   "welcome": {
-    "title": "Welcome to {{name}}",
-    "body": "Workplace is ready. Sign in to manage companies, users, and modules.",
-    "openapiDocs": "OpenAPI docs"
+    "title": "Welcome to your {{name}} installation",
+    "tagline": "Rust + React Full-Stack AI-Native Development Engine. Start with 80% of the job done.",
+    "body": "This is the fastest and most secure development engine on the market. Build custom ERP, CRM and business tools, a single source of truth, or a machine attention platform — in days, not months. Sign in to the workplace.",
+    "whatYouCanBuild": "What you can build",
+    "whatShips": "What ships in the box",
+    "liveStatus": "Live status",
+    "pingingBackend": "Checking the kernel…",
+    "backendStatus": "Kernel {{status}}",
+    "backendUnreachable": "Kernel unreachable",
+    "openapiDocs": "OpenAPI docs",
+    "build": {
+      "erp": {
+        "title": "AI-Native ERP, CRM, And Business Applications",
+        "blurb": "Ship the systems the company actually runs — with agents on every module, same rules as staff."
+      },
+      "ssot": {
+        "title": "Single Source Of Truth (SSOT)",
+        "blurb": "Put the engine in the middle of the firm. One control plane, live reporting, changes pushed through APIs."
+      },
+      "attention": {
+        "title": "Machine Attention Engine",
+        "blurb": "Define attention areas. The engine watches continuously and surfaces signals while the business is still moving."
+      }
+    },
+    "pillar": {
+      "workplace": {
+        "title": "Workplace",
+        "blurb": "Cookie session, hand-built screens, command palette, audit, permissions. You add business logic."
+      },
+      "agents": {
+        "title": "Agents and MCP",
+        "blurb": "Built-in staff agents plus /mcp for your own assistants. Same RBAC and audit as people."
+      }
+    }
   },
   "conflict": "This record was changed by someone else",
   "reload": "Reload",

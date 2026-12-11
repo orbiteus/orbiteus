@@ -87,9 +87,40 @@
     "switch": "Przełącz"
   },
   "welcome": {
-    "title": "Witamy w {{name}}",
-    "body": "Stanowisko jest gotowe. Zaloguj się, żeby zarządzać firmami, użytkownikami i modułami.",
-    "openapiDocs": "Dokumentacja OpenAPI"
+    "title": "Witamy w instalacji {{name}}",
+    "tagline": "Rust + React Full-Stack AI-Native Development Engine. Start with 80% of the job done.",
+    "body": "To najszybszy i najbezpieczniejszy silnik deweloperski na rynku. Buduj ERP, CRM i narzędzia biznesowe, pojedyncze źródło prawdy albo platformę machine attention — w dniach, nie miesiącach. Zaloguj się do workplace.",
+    "whatYouCanBuild": "Co możesz zbudować",
+    "whatShips": "Co jest w pudełku",
+    "liveStatus": "Status na żywo",
+    "pingingBackend": "Sprawdzanie kernela…",
+    "backendStatus": "Kernel {{status}}",
+    "backendUnreachable": "Kernel niedostępny",
+    "openapiDocs": "Dokumentacja OpenAPI",
+    "build": {
+      "erp": {
+        "title": "AI-Native ERP, CRM, And Business Applications",
+        "blurb": "Systemy, które firma naprawdę prowadzi — agenci na każdym module, te same reguły co ludzie."
+      },
+      "ssot": {
+        "title": "Single Source Of Truth (SSOT)",
+        "blurb": "Silnik w środku firmy. Jedna płaszczyzna sterowania, raporty na żywo, zmiany przez API."
+      },
+      "attention": {
+        "title": "Machine Attention Engine",
+        "blurb": "Definiujesz obszary uwagi. Silnik obserwuje ciągle i pokazuje sygnały, zanim cykl raportu się skończy."
+      }
+    },
+    "pillar": {
+      "workplace": {
+        "title": "Workplace",
+        "blurb": "Sesja cookie, ręcznie pisane ekrany, command palette, audyt, uprawnienia. Ty dodajesz logikę biznesową."
+      },
+      "agents": {
+        "title": "Agenci i MCP",
+        "blurb": "Wbudowani agenci plus /mcp dla Twoich asystentów. Ten sam RBAC i audyt co ludzie."
+      }
+    }
   },
   "conflict": "Ten rekord zmienił ktoś inny",
   "reload": "Odśwież",
