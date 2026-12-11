@@ -57,7 +57,7 @@ Ship the systems the company actually runs — CRM, operations, HR, portals, int
 Put Orbiteus in the **middle of the firm**. Connect the domain systems you already have. Move the board and the floor **out of living inside those tools** and onto **agents and the AI chat window** for their area. You keep **one control plane**: live, serious reporting on the business, and the ability to **push changes into the other systems** through Orbiteus + AI — not another spreadsheet of “who changed what.”
 
 <p align="center">
-  <img src="docs/assets/fig-ssot.svg" alt="Company systems connect through APIs into Orbiteus Engine; assistants reach the same source of truth over MCP, API, and OAuth." width="920" />
+  <img src="docs/assets/fig-ssot-violet.svg" alt="Company systems connect through APIs into Orbiteus Engine; assistants reach the same source of truth over MCP, API, and OAuth." width="920" />
 </p>
 
 ### 3. Machine Attention Engine
@@ -86,29 +86,29 @@ You describe who uses it, what you sell, what you track, and what “done” loo
 
 ## Engine matrix
 
-What ships in the repo, in four layers. Icons: [`docs/assets/engine-matrix/`](docs/assets/engine-matrix/).
+What ships in the repo, in four layers. Icons: [`docs/assets/emx/`](docs/assets/emx/).
 
 ### Backend
 
-| ![PostgreSQL](docs/assets/engine-matrix/backend-postgres.svg) | ![HTTP API](docs/assets/engine-matrix/backend-fastapi.svg) | ![Redis & workers](docs/assets/engine-matrix/backend-redis-jobs.svg) |
+| ![PostgreSQL](docs/assets/emx/backend-postgres.svg) | ![HTTP API](docs/assets/emx/backend-fastapi.svg) | ![Redis & workers](docs/assets/emx/backend-redis-jobs.svg) |
 |:---:|:---:|:---:|
 | **PostgreSQL + pgvector**<br/>Tenant-scoped data, embeddings, migrations from your models. | **100% Rust HTTP**<br/>REST + OpenAPI, structured logs, cookies, the same process for API and background work. | **Redis + workers**<br/>Cache, rate limits, outbox, scheduled jobs, signed webhooks, live updates. |
 
 ### Workplace (React)
 
-| ![Admin shell](docs/assets/engine-matrix/frontend-shell.svg) | ![Views](docs/assets/engine-matrix/frontend-views.svg) | ![Command palette](docs/assets/engine-matrix/frontend-command.svg) |
+| ![Admin shell](docs/assets/emx/frontend-shell.svg) | ![Views](docs/assets/emx/frontend-views.svg) | ![Command palette](docs/assets/emx/frontend-command.svg) |
 |:---:|:---:|:---:|
 | **React + Vite**<br/>Internal workplace, cookie session, white-label chrome. | **Hand-built screens**<br/>List, form, and domain pages you (or your agent) write — not generic field-loop forms. | **Command palette**<br/>`⌘K` wired to engine actions. |
 
 ### Portal
 
-| ![External users](docs/assets/engine-matrix/portal-external.svg) | ![Share links](docs/assets/engine-matrix/portal-share.svg) | ![API path](docs/assets/engine-matrix/portal-api.svg) |
+| ![External users](docs/assets/emx/portal-external.svg) | ![Share links](docs/assets/emx/portal-share.svg) | ![API path](docs/assets/emx/portal-api.svg) |
 |:---:|:---:|:---:|
 | **Partner-facing access**<br/>Same app, portal scope for external users. | **Share links**<br/>Scoped access for customers or vendors. | **Same-origin API**<br/>Browser talks to `/api` on the same host — no CORS theatre. |
 
 ### Built-in AI layer
 
-| ![BYOK](docs/assets/engine-matrix/ai-byok.svg) | ![Tools](docs/assets/engine-matrix/ai-tools.svg) | ![Streaming](docs/assets/engine-matrix/ai-stream.svg) |
+| ![BYOK](docs/assets/emx/ai-byok.svg) | ![Tools](docs/assets/emx/ai-tools.svg) | ![Streaming](docs/assets/emx/ai-stream.svg) |
 |:---:|:---:|:---:|
 | **Bring your own keys**<br/>Your provider, encrypted credentials, model + budget in admin. | **Tools under the same rules**<br/>Agents call actions with the same permissions and audit as people. | **Chat + retrieval**<br/>Streaming assistant, knowledge, embeddings when you attach a provider. |
 
