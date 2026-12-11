@@ -1,7 +1,9 @@
 <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
 **Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.**
 
-Rust kernel (`orbiteusd`) + Vite SPA. **One product.**
+This default branch is the **Rust kernel** (`orbiteusd`) + **Vite / React** SPA. **One product.**
+
+The previous **Python + React** (FastAPI / Next) line is the branch [`v1-Python+React`](https://github.com/orbiteus/orbiteus/tree/v1-Python%2BReact) — not a second edition.
 
 ## Run (Docker)
 
