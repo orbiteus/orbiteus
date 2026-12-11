@@ -162,19 +162,17 @@ export function WelcomePage() {
               </a>
             ))}
           </nav>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/login">{t("login.submit")}</Link>
-            </Button>
-            <Button asChild size="sm">
-              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
-            </Button>
-          </div>
+          <Button asChild size="sm">
+            <Link to="/login">{t("login.submit")}</Link>
+          </Button>
         </div>
       </header>
 
       <main id="top">
         <section className="mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:pt-24">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+            {t("welcome.demoEyebrow")}
+          </p>
           <img
             src="/welcome/symbol-readme.svg"
             alt={name}
@@ -185,14 +183,17 @@ export function WelcomePage() {
             {t("welcome.tagline")}
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-500">
+            {t("welcome.demoHint")}
+          </p>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-500">
             {t("welcome.body")}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild className="h-11 rounded-lg px-6 text-base">
-              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+              <Link to="/login">{t("login.submit")}</Link>
             </Button>
             <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
-              <Link to="/login">{t("welcome.demoWorkplace")}</Link>
+              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
             </Button>
           </div>
           <ul className="mt-10 flex flex-wrap justify-center gap-2">
@@ -218,16 +219,16 @@ export function WelcomePage() {
         </section>
 
         <section id="what-you-can-build" className="py-20">
-          <div className="mx-auto max-w-5xl space-y-16 px-4">
-            <div className="mx-auto max-w-3xl">
+          <div className="mx-auto max-w-6xl space-y-16 px-4">
+            <div className="max-w-3xl">
               <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.whatYouCanBuild")}</h2>
               <p className="mt-4 text-base leading-relaxed text-zinc-600">
                 {t("welcome.whatYouCanBuildLead")}
               </p>
             </div>
 
-            <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-              <div>
+            <article className="space-y-6">
+              <div className="max-w-3xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">01</p>
                 <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t("welcome.build.erp.title")}</h3>
                 <p className="mt-3 text-base leading-relaxed text-zinc-600">{t("welcome.build.erp.blurb")}</p>
@@ -235,8 +236,8 @@ export function WelcomePage() {
               <Figure src="/welcome/fig-erp-crm.svg" alt={t("welcome.build.erp.title")} />
             </article>
 
-            <article className="grid gap-8 lg:grid-cols-2 lg:items-center">
-              <div className="lg:order-2">
+            <article className="space-y-6">
+              <div className="max-w-3xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">02</p>
                 <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t("welcome.build.ssot.title")}</h3>
                 <p className="mt-3 text-base leading-relaxed text-zinc-600">{t("welcome.build.ssot.blurb")}</p>
@@ -244,8 +245,8 @@ export function WelcomePage() {
               <Figure src="/welcome/fig-ssot-violet.svg" alt={t("welcome.build.ssot.title")} />
             </article>
 
-            <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-              <div>
+            <article className="space-y-6">
+              <div className="max-w-3xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">03</p>
                 <h3 className="mt-2 text-2xl font-semibold tracking-tight">
                   {t("welcome.build.attention.title")}
@@ -266,14 +267,14 @@ export function WelcomePage() {
             <p className="mt-4 text-base leading-relaxed text-zinc-600">{t("welcome.howToUseBody")}</p>
             <div className="mt-8">
               <Button asChild className="h-11 rounded-lg px-6 text-base">
-                <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+                <Link to="/login">{t("login.submit")}</Link>
               </Button>
             </div>
           </div>
         </section>
 
         <section id="screenshots" className="py-20">
-          <div className="mx-auto max-w-5xl px-4">
+          <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.screenshots")}</h2>
             <figure className="mt-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
               <img
@@ -289,7 +290,7 @@ export function WelcomePage() {
         </section>
 
         <section id="engine-matrix" className="border-t border-zinc-100 bg-zinc-50 py-20">
-          <div className="mx-auto max-w-5xl space-y-12 px-4">
+          <div className="mx-auto max-w-6xl space-y-12 px-4">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.engineMatrix")}</h2>
               <p className="mt-3 text-base text-zinc-600">{t("welcome.engineMatrixLead")}</p>
@@ -337,9 +338,9 @@ export function WelcomePage() {
             <a className="hover:text-zinc-900" href="/api/v2/docs" rel="noreferrer" target="_blank">
               {t("welcome.openapiDocs")}
             </a>
-            <Link className="hover:text-zinc-900" to="/login">
-              {t("login.submit")}
-            </Link>
+            <a className="hover:text-zinc-900" href={SITE}>
+              {t("welcome.startBuildingNow")}
+            </a>
           </div>
         </div>
       </footer>
