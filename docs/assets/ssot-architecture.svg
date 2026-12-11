@@ -3,19 +3,19 @@
   <desc id="desc">Company systems connect through APIs into Orbiteus Engine. Assistants reach the same truth over MCP, API, and OAuth.</desc>
   <defs>
     <style>
-      .bg { fill: #0d1117; }
+      .bg { fill: #110e10; }
       .label { fill: #8b949e; font: 600 11px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; letter-spacing: 0.14em; }
       .box { fill: #161b22; stroke: #30363d; stroke-width: 1; }
       .box-text { fill: #e6edf3; font: 600 13px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
       .muted { fill: #8b949e; font: 400 10px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
       .title { fill: #f0f6fc; font: 650 16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
-      .wire { fill: none; stroke: #388bfd; stroke-width: 1.25; stroke-opacity: 0.55; }
+      .wire { fill: none; stroke: #f47067; stroke-width: 1.25; stroke-opacity: 0.55; }
       .wire-label { fill: #6e7681; font: 500 9px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
-      .hub { fill: #161b22; stroke: #388bfd; stroke-width: 1.25; }
+      .hub { fill: #1a1416; stroke: #f47067; stroke-width: 1.25; }
       .rule { stroke: #30363d; stroke-width: 1; }
     </style>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 8 5 L 0 8.8" fill="none" stroke="#388bfd" stroke-width="1.4" stroke-opacity="0.7"/>
+      <path d="M 0 1.2 L 8 5 L 0 8.8" fill="none" stroke="#f47067" stroke-width="1.4" stroke-opacity="0.7"/>
     </marker>
     <clipPath id="logoClip"><rect x="0" y="0" width="56" height="56" rx="10" ry="10"/></clipPath>
   </defs>
