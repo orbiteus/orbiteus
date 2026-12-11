@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Orbiteus as single source of truth</title>
+  <desc id="desc">Company systems connect through APIs into Orbiteus Engine. Assistants reach the same truth over MCP, API, and OAuth.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .label { fill: #8b949e; font: 600 11px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; letter-spacing: 0.14em; }
+      .box { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+      .box-text { fill: #e6edf3; font: 600 13px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
+      .muted { fill: #8b949e; font: 400 10px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
+      .title { fill: #f0f6fc; font: 650 16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; }
+      .wire { fill: none; stroke: #388bfd; stroke-width: 1.25; stroke-opacity: 0.55; }
+      .wire-label { fill: #6e7681; font: 500 9px ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
+      .hub { fill: #161b22; stroke: #388bfd; stroke-width: 1.25; }
+      .rule { stroke: #30363d; stroke-width: 1; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8 5 L 0 8.8" fill="none" stroke="#388bfd" stroke-width="1.4" stroke-opacity="0.7"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1120" height="560" rx="12"/>
+
+  <text class="label" x="56" y="36">YOUR COMPANY</text>
+  <text class="label" x="800" y="36">AI ASSISTANTS</text>
+
+  <!-- systems -->
+  <g id="systems">
+    <rect class="box" x="40" y="56" width="168" height="42" rx="8"/>
+    <text class="box-text" x="124" y="76" text-anchor="middle">CRM</text>
+    <text class="muted" x="124" y="90" text-anchor="middle">customers · sales</text>
+
+    <rect class="box" x="40" y="112" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="136" text-anchor="middle">ERP</text>
+
+    <rect class="box" x="40" y="164" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="188" text-anchor="middle">Marketing</text>
+
+    <rect class="box" x="40" y="216" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="240" text-anchor="middle">Finance</text>
+
+    <rect class="box" x="40" y="268" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="292" text-anchor="middle">E-commerce</text>
+
+    <rect class="box" x="40" y="320" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="344" text-anchor="middle">Helpdesk</text>
+
+    <rect class="box" x="40" y="372" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="396" text-anchor="middle">Operations</text>
+
+    <rect class="box" x="40" y="424" width="168" height="38" rx="8"/>
+    <text class="box-text" x="124" y="448" text-anchor="middle">Documents</text>
+  </g>
+
+  <!-- wires in -->
+  <g id="in">
+    <path class="wire" marker-end="url(#arr)" d="M208 77 C 280 77, 320 240, 392 250"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 131 C 280 131, 330 248, 392 258"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 183 C 290 183, 340 262, 392 268"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 235 C 300 235, 350 274, 392 278"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 287 C 300 287, 350 286, 392 286"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 339 C 300 339, 350 300, 392 296"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 391 C 290 391, 340 312, 392 304"/>
+    <path class="wire" marker-end="url(#arr)" d="M208 443 C 280 443, 330 318, 392 314"/>
+    <text class="wire-label" x="268" y="168">API</text>
+    <text class="wire-label" x="268" y="220">API</text>
+    <text class="wire-label" x="268" y="272">API</text>
+    <text class="wire-label" x="268" y="324">API</text>
+    <text class="wire-label" x="268" y="376">API</text>
+  </g>
+
+  <!-- hub -->
+  <rect class="hub" x="392" y="168" width="280" height="224" rx="12"/>
+  <text class="title" x="532" y="208" text-anchor="middle">Orbiteus Engine</text>
+  <text class="muted" x="532" y="228" text-anchor="middle">Single source of truth</text>
+  <line class="rule" x1="424" y1="248" x2="640" y2="248"/>
+  <text class="box-text" x="532" y="280" text-anchor="middle">Views &amp; dashboards</text>
+  <text class="box-text" x="532" y="312" text-anchor="middle">Knowledge layer</text>
+  <text class="muted" x="532" y="352" text-anchor="middle">Integrate · unify · act</text>
+
+  <!-- protocol -->
+  <rect class="box" x="700" y="214" width="44" height="132" rx="8"/>
+  <text class="muted" transform="rotate(-90 722 280)" x="722" y="284" text-anchor="middle">MCP · API · OAuth</text>
+  <path class="wire" marker-end="url(#arr)" d="M672 280 H 700"/>
+  <path class="wire" marker-end="url(#arr)" d="M744 280 H 792"/>
+
+  <!-- assistants -->
+  <rect class="box" x="792" y="96" width="288" height="72" rx="10"/>
+  <text class="box-text" x="936" y="138" text-anchor="middle">Your model</text>
+  <rect class="box" x="792" y="188" width="288" height="72" rx="10"/>
+  <text class="box-text" x="936" y="230" text-anchor="middle">OpenAI</text>
+  <rect class="box" x="792" y="280" width="288" height="72" rx="10"/>
+  <text class="box-text" x="936" y="322" text-anchor="middle">Any AI</text>
+  <path class="wire" d="M936 168 V 188"/>
+  <path class="wire" d="M936 260 V 280"/>
+
+  <text class="muted" x="560" y="528" text-anchor="middle">Existing systems stay. Orbiteus sits in the middle. Assistants work the same data, under the same rules.</text>
+</svg>

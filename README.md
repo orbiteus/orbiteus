@@ -24,6 +24,10 @@ Ship the systems the company actually runs — CRM, operations, HR, portals, int
 
 Put Orbiteus in the **middle of the firm**. Connect the domain systems you already have. Move the board and the floor **out of living inside those tools** and onto **agents and the AI chat window** for their area. You keep **one control plane**: live, serious reporting on the business, and the ability to **push changes into the other systems** through Orbiteus + AI — not another spreadsheet of “who changed what.”
 
+<p align="center">
+  <img src="docs/assets/ssot-architecture.svg" alt="Company systems connect through APIs into Orbiteus Engine; assistants reach the same source of truth over MCP, API, and OAuth." width="920" />
+</p>
+
 ### 3. Machine Attention Engine
 
 Most companies run on **human attention**: nothing moves until someone pulls a report and decides. **Machine attention** is the other way around. You place Orbiteus at the centre of the stack, define **attention areas**, and let the engine **watch continuously** — positive and negative patterns, exceptions, drift. Leadership and operations get **actionable data while the business is still moving**, not after the monthly pack.
