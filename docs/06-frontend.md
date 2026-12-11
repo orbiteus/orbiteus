@@ -75,7 +75,7 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | `/assistant` | Agent console ([39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat), [47](./47-ai-surface.md)) |
 | `/admin/ai` | Connect: BYOK + MCP URL + budget ([47](./47-ai-surface.md)) |
 | `/forgot-password`, `/reset/:token` | Password reset |
-| `/welcome` | Public README-style hub (hero, diagrams, engine matrix, `/login`) |
+| `/welcome` | Public product hub (README copy, light landing layout, `/login`) |
 | `/s/:token`, `/portal` | Partner portal (F11) |
 | `/admin/objects`, `/admin/roles`, `/admin/modules`, `/admin/schedules`, `/admin/webhooks`, `/admin/attachments`, `/admin/sequences`, `/admin/ai`, `/admin/agents`, `/admin/agent-runs`, `/admin/mail`, `/admin/branding` | Technical + AI admin (F20) |
 

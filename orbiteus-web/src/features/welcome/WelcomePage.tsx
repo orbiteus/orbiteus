@@ -2,7 +2,10 @@ import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/button";
 import { applyBranding, useBranding } from "@/lib/branding";
+
+const SITE = "https://orbiteus.com";
 
 const TOC = [
   ["what-it-is", "What it is"],
@@ -12,17 +15,17 @@ const TOC = [
   ["engine-matrix", "Engine matrix"],
 ] as const;
 
-const BADGES: { label: string; value: string; color: string }[] = [
-  { label: "version", value: "v2.0.0", color: "#4c6ef5" },
-  { label: "license", value: "MIT", color: "#40c057" },
-  { label: "backend", value: "100% Rust", color: "#ffa94d" },
-  { label: "frontend", value: "React + Vite", color: "#22b8cf" },
-  { label: "db", value: "PostgreSQL 16 + pgvector", color: "#339af0" },
-  { label: "cache", value: "Redis", color: "#ff6b6b" },
-  { label: "CRM", value: "ready", color: "#f06595" },
-  { label: "ERP", value: "ready", color: "#845ef7" },
-  { label: "single source of truth", value: "", color: "#20c997" },
-  { label: "machine attention", value: "", color: "#fcc419" },
+const PILLS = [
+  "v2.0.0",
+  "MIT",
+  "100% Rust",
+  "React + Vite",
+  "PostgreSQL 16 + pgvector",
+  "Redis",
+  "CRM ready",
+  "ERP ready",
+  "Single source of truth",
+  "Machine attention",
 ];
 
 const MATRIX: { heading: string; items: { icon: string; title: string; body: string }[] }[] = [
@@ -108,6 +111,14 @@ const MATRIX: { heading: string; items: { icon: string; title: string; body: str
   },
 ];
 
+function Figure({ src, alt }: { src: string; alt: string }) {
+  return (
+    <figure className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-sm">
+      <img src={src} alt={alt} className="block h-auto w-full" />
+    </figure>
+  );
+}
+
 export function WelcomePage() {
   const branding = useBranding();
   const { t } = useTranslation();
@@ -137,156 +148,180 @@ export function WelcomePage() {
   const name = branding.data?.name || "Orbiteus";
 
   return (
-    <div className="min-h-screen bg-[#0d1117] px-4 py-12 text-[#e6edf3]">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-12">
-        <header className="flex flex-col items-center text-center">
+    <div className="min-h-screen bg-white text-zinc-900">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <a href="#top" className="flex items-center gap-2.5">
+            <img src="/welcome/symbol-readme.svg" alt="" className="h-8 w-8 rounded-lg" />
+            <span className="text-sm font-semibold tracking-tight">{name}</span>
+          </a>
+          <nav className="hidden items-center gap-6 text-sm text-zinc-600 md:flex">
+            {TOC.map(([id, label]) => (
+              <a key={id} className="hover:text-zinc-900" href={`#${id}`}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline">
+              <Link to="/login">{t("login.submit")}</Link>
+            </Button>
+            <Button asChild>
+              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className="mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:pt-24">
           <img
             src="/welcome/symbol-readme.svg"
             alt={name}
-            className="mb-8 h-40 w-40 rounded-[1.75rem]"
+            className="mx-auto mb-8 h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
           />
-          <h1 className="text-5xl font-semibold tracking-tight">{name}</h1>
-          <p className="mt-6 max-w-3xl text-2xl font-semibold leading-snug">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-snug text-zinc-600 sm:text-xl">
             {t("welcome.tagline")}
           </p>
-          <hr className="my-8 w-full border-[#21262d]" />
-          <p className="max-w-3xl text-base font-semibold leading-relaxed">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-500">
             {t("welcome.body")}
           </p>
-          <div className="mt-6 flex max-w-3xl flex-wrap justify-center gap-2">
-            {BADGES.map((b) => (
-              <span
-                key={b.label + b.value}
-                className="inline-flex overflow-hidden rounded-md text-xs font-semibold text-white"
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild className="h-11 rounded-lg px-6 text-base">
+              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+            </Button>
+            <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
+              <Link to="/login">{t("welcome.demoWorkplace")}</Link>
+            </Button>
+          </div>
+          <ul className="mt-10 flex flex-wrap justify-center gap-2">
+            {PILLS.map((pill) => (
+              <li
+                key={pill}
+                className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600"
               >
-                {b.value ? (
-                  <>
-                    <span className="bg-[#3d444d] px-2 py-1">{b.label}</span>
-                    <span className="px-2 py-1" style={{ background: b.color }}>
-                      {b.value}
-                    </span>
-                  </>
-                ) : (
-                  <span className="px-2 py-1" style={{ background: b.color }}>
-                    {b.label}
-                  </span>
-                )}
-              </span>
+                {pill}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="what-it-is" className="border-t border-zinc-100 bg-zinc-50 py-20">
+          <div className="mx-auto max-w-3xl px-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              {t("welcome.contents")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">{t("welcome.whatItIs")}</h2>
+            <p className="mt-5 text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
+          </div>
+        </section>
+
+        <section id="what-you-can-build" className="py-20">
+          <div className="mx-auto max-w-5xl space-y-16 px-4">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.whatYouCanBuild")}</h2>
+              <p className="mt-4 text-base leading-relaxed text-zinc-600">
+                {t("welcome.whatYouCanBuildLead")}
+              </p>
+            </div>
+
+            <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">01</p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t("welcome.build.erp.title")}</h3>
+                <p className="mt-3 text-base leading-relaxed text-zinc-600">{t("welcome.build.erp.blurb")}</p>
+              </div>
+              <Figure src="/welcome/fig-erp-crm.svg" alt={t("welcome.build.erp.title")} />
+            </article>
+
+            <article className="grid gap-8 lg:grid-cols-2 lg:items-center">
+              <div className="lg:order-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">02</p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t("welcome.build.ssot.title")}</h3>
+                <p className="mt-3 text-base leading-relaxed text-zinc-600">{t("welcome.build.ssot.blurb")}</p>
+              </div>
+              <Figure src="/welcome/fig-ssot-violet.svg" alt={t("welcome.build.ssot.title")} />
+            </article>
+
+            <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">03</p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight">
+                  {t("welcome.build.attention.title")}
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-zinc-600">
+                  {t("welcome.build.attention.blurb")}
+                </p>
+              </div>
+              <Figure src="/welcome/fig-attention.svg" alt={t("welcome.build.attention.title")} />
+            </article>
+          </div>
+        </section>
+
+        <section id="how-to-use-it" className="border-y border-zinc-100 bg-zinc-50 py-20">
+          <div className="mx-auto max-w-3xl px-4">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.howToUse")}</h2>
+            <p className="mt-5 text-xl font-medium leading-snug text-zinc-800">{t("welcome.howToUseLead")}</p>
+            <p className="mt-4 text-base leading-relaxed text-zinc-600">{t("welcome.howToUseBody")}</p>
+            <div className="mt-8">
+              <Button asChild className="h-11 rounded-lg px-6 text-base">
+                <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screenshots" className="py-20">
+          <div className="mx-auto max-w-5xl px-4">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.screenshots")}</h2>
+            <figure className="mt-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <img
+                src="/welcome/system-status.png"
+                alt={t("systemStatus.title")}
+                className="block h-auto w-full"
+              />
+              <figcaption className="border-t border-zinc-100 px-5 py-3 text-sm text-zinc-500">
+                {t("systemStatus.title")}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="engine-matrix" className="border-t border-zinc-100 bg-zinc-50 py-20">
+          <div className="mx-auto max-w-5xl space-y-12 px-4">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.engineMatrix")}</h2>
+              <p className="mt-3 text-base text-zinc-600">{t("welcome.engineMatrixLead")}</p>
+            </div>
+            {MATRIX.map((block) => (
+              <div key={block.heading}>
+                <h3 className="mb-5 text-lg font-semibold tracking-tight">{block.heading}</h3>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {block.items.map((item) => (
+                    <div
+                      key={item.title}
+                      className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm"
+                    >
+                      <img src={item.icon} alt="" className="h-10 w-10" />
+                      <p className="mt-4 font-semibold tracking-tight">{item.title}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-500">{item.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
-        </header>
-
-        <p className="text-sm leading-relaxed text-[#8b949e]">
-          <span className="font-semibold text-[#e6edf3]">Contents:</span>{" "}
-          {TOC.map(([id, label], i) => (
-            <span key={id}>
-              {i > 0 ? " · " : null}
-              <a className="text-[#58a6ff] hover:underline" href={`#${id}`}>
-                {label}
-              </a>
-            </span>
-          ))}
-        </p>
-
-        <p className="flex flex-col items-center gap-3">
-          <Link to="/login" className="block w-full max-w-[560px]">
-            <img
-              src="/welcome/cta-start-building-now.svg"
-              alt="START BUILDING NOW"
-              className="h-auto w-full"
-            />
-          </Link>
-          <Link className="text-sm text-[#58a6ff] hover:underline" to="/login">
-            {t("login.submit")}
-          </Link>
-        </p>
-
-        <section id="what-it-is" className="space-y-4">
-          <h2 className="border-b border-[#21262d] pb-2 text-2xl font-semibold">{t("welcome.whatItIs")}</h2>
-          <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">{t("welcome.whatItIsBody")}</p>
         </section>
+      </main>
 
-        <section id="what-you-can-build" className="space-y-8">
-          <h2 className="border-b border-[#21262d] pb-2 text-2xl font-semibold">
-            {t("welcome.whatYouCanBuild")}
-          </h2>
-          <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">{t("welcome.whatYouCanBuildLead")}</p>
-
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold">1. {t("welcome.build.erp.title")}</h3>
-            <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">{t("welcome.build.erp.blurb")}</p>
-            <img
-              src="/welcome/fig-erp-crm.svg"
-              alt=""
-              className="w-full rounded-xl border border-[#21262d]"
-            />
-          </div>
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold">2. {t("welcome.build.ssot.title")}</h3>
-            <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">{t("welcome.build.ssot.blurb")}</p>
-            <img
-              src="/welcome/fig-ssot-violet.svg"
-              alt=""
-              className="w-full rounded-xl border border-[#21262d]"
-            />
-          </div>
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold">3. {t("welcome.build.attention.title")}</h3>
-            <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">
-              {t("welcome.build.attention.blurb")}
-            </p>
-            <img
-              src="/welcome/fig-attention.svg"
-              alt=""
-              className="w-full rounded-xl border border-[#21262d]"
-            />
-          </div>
-        </section>
-
-        <section id="how-to-use-it" className="space-y-4">
-          <h2 className="border-b border-[#21262d] pb-2 text-2xl font-semibold">{t("welcome.howToUse")}</h2>
-          <p className="max-w-3xl text-base font-semibold leading-relaxed">{t("welcome.howToUseLead")}</p>
-          <p className="max-w-3xl text-base leading-relaxed text-[#c9d1d9]">{t("welcome.howToUseBody")}</p>
-        </section>
-
-        <section id="screenshots" className="space-y-4">
-          <h2 className="border-b border-[#21262d] pb-2 text-2xl font-semibold">{t("welcome.screenshots")}</h2>
-          <img
-            src="/welcome/system-status.png"
-            alt="System status"
-            className="w-full rounded-xl border border-[#21262d]"
-          />
-          <p className="text-center font-semibold">System status</p>
-        </section>
-
-        <section id="engine-matrix" className="space-y-8">
-          <h2 className="border-b border-[#21262d] pb-2 text-2xl font-semibold">{t("welcome.engineMatrix")}</h2>
-          <p className="text-[#c9d1d9]">{t("welcome.engineMatrixLead")}</p>
-          {MATRIX.map((block) => (
-            <div key={block.heading}>
-              <h3 className="mb-4 text-lg font-semibold">{block.heading}</h3>
-              <div className="grid gap-4 sm:grid-cols-3">
-                {block.items.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex flex-col items-center gap-3 rounded-xl border border-[#21262d] bg-[#161b22] p-5 text-center"
-                  >
-                    <img src={item.icon} alt="" className="h-12 w-12" />
-                    <p className="font-semibold">{item.title}</p>
-                    <p className="text-sm text-[#8b949e]">{item.body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </section>
-
-        <section className="flex flex-wrap items-center gap-3 border-t border-[#21262d] pt-6 text-sm">
+      <footer className="border-t border-zinc-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-zinc-500">
           <span
             className={
               healthErr
-                ? "rounded-full bg-red-950 px-3 py-1 font-medium text-red-300"
-                : "rounded-full bg-emerald-950 px-3 py-1 font-medium text-emerald-300"
+                ? "rounded-full bg-red-50 px-3 py-1 font-medium text-red-700"
+                : "rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-800"
             }
           >
             {healthErr
@@ -295,14 +330,19 @@ export function WelcomePage() {
                 ? t("welcome.backendStatus", { status: "ready" })
                 : t("welcome.pingingBackend")}
           </span>
-          <a className="text-[#58a6ff] hover:underline" href="/health/ready">
-            /health/ready
-          </a>
-          <a className="text-[#58a6ff] hover:underline" href="/api/v2/docs" rel="noreferrer" target="_blank">
-            {t("welcome.openapiDocs")}
-          </a>
-        </section>
-      </div>
+          <div className="flex flex-wrap gap-4">
+            <a className="hover:text-zinc-900" href="/health/ready">
+              /health/ready
+            </a>
+            <a className="hover:text-zinc-900" href="/api/v2/docs" rel="noreferrer" target="_blank">
+              {t("welcome.openapiDocs")}
+            </a>
+            <Link className="hover:text-zinc-900" to="/login">
+              {t("login.submit")}
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
