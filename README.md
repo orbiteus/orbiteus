@@ -1,6 +1,10 @@
 <div align="center">
   <img src="docs/assets/symbol-readme.svg" alt="Orbiteus" width="160" />
 
+  # Orbiteus
+
+  ---
+
   <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
   **Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
@@ -16,6 +20,14 @@
   ![ssot](https://img.shields.io/badge/single%20source%20of%20truth-20c997)
   ![attention](https://img.shields.io/badge/machine%20attention-fcc419)
 </div>
+
+**Contents:** [What it is](#what-it-is) · [What you can build](#what-you-can-build) · [How to use it](#how-to-use-it) · [Screenshots](#screenshots) · [Engine matrix](#engine-matrix) · [Capabilities](#capabilities-proof-not-philosophy) · [Architecture](#architecture-at-a-glance) · [What ships](#what-ships-in-the-box-summary) · [Run](#run-docker) · [Tests](#tests) · [Docs](#docs) · [For engineers](#for-engineers-stack--modules) · [Documentation map](#documentation-map) · [Contributing](#contributing) · [Versioning](#versioning) · [License](#license)
+
+<p align="center">
+  <a href="#how-to-use-it">
+    <img src="docs/assets/cta-start-building.svg" alt="Start building with Orbiteus NOW" width="560" />
+  </a>
+</p>
 
 ## What it is
 
