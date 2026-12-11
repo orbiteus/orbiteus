@@ -24,8 +24,8 @@
 **Contents:** [What it is](#what-it-is) · [What you can build](#what-you-can-build) · [How to use it](#how-to-use-it) · [Screenshots](#screenshots) · [Engine matrix](#engine-matrix) · [Capabilities](#capabilities-proof-not-philosophy) · [Architecture](#architecture-at-a-glance) · [What ships](#what-ships-in-the-box-summary) · [Run](#run-docker) · [Tests](#tests) · [Docs](#docs) · [For engineers](#for-engineers-stack--modules) · [Documentation map](#documentation-map) · [Contributing](#contributing) · [Versioning](#versioning) · [License](#license)
 
 <p align="center">
-  <a href="#how-to-use-it">
-    <img src="docs/assets/cta-start-building.svg" alt="Start building with Orbiteus NOW" width="560" />
+  <a href="https://orbiteus.com">
+    <img src="docs/assets/cta-start-building-now.svg" alt="START BUILDING NOW" width="560" />
   </a>
 </p>
 
