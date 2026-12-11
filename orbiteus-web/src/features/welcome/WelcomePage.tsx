@@ -163,63 +163,62 @@ export function WelcomePage() {
             ))}
           </nav>
           <Button asChild size="sm">
-            <Link to="/login">{t("login.submit")}</Link>
+            <Link to="/login">{t("welcome.loginToDemo")}</Link>
           </Button>
         </div>
       </header>
 
       <main id="top">
-        <section className="mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:pt-24">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
-            {t("welcome.demoEyebrow")}
-          </p>
-          <img
-            src="/welcome/symbol-readme.svg"
-            alt={name}
-            className="mx-auto mb-8 h-24 w-24 rounded-2xl sm:h-28 sm:w-28"
-          />
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-snug text-zinc-600 sm:text-xl">
-            {t("welcome.tagline")}
-          </p>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-500">
-            {t("welcome.demoHint")}
-          </p>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-500">
-            {t("welcome.body")}
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild className="h-11 rounded-lg px-6 text-base">
-              <Link to="/login">{t("login.submit")}</Link>
-            </Button>
-            <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
-              <a href={SITE}>{t("welcome.startBuildingNow")}</a>
-            </Button>
+        <section className="border-b border-zinc-100">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:py-12">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                {t("welcome.demoEyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
+              <p className="mt-3 text-base leading-snug text-zinc-600">{t("welcome.tagline")}</p>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-500">{t("welcome.demoHint")}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild className="h-11 rounded-lg px-6 text-base">
+                  <Link to="/login">{t("welcome.loginToDemo")}</Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
+                  <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+                </Button>
+              </div>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {PILLS.map((pill) => (
+                  <li
+                    key={pill}
+                    className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600"
+                  >
+                    {pill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <figure className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <img
+                src="/welcome/system-status.png"
+                alt={t("systemStatus.title")}
+                className="block h-auto w-full"
+              />
+            </figure>
           </div>
-          <ul className="mt-10 flex flex-wrap justify-center gap-2">
-            {PILLS.map((pill) => (
-              <li
-                key={pill}
-                className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600"
-              >
-                {pill}
-              </li>
-            ))}
-          </ul>
         </section>
 
-        <section id="what-it-is" className="border-t border-zinc-100 bg-zinc-50 py-20">
-          <div className="mx-auto max-w-3xl px-4">
+        <section id="what-it-is" className="border-t border-zinc-100 bg-zinc-50 py-12">
+          <div className="mx-auto max-w-6xl px-4">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">
               {t("welcome.contents")}
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">{t("welcome.whatItIs")}</h2>
-            <p className="mt-5 text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
+            <h2 className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.whatItIs")}</h2>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
           </div>
         </section>
 
-        <section id="what-you-can-build" className="py-20">
-          <div className="mx-auto max-w-6xl space-y-16 px-4">
+        <section id="what-you-can-build" className="py-12">
+          <div className="mx-auto max-w-6xl space-y-12 px-4">
             <div className="max-w-3xl">
               <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.whatYouCanBuild")}</h2>
               <p className="mt-4 text-base leading-relaxed text-zinc-600">
@@ -260,20 +259,20 @@ export function WelcomePage() {
           </div>
         </section>
 
-        <section id="how-to-use-it" className="border-y border-zinc-100 bg-zinc-50 py-20">
-          <div className="mx-auto max-w-3xl px-4">
-            <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.howToUse")}</h2>
-            <p className="mt-5 text-xl font-medium leading-snug text-zinc-800">{t("welcome.howToUseLead")}</p>
-            <p className="mt-4 text-base leading-relaxed text-zinc-600">{t("welcome.howToUseBody")}</p>
-            <div className="mt-8">
+        <section id="how-to-use-it" className="border-y border-zinc-100 bg-zinc-50 py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 className="text-2xl font-semibold tracking-tight">{t("welcome.howToUse")}</h2>
+            <p className="mt-4 max-w-3xl text-lg font-medium leading-snug text-zinc-800">{t("welcome.howToUseLead")}</p>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.howToUseBody")}</p>
+            <div className="mt-6">
               <Button asChild className="h-11 rounded-lg px-6 text-base">
-                <Link to="/login">{t("login.submit")}</Link>
+                <Link to="/login">{t("welcome.loginToDemo")}</Link>
               </Button>
             </div>
           </div>
         </section>
 
-        <section id="screenshots" className="py-20">
+        <section id="screenshots" className="py-12">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.screenshots")}</h2>
             <figure className="mt-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -289,7 +288,7 @@ export function WelcomePage() {
           </div>
         </section>
 
-        <section id="engine-matrix" className="border-t border-zinc-100 bg-zinc-50 py-20">
+        <section id="engine-matrix" className="border-t border-zinc-100 bg-zinc-50 py-12">
           <div className="mx-auto max-w-6xl space-y-12 px-4">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.engineMatrix")}</h2>
