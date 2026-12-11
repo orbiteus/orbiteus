@@ -85,11 +85,11 @@ services:
       dockerfile: crates/orbiteusd/Dockerfile
     command: ["migrate"]
     env_file:
+      - .env.example
       - path: .env
         required: false
       - path: .env.host
         required: false
-      - .env.example
     environment:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://:${REDIS_PASSWORD:-change-me-redis-in-dev-16}@redis:6379/0
@@ -107,11 +107,11 @@ services:
       dockerfile: crates/orbiteusd/Dockerfile
     command: ["serve"]
     env_file:
+      - .env.example
       - path: .env
         required: false
       - path: .env.host
         required: false
-      - .env.example
     environment:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://:${REDIS_PASSWORD:-change-me-redis-in-dev-16}@redis:6379/0
@@ -155,11 +155,11 @@ services:
       dockerfile: crates/orbiteusd/Dockerfile
     command: ["worker"]
     env_file:
+      - .env.example
       - path: .env
         required: false
       - path: .env.host
         required: false
-      - .env.example
     environment:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://:${REDIS_PASSWORD:-change-me-redis-in-dev-16}@redis:6379/0
@@ -229,9 +229,9 @@ services:
       dockerfile: crates/orbiteusd/Dockerfile
     command: ["worker"]
     env_file:
+      - path: .env.example
       - path: .env
         required: false
-      - path: .env.example
     environment:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://:${REDIS_PASSWORD:-change-me-redis-in-dev-16}@redis:6379/0
