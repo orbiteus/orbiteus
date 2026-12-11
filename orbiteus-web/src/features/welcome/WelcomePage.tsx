@@ -155,18 +155,18 @@ export function WelcomePage() {
             <img src="/welcome/symbol-readme.svg" alt="" className="h-8 w-8 rounded-lg" />
             <span className="text-sm font-semibold tracking-tight">{name}</span>
           </a>
-          <nav className="hidden items-center gap-6 text-sm text-zinc-600 md:flex">
-            {TOC.map(([id, label]) => (
+          <nav className="hidden items-center gap-5 text-sm text-zinc-600 xl:flex">
+            {TOC.slice(0, 3).map(([id, label]) => (
               <a key={id} className="hover:text-zinc-900" href={`#${id}`}>
                 {label}
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild variant="outline" size="sm">
               <Link to="/login">{t("login.submit")}</Link>
             </Button>
-            <Button asChild>
+            <Button asChild size="sm">
               <a href={SITE}>{t("welcome.startBuildingNow")}</a>
             </Button>
           </div>
