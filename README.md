@@ -1,10 +1,21 @@
-<!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
-**Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
+<div align="center">
+  <img src="docs/assets/symbol-readme.svg" alt="Orbiteus" width="160" />
 
-![license](https://img.shields.io/badge/license-MIT-green)
-![backend](https://img.shields.io/badge/backend-100%25%20Rust-dea584)
-![ui](https://img.shields.io/badge/UI-React-61dafb)
-![db](https://img.shields.io/badge/db-PostgreSQL%2016-336791)
+  <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
+  **Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
+
+  ![version](https://img.shields.io/badge/version-v2.0.0-4c6ef5)
+  ![license](https://img.shields.io/badge/license-MIT-40c057)
+  ![PRs](https://img.shields.io/badge/PRs-welcome-be4bdb)
+  ![backend](https://img.shields.io/badge/backend-100%25%20Rust-ffa94d)
+  ![frontend](https://img.shields.io/badge/frontend-React%20%2B%20Vite-22b8cf)
+  ![db](https://img.shields.io/badge/db-PostgreSQL%2016%20%2B%20pgvector-339af0)
+  ![redis](https://img.shields.io/badge/cache-Redis-ff6b6b)
+  ![crm](https://img.shields.io/badge/CRM-ready-f06595)
+  ![erp](https://img.shields.io/badge/ERP-ready-845ef7)
+  ![ssot](https://img.shields.io/badge/single%20source%20of%20truth-20c997)
+  ![attention](https://img.shields.io/badge/machine%20attention-fcc419)
+</div>
 
 ## What it is
 
