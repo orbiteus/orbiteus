@@ -100,4 +100,32 @@ describe("LoginPage", () => {
     });
     expect(qc.getQueryData(["auth", "me"])).toMatchObject({ email: "ada@acme.test" });
   });
+
+  it("shows a public demo account and fills the form", async () => {
+    vi.mocked(api.GET).mockImplementation(async (path: string) => {
+      if (path === "/api/v2/branding") {
+        return {
+          data: {
+            name: "Acme Ops",
+            slug: "acme-ops",
+            accent: "zinc",
+            show_engine_badge: true,
+            logo_url: "/api/v2/branding/logo",
+            demo_email: "admin@demo.example.com",
+            demo_password: "change-me-in-dev-16chars",
+          },
+          error: undefined,
+        };
+      }
+      return { data: undefined, error: { status: 404 } };
+    });
+    wrap(<LoginPage />);
+    await waitFor(() => {
+      expect(screen.getByText("admin@demo.example.com")).toBeInTheDocument();
+    });
+    expect(screen.getByText("change-me-in-dev-16chars")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /fill the form/i }));
+    expect(screen.getByLabelText(/email/i)).toHaveValue("admin@demo.example.com");
+    expect(screen.getByLabelText(/^password$/i)).toHaveValue("change-me-in-dev-16chars");
+  });
 });

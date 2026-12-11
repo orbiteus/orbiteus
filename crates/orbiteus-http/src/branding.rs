@@ -4,6 +4,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::IntoResponse;
+use secrecy::ExposeSecret;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::Row;
@@ -22,6 +23,10 @@ pub struct BrandingOut {
     logo_url: String,
     mark_url: String,
     mcp_url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    demo_email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    demo_password: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -32,6 +37,18 @@ pub struct BrandingQ {
 
 fn defaults(state: &AppState) -> BrandingOut {
     let base = state.cfg.public_url.trim_end_matches('/');
+    let (demo_email, demo_password) = if state.cfg.demo_hint {
+        (
+            state.cfg.bootstrap_email.clone(),
+            state
+                .cfg
+                .bootstrap_password
+                .as_ref()
+                .map(|s| s.expose_secret().to_string()),
+        )
+    } else {
+        (None, None)
+    };
     BrandingOut {
         name: state.cfg.identity.name.clone(),
         slug: state.cfg.identity.slug.clone(),
@@ -40,6 +57,8 @@ fn defaults(state: &AppState) -> BrandingOut {
         logo_url: "/api/v2/branding/logo".into(),
         mark_url: "/api/v2/branding/logo?kind=mark".into(),
         mcp_url: format!("{base}/mcp"),
+        demo_email,
+        demo_password,
     }
 }
 

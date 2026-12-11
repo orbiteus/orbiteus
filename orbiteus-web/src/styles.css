@@ -33,3 +33,81 @@ body {
     -apple-system,
     sans-serif;
 }
+
+.hero-stroke {
+  stroke: #111;
+  stroke-width: 1.6;
+  fill: none;
+}
+.hero-label {
+  fill: #111;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.hero-text {
+  fill: #111;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.hero-scene {
+  opacity: 0;
+  animation: hero-scene 9s infinite;
+}
+.hero-scene-1 {
+  animation-delay: 0s;
+}
+.hero-scene-2 {
+  animation-delay: 3s;
+}
+.hero-scene-3 {
+  animation-delay: 6s;
+}
+.hero-draw {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: hero-draw 9s infinite;
+}
+.hero-scene-2 .hero-draw {
+  animation-delay: 3s;
+}
+.hero-scene-3 .hero-draw {
+  animation-delay: 6s;
+}
+.hero-pulse {
+  opacity: 0.35;
+}
+.hero-pulse-2 {
+  opacity: 0.18;
+}
+@keyframes hero-scene {
+  0%,
+  2% {
+    opacity: 0;
+  }
+  8%,
+  28% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes hero-draw {
+  0%,
+  2% {
+    stroke-dashoffset: 180;
+  }
+  8%,
+  28% {
+    stroke-dashoffset: 0;
+  }
+  33%,
+  100% {
+    stroke-dashoffset: 180;
+  }
+}

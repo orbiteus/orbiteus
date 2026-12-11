@@ -190,6 +190,8 @@ pub struct Config {
     pub bootstrap_password: Option<SecretString>,
     /// Tenant for bootstrap admin.
     pub bootstrap_tenant_slug: String,
+    /// Public login card with bootstrap email/password. Demo instances only.
+    pub demo_hint: bool,
     /// Upload volume.
     pub files_path: PathBuf,
     /// Max upload size.
@@ -379,6 +381,10 @@ impl Config {
             bootstrap_password,
             bootstrap_tenant_slug: get("ORB_BOOTSTRAP_TENANT_SLUG")
                 .unwrap_or_else(|| "default".into()),
+            demo_hint: match get("ORB_DEMO_HINT") {
+                Some(s) => parse_bool("ORB_DEMO_HINT", &s)?,
+                None => false,
+            },
             files_path: PathBuf::from(
                 get("ORB_FILES_PATH").unwrap_or_else(|| "/data/files".into()),
             ),

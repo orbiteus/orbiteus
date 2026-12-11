@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { WelcomeHeroLoop } from "@/features/welcome/WelcomeHeroLoop";
 import { applyBranding, useBranding } from "@/lib/branding";
 
 const SITE = "https://orbiteus.com";
@@ -170,31 +171,34 @@ export function WelcomePage() {
 
       <main id="top">
         <section className="border-b border-zinc-100">
-          <div className="mx-auto max-w-6xl px-4 py-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
-              {t("welcome.demoEyebrow")}
-            </p>
-            <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
-            <p className="mt-3 max-w-2xl text-base leading-snug text-zinc-600">{t("welcome.tagline")}</p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-500">{t("welcome.demoHint")}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild className="h-11 rounded-lg px-6 text-base">
-                <Link to="/login">{t("welcome.loginToDemo")}</Link>
-              </Button>
-              <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
-                <a href={SITE}>{t("welcome.startBuildingNow")}</a>
-              </Button>
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                {t("welcome.demoEyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
+              <p className="mt-3 text-base leading-snug text-zinc-600">{t("welcome.tagline")}</p>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-500">{t("welcome.demoHint")}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild className="h-11 rounded-lg px-6 text-base">
+                  <Link to="/login">{t("welcome.loginToDemo")}</Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 rounded-lg px-6 text-base">
+                  <a href={SITE}>{t("welcome.startBuildingNow")}</a>
+                </Button>
+              </div>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {PILLS.map((pill) => (
+                  <li
+                    key={pill}
+                    className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600"
+                  >
+                    {pill}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-6 flex max-w-3xl flex-wrap gap-2">
-              {PILLS.map((pill) => (
-                <li
-                  key={pill}
-                  className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600"
-                >
-                  {pill}
-                </li>
-              ))}
-            </ul>
+            <WelcomeHeroLoop />
           </div>
         </section>
 

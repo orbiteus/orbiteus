@@ -254,6 +254,18 @@ fn committed_app_toml_and_example_secrets_load() {
     assert!(cfg.identity.show_engine_badge);
 }
 
+#[test]
+fn demo_hint_is_off_unless_set() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let cfg = Config::from_map(base_vars(&toml)).expect("cfg");
+    assert!(!cfg.demo_hint);
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_DEMO_HINT".into(), "true".into());
+    let on = Config::from_map(vars).expect("hint");
+    assert!(on.demo_hint);
+}
+
 fn tempfile_dir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!("orbiteus-t01-{}", orbiteus_core::new_id()));
     fs::create_dir_all(&dir).expect("tmpdir");

@@ -53,6 +53,7 @@ variables abort startup with a clear message.
 | `ORB_BOOTSTRAP_EMAIL` | no | empty | With password: create superadmin on first `serve` if no users exist |
 | `ORB_BOOTSTRAP_PASSWORD` | no | empty | Refused in production if shorter than 16 chars |
 | `ORB_BOOTSTRAP_TENANT_SLUG` | no | `default` | Tenant for bootstrap admin |
+| `ORB_DEMO_HINT` | no | `false` | If `true`, public `/api/v2/branding` includes bootstrap email/password for the login card. Demo hosts only. |
 | `ORB_FILES_PATH` | no | `/data/files` | Volume for uploaded files ([35](./35-knowledge-layer.md)) |
 | `ORB_FILES_MAX_BYTES` | no | `26214400` | Max upload size (25 MiB) |
 | `ORB_EMBEDDINGS_URL` | no | empty | OpenAI-compatible base URL, e.g. `https://api.openai.com/v1`; empty ⇒ full-text search only |
@@ -78,7 +79,9 @@ openssl rand -base64 32   # ORB_SECRETS_KEY (must decode to exactly 32 bytes)
 
 The UI has **no secrets**. Never put tokens in `VITE_*`. Product name and
 logo come from `GET /api/v2/branding` ([40](./40-white-label.md)), not
-`VITE_APP_NAME`.
+`VITE_APP_NAME`. `ORB_DEMO_HINT` is the only exception: it republishes the
+bootstrap login on the public branding JSON for a demo host. Leave it off
+everywhere else.
 
 ## Files
 

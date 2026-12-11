@@ -77,6 +77,57 @@ async fn branding_uses_instance_name_not_engine_default() {
     assert_eq!(json["mcp_url"], "http://localhost:8080/mcp");
     assert!(json["accent"].is_string());
     assert!(json["show_engine_badge"].is_boolean());
+    assert!(json.get("demo_email").is_none());
+    assert!(json.get("demo_password").is_none());
+}
+
+#[tokio::test]
+async fn branding_shows_demo_hint_when_enabled() {
+    let sqlx = orbiteus_store::connect_sqlx(&database_url(), 5)
+        .await
+        .expect("sqlx");
+    migrate::run(&sqlx, &MigrationDirs::from_crate_dir())
+        .await
+        .expect("migrate");
+    let cfg = Config::from_map(std::collections::HashMap::from([
+        ("ORB_PUBLIC_URL".into(), "http://localhost:8080".into()),
+        ("ORB_DATABASE_URL".into(), database_url()),
+        ("ORB_REDIS_URL".into(), redis_url()),
+        ("ORB_JWT_SECRET".into(), jwt()),
+        ("ORB_SECRETS_KEY".into(), secrets()),
+        ("ORB_APP_NAME".into(), "Demo".into()),
+        ("ORB_ENV".into(), "test".into()),
+        ("ORB_RATE_LIMIT_ENABLED".into(), "false".into()),
+        ("ORB_DEMO_HINT".into(), "true".into()),
+        ("ORB_BOOTSTRAP_EMAIL".into(), "admin@demo.example.com".into()),
+        ("ORB_BOOTSTRAP_PASSWORD".into(), "change-me-in-dev-16chars".into()),
+    ]))
+    .expect("config");
+    let state = AppState::with_pools(
+        Arc::new(cfg),
+        orbiteus_store::connect_sea(&database_url(), 5)
+            .await
+            .expect("sea"),
+        sqlx,
+        connect_redis(&redis_url()).await.expect("redis"),
+    );
+    let app = router(state);
+    let res = app
+        .oneshot(
+            Request::builder()
+                .uri("/api/v2/branding")
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("res");
+    assert_eq!(res.status(), StatusCode::OK);
+    let bytes = axum::body::to_bytes(res.into_body(), 64 * 1024)
+        .await
+        .expect("bytes");
+    let json: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    assert_eq!(json["demo_email"], "admin@demo.example.com");
+    assert_eq!(json["demo_password"], "change-me-in-dev-16chars");
 }
 
 #[tokio::test]

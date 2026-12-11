@@ -9,7 +9,9 @@
     "poweredBy": "Powered by Orbiteus",
     "failed": "Sign-in failed",
     "forgot": "Forgot password",
-    "signInWithAccount": "Sign in with your account"
+    "signInWithAccount": "Sign in with your account",
+    "demoAccount": "Demo account",
+    "useDemo": "Fill the form"
   },
   "oidc": {
     "state": "Sign-in was interrupted. Try again.",

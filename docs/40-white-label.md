@@ -92,6 +92,8 @@ Renaming those per customer is **not** 2.0.0.
 - `/admin/branding` edits **tenant overlay** only. Instance name is
   `app.toml` / env (operators change it in git or `.env`, not in the SPA).
 - Engine badge only if `show_engine_badge` is true.
+- `ORB_DEMO_HINT=true` adds `demo_email` / `demo_password` to public branding
+  (bootstrap admin). Off by default. Not a tenant overlay.
 
 ## Tests (required with implementation)
 

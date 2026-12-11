@@ -67,6 +67,8 @@ export function LoginPage() {
   }
 
   const heading = branding.data?.name ?? "";
+  const demoEmail = branding.data?.demo_email;
+  const demoPassword = branding.data?.demo_password;
   const oidcErr = params.get("error");
   const oidcMsg =
     oidcErr === "auth.oidc_state"
@@ -94,6 +96,26 @@ export function LoginPage() {
           <h1 className="text-xl font-semibold tracking-tight">{heading}</h1>
           <p className="text-sm text-zinc-500">{t("login.signInWithAccount")}</p>
         </div>
+        {demoEmail && demoPassword ? (
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-left text-sm">
+            <p className="font-medium text-zinc-800">{t("login.demoAccount")}</p>
+            <p className="mt-2 font-mono text-xs break-all text-zinc-700">
+              {demoEmail}
+            </p>
+            <p className="mt-1 font-mono text-xs break-all text-zinc-700">{demoPassword}</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3 w-full"
+              onClick={() => {
+                setEmail(demoEmail);
+                setPassword(demoPassword);
+              }}
+            >
+              {t("login.useDemo")}
+            </Button>
+          </div>
+        ) : null}
         {oidcMsg ? (
           <p role="alert" className="text-sm text-red-600">
             {oidcMsg}

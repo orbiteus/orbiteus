@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+test("login shows the demo account", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByText(/demo account/i)).toBeVisible();
+  await expect(page.getByText(/admin@demo\.orbiteus\.com/i)).toBeVisible();
+});
+
 test("welcome hub is public", async ({ page }) => {
   await page.goto("/welcome");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

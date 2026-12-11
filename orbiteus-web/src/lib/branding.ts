@@ -11,6 +11,8 @@ export type Branding = {
   logo_url: string;
   mark_url?: string;
   mcp_url?: string;
+  demo_email?: string;
+  demo_password?: string;
 };
 
 export const brandingQuery = {
