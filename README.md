@@ -71,19 +71,11 @@ You describe who uses it, what you sell, what you track, and what “done” loo
 
 ## Screenshots
 
-Files: [`docs/assets/readme-screenshots/`](docs/assets/readme-screenshots/) (`1.png`–`5.png`). Swap files there to refresh the gallery.
+<p align="center">
+  <img src="docs/assets/readme-screenshots/system-status.jpg" alt="System status" width="920" />
+</p>
 
-| ![Admin dashboard and AI assistant](docs/assets/readme-screenshots/1.png) | ![Command palette — quick create](docs/assets/readme-screenshots/2.png) |
-|:---:|:---:|
-| **1.** Workplace — KPIs, AI assistant, navigation. | **2.** Command palette (`⌘K`) — create and search across modules. |
-
-| ![New webhook form](docs/assets/readme-screenshots/3.png) | ![Audit log](docs/assets/readme-screenshots/4.png) |
-|:---:|:---:|
-| **3.** Webhooks — outbound events, target URL, optional auth. | **4.** Audit log — tenant-wide trail with filters and field diffs. |
-
-| ![AI integration BYOK](docs/assets/readme-screenshots/5.png) |
-|:---:|
-| **5.** AI — bring your own keys, models, per-tenant budget. |
+<p align="center"><strong>System status</strong></p>
 
 ---
 
