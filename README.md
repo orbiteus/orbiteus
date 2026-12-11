@@ -72,7 +72,7 @@ You describe who uses it, what you sell, what you track, and what “done” loo
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/readme-screenshots/system-status.jpg" alt="System status" width="920" />
+  <img src="docs/assets/readme-screenshots/system-status.png" alt="System status" />
 </p>
 
 <p align="center"><strong>System status</strong></p>

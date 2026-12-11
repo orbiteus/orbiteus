@@ -1,3 +1,3 @@
 # README screenshots
 
-`system-status.jpg` is wired from the root [`README.md`](../../../README.md).
+`system-status.png` is wired from the root [`README.md`](../../../README.md). Full-resolution capture — do not downscale or JPEG-compress it.
