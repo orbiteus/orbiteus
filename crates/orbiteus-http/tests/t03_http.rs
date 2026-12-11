@@ -265,6 +265,14 @@ fn spa_nginx_hashes_are_immutable_index_is_no_store() {
     assert!(conf.contains("immutable"), "{conf}");
     assert!(conf.contains("no-store"), "{conf}");
     assert!(conf.contains("location /assets/"), "{conf}");
+    assert!(
+        conf.contains("location /welcome/"),
+        "static hub files must be a prefix, not the SPA route"
+    );
+    assert!(
+        !conf.contains("try_files $uri $uri/"),
+        "directory slash fallback 301s /welcome to a 403 listing"
+    );
 }
 
 #[test]
@@ -275,6 +283,19 @@ fn edge_nginx_resolves_kernel_via_docker_dns() {
     assert!(
         !conf.contains("keepalive 32"),
         "stale keepalive to orbiteusd causes 502 after recreate"
+    );
+}
+
+#[test]
+fn edge_nginx_forwards_public_host_to_spa() {
+    let conf = include_str!("../../../deploy/nginx.conf");
+    let spa = conf
+        .split("location / {")
+        .nth(1)
+        .expect("spa location");
+    assert!(
+        spa.contains("proxy_set_header Host $host;"),
+        "SPA 301s otherwise leak the compose service hostname"
     );
 }
 
