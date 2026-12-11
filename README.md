@@ -3,7 +3,7 @@
 
   <h1>
     Orbiteus<br />
-    Rust + React — Full-Stack AI-Native Development Engine. Start with 80% job done.
+    Rust + React Full-Stack AI-Native Development Engine. Start with 80% of the job done.
   </h1>
 
   ---
