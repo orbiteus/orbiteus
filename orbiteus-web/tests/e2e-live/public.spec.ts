@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("welcome hub is public", async ({ page }) => {
   await page.goto("/welcome");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/installation/i);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /start building now/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /sign in/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /what you can build/i })).toBeVisible();
 });

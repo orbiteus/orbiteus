@@ -87,10 +87,19 @@
     "switch": "Switch"
   },
   "welcome": {
-    "title": "Welcome to your {{name}} installation",
+    "title": "{{name}}",
     "tagline": "Rust + React Full-Stack AI-Native Development Engine. Start with 80% of the job done.",
-    "body": "This is the fastest and most secure development engine on the market. Build custom ERP, CRM and business tools, a single source of truth, or a machine attention platform — in days, not months. Sign in to the workplace.",
+    "body": "This is the fastest and most secure development engine on the market. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.",
+    "whatItIs": "What it is",
+    "whatItIsBody": "Orbiteus is the engine for AI-native business systems: custom ERP and CRM, a single source of truth for the firm, or a machine attention platform — shipped in days, not months. The backend is 100% Rust. You do not need to know Rust. Light teams add business logic; login, permissions, audit, and the AI workplace are already there. You start with 80% of the job done.",
     "whatYouCanBuild": "What you can build",
+    "whatYouCanBuildLead": "Any operator — from a single team to a group — can put Orbiteus at the centre and grow modules instead of buying another silo.",
+    "howToUse": "How to use it",
+    "howToUseLead": "Tell your AI agent to build the app on Orbiteus — that is the workflow.",
+    "howToUseBody": "You describe who uses it, what you sell, what you track, and what “done” looks like. The agent implements modules, migrations, APIs, tests, and screens inside this codebase and its contracts.",
+    "screenshots": "Screenshots",
+    "engineMatrix": "Engine matrix",
+    "engineMatrixLead": "What ships in the repo, in four layers.",
     "whatShips": "What ships in the box",
     "liveStatus": "Live status",
     "pingingBackend": "Checking the kernel…",
@@ -100,25 +109,15 @@
     "build": {
       "erp": {
         "title": "AI-Native ERP, CRM, And Business Applications",
-        "blurb": "Ship the systems the company actually runs — with agents on every module, same rules as staff."
+        "blurb": "Ship the systems the company actually runs — CRM, operations, HR, portals, internal tools — with AI built in from day one. Humans still own the screens; AI owns the throughput."
       },
       "ssot": {
         "title": "Single Source Of Truth (SSOT)",
-        "blurb": "Put the engine in the middle of the firm. One control plane, live reporting, changes pushed through APIs."
+        "blurb": "Put Orbiteus in the middle of the firm. Connect the domain systems you already have. One control plane: live reporting, and the ability to push changes through Orbiteus + AI."
       },
       "attention": {
         "title": "Machine Attention Engine",
-        "blurb": "Define attention areas. The engine watches continuously and surfaces signals while the business is still moving."
-      }
-    },
-    "pillar": {
-      "workplace": {
-        "title": "Workplace",
-        "blurb": "Cookie session, hand-built screens, command palette, audit, permissions. You add business logic."
-      },
-      "agents": {
-        "title": "Agents and MCP",
-        "blurb": "Built-in staff agents plus /mcp for your own assistants. Same RBAC and audit as people."
+        "blurb": "Define attention areas and let the engine watch continuously — patterns, exceptions, drift. Leadership gets actionable data while the business is still moving."
       }
     }
   },
