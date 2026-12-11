@@ -2,13 +2,13 @@
 **Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
 ![license](https://img.shields.io/badge/license-MIT-green)
-![kernel](https://img.shields.io/badge/kernel-Rust%20%7C%20Axum-dea584)
-![ui](https://img.shields.io/badge/workplace-React%20%7C%20Vite-61dafb)
-![db](https://img.shields.io/badge/db-PostgreSQL%2016%20%2B%20pgvector-336791)
+![backend](https://img.shields.io/badge/backend-100%25%20Rust-dea584)
+![ui](https://img.shields.io/badge/UI-React-61dafb)
+![db](https://img.shields.io/badge/db-PostgreSQL%2016-336791)
 
 ## What it is
 
-Orbiteus is a **compiled kernel** (`orbiteusd`) and a **React workplace** you run as the operating layer of the company. Auth, tenancy, RBAC, audit, APIs, MCP, jobs, and the SPA are already there — you add **your** objects, screens, and rules. **AI is the foundation**, not a plugin: every module you ship can have agents that create, change, and explain records under the **same** permissions as people. Staff work in the chat and in dedicated screens; assistants work through MCP. You start with most of the platform done and spend days on the business, not on sessions, queues, or a second security model.
+Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a **single source of truth** for the firm, or a **machine attention** platform — shipped in **days, not months**. The backend is **100% Rust**, the fastest language class in the market (in published tests on the order of **24× Python**), so the engine is built to **process billions of records** and to sit among the **most performant and most secure** stacks you can put under a company. **You do not need to know Rust.** Light teams add **business logic**; login, permissions, audit, and the AI workplace are already there. AI is how people run what you build — agents on every module, same rules as staff. You start with **80% of the job done**.
 
 > **AI agents** building on this repo: read [`docs/pre-prompt.md`](docs/pre-prompt.md) first.
 
