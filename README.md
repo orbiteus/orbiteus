@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/symbol-readme.svg" alt="Orbiteus" width="160" />
 
-  # Orbiteus
+  # Orbiteus - Rust + React — Full-Stack AI-Native Development Engine
 
   ---
 
