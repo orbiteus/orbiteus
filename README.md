@@ -6,7 +6,7 @@
   <!-- LOCKED: README hero tagline — do not edit without explicit product-owner approval (see AGENTS.md). -->
   **Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.**
 
-  **This branch is Orbiteus 1.x.x (Python + React).** Line `v1.1.2`. The public default branch is the Rust kernel.
+  **This branch is Orbiteus 1.1.2 Python+React.** The public default branch is the Rust kernel.
 
   ![status](https://img.shields.io/badge/version-v1.1.2-blue)
   ![license](https://img.shields.io/badge/license-MIT-green)
