@@ -17,7 +17,7 @@ In root `README.md`, the HTML comment `<!-- LOCKED: README hero tagline … -->`
 is immediately followed by **one** Markdown bold line. Inner text must remain
 character-for-character:
 
-`Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.`
+`Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.`
 
 ## Stack
 

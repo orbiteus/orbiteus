@@ -1,7 +1,5 @@
 <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
-**Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.**
-
-**Rust + React — Full-Stack AI-Native Development Engine**
+**Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![kernel](https://img.shields.io/badge/kernel-Rust%20%7C%20Axum-dea584)
