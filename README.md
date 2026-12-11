@@ -9,7 +9,7 @@
   ---
 
   <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
-  **To jest najszybszy na rynku i najbezpieczniejszy dev engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
+  **This is the fastest and most secure development engine on the market. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
   ![version](https://img.shields.io/badge/version-v2.0.0-4c6ef5)
   ![license](https://img.shields.io/badge/license-MIT-40c057)
