@@ -34,6 +34,109 @@ Most companies run on **human attention**: nothing moves until someone pulls a r
 
 You describe who uses it, what you sell, what you track, and what “done” looks like. The agent implements modules, migrations, APIs, tests, and screens **inside** this codebase and its contracts. You are not inventing cookies, RBAC, or audit from scratch.
 
+## Screenshots
+
+Files: [`docs/assets/readme-screenshots/`](docs/assets/readme-screenshots/) (`1.png`–`5.png`). Swap files there to refresh the gallery.
+
+| ![Admin dashboard and AI assistant](docs/assets/readme-screenshots/1.png) | ![Command palette — quick create](docs/assets/readme-screenshots/2.png) |
+|:---:|:---:|
+| **1.** Workplace — KPIs, AI assistant, navigation. | **2.** Command palette (`⌘K`) — create and search across modules. |
+
+| ![New webhook form](docs/assets/readme-screenshots/3.png) | ![Audit log](docs/assets/readme-screenshots/4.png) |
+|:---:|:---:|
+| **3.** Webhooks — outbound events, target URL, optional auth. | **4.** Audit log — tenant-wide trail with filters and field diffs. |
+
+| ![AI integration BYOK](docs/assets/readme-screenshots/5.png) |
+|:---:|
+| **5.** AI — bring your own keys, models, per-tenant budget. |
+
+---
+
+## Engine matrix
+
+What ships in the repo, in four layers. Icons: [`docs/assets/engine-matrix/`](docs/assets/engine-matrix/).
+
+### Backend
+
+| ![PostgreSQL](docs/assets/engine-matrix/backend-postgres.svg) | ![HTTP API](docs/assets/engine-matrix/backend-fastapi.svg) | ![Redis & workers](docs/assets/engine-matrix/backend-redis-jobs.svg) |
+|:---:|:---:|:---:|
+| **PostgreSQL + pgvector**<br/>Tenant-scoped data, embeddings, migrations from your models. | **100% Rust HTTP**<br/>REST + OpenAPI, structured logs, cookies, the same process for API and background work. | **Redis + workers**<br/>Cache, rate limits, outbox, scheduled jobs, signed webhooks, live updates. |
+
+### Workplace (React)
+
+| ![Admin shell](docs/assets/engine-matrix/frontend-shell.svg) | ![Views](docs/assets/engine-matrix/frontend-views.svg) | ![Command palette](docs/assets/engine-matrix/frontend-command.svg) |
+|:---:|:---:|:---:|
+| **React + Vite**<br/>Internal workplace, cookie session, white-label chrome. | **Hand-built screens**<br/>List, form, and domain pages you (or your agent) write — not generic field-loop forms. | **Command palette**<br/>`⌘K` wired to engine actions. |
+
+### Portal
+
+| ![External users](docs/assets/engine-matrix/portal-external.svg) | ![Share links](docs/assets/engine-matrix/portal-share.svg) | ![API path](docs/assets/engine-matrix/portal-api.svg) |
+|:---:|:---:|:---:|
+| **Partner-facing access**<br/>Same app, portal scope for external users. | **Share links**<br/>Scoped access for customers or vendors. | **Same-origin API**<br/>Browser talks to `/api` on the same host — no CORS theatre. |
+
+### Built-in AI layer
+
+| ![BYOK](docs/assets/engine-matrix/ai-byok.svg) | ![Tools](docs/assets/engine-matrix/ai-tools.svg) | ![Streaming](docs/assets/engine-matrix/ai-stream.svg) |
+|:---:|:---:|:---:|
+| **Bring your own keys**<br/>Your provider, encrypted credentials, model + budget in admin. | **Tools under the same rules**<br/>Agents call actions with the same permissions and audit as people. | **Chat + retrieval**<br/>Streaming assistant, knowledge, embeddings when you attach a provider. |
+
+---
+
+## Capabilities (proof, not philosophy)
+
+| | |
+|---|---|
+| **Modules as the unit of work** | One folder: models, access, actions, screens. Register it; APIs and audit come with it. |
+| **AI on every module** | Staff agents and chat use the same rules as humans. |
+| **Multi-tenant by default** | Data does not leak across companies. |
+| **Permissions that stick** | Who can see, who can change, who can invoke an action — including AI. |
+| **Audit** | Creates, updates, auth, AI calls — with secrets stripped. |
+| **Events and webhooks** | Reliable outbound delivery when something changes. |
+| **Realtime** | Live lists and notifications without a second product. |
+| **Infra in one command** | Docker Compose: database, cache, engine, workplace, nginx. |
+| **CI gate** | Docs, Rust tests, web tests, live browser against compose. |
+
+---
+
+## Architecture at a glance
+
+```
++----------------------------+
+|  React workplace (Vite)    |
+|  staff + portal scope      |
++-------------+--------------+
+              |  /api  /mcp  /health
+              v
++----------------------------------------------+
+|  nginx (public HTTPS, hybrid PQC TLS)        |
++----------------------+-----------------------+
+                       |
+                       v
++----------------------------------------------+
+|  orbiteusd  (100% Rust)                      |
+|  objects, auth, permissions, audit,          |
+|  actions, agents, knowledge, outbox          |
++----------+------------------+----------------+
+           |                  |
++----------v---------+  +-----v------+
+|  PostgreSQL 16     |  |  Redis     |
+|  + pgvector        |  |  cache,    |
+|                    |  |  pub/sub   |
++--------------------+  +------------+
+```
+
+---
+
+## What ships in the box (summary)
+
+Release notes: [`CHANGELOG.md`](CHANGELOG.md). In one breath:
+
+- **Identity** — cookie sessions, optional SSO, personal access tokens, portal share links.
+- **Data & rules** — your models, tenant isolation, permissions, audit.
+- **AI** — BYOK providers, staff agents, chat, knowledge / embeddings.
+- **Ops** — structured logs, health, backups in the runbook, hybrid TLS at nginx.
+- **Quality gate** — automated tests and live browser checks on compose.
+
 ## Run (Docker)
 
 ```bash
@@ -82,3 +185,59 @@ and `/.well-known` to `orbiteusd` on **8080**.
 | Env | [`docs/16-config-and-env.md`](docs/16-config-and-env.md) |
 | Operations | [`docs/36-operations-runbook.md`](docs/36-operations-runbook.md) |
 | Core workplace | [`docs/43-core-ship-set.md`](docs/43-core-ship-set.md) |
+
+## For engineers (stack & modules)
+
+Binding list: [`docs/pre-prompt.md`](docs/pre-prompt.md). In short: **Rust** (Axum, SeaORM, Tokio), **Vite + React** SPA, **PostgreSQL 16 + pgvector**, **Redis**, **nginx** (hybrid PQC). One binary (`orbiteusd`) for HTTP, MCP, and workers. **No Python runtime.** Screens are **hand-written** feature pages — not generic field-loop forms.
+
+### Module layout
+
+Convention: [`docs/18-module-format.md`](docs/18-module-format.md). Skeleton:
+
+```
+modules/<name>/
+  module.toml
+  model/*.toml
+  security/access.toml
+  actions.toml
+  migrations/
+  seed/
+  docs/spec.md
+```
+
+Workplace screens for that domain live in `orbiteus-web/` (explicit routes). Register the module in the engine; you get REST + OpenAPI, MCP tools, audit, permissions, and jobs against the declared objects. You still write the screens.
+
+### Tests
+
+See **Tests** above and [`docs/30-testing.md`](docs/30-testing.md).
+
+## Documentation map
+
+Numbered specs: [`docs/README.md`](docs/README.md). Decision records: [`docs/adr/`](docs/adr/).
+
+| If you need… | Open |
+|--------------|------|
+| What we are / are not | [`docs/01-positioning.md`](docs/01-positioning.md) |
+| Architecture | [`docs/02-architecture.md`](docs/02-architecture.md) |
+| Stack versions | [`docs/03-stack-and-versions.md`](docs/03-stack-and-versions.md) |
+| Module format | [`docs/18-module-format.md`](docs/18-module-format.md) |
+| API | [`docs/19-api-contract.md`](docs/19-api-contract.md) |
+| Auth / sessions | [`docs/20-auth-sessions.md`](docs/20-auth-sessions.md) |
+| Permissions | [`docs/21-rbac-engine.md`](docs/21-rbac-engine.md) |
+| AI / MCP | [`docs/10-mcp-and-ai.md`](docs/10-mcp-and-ai.md), [`docs/47-ai-surface.md`](docs/47-ai-surface.md) |
+| Testing | [`docs/30-testing.md`](docs/30-testing.md) |
+| Operations | [`docs/36-operations-runbook.md`](docs/36-operations-runbook.md) |
+| Core workplace | [`docs/43-core-ship-set.md`](docs/43-core-ship-set.md) |
+| Licenses | [`docs/42-licenses.md`](docs/42-licenses.md) |
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md). One change ≈ one merge request. Tests and matching `docs/` in the same change.
+
+## Versioning
+
+Semantic versioning. Current line: **v2.0.0**. History: [`CHANGELOG.md`](CHANGELOG.md). Tags on `main`.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). Third-party notices: [`docs/42-licenses.md`](docs/42-licenses.md).
