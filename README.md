@@ -9,7 +9,7 @@
   ---
 
   <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
-  **Orbiteus - Rust + React — Full-Stack AI-Native Development Engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
+  **To jest najszybszy na rynku i najbezpieczniejszy dev engine. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
   ![version](https://img.shields.io/badge/version-v2.0.0-4c6ef5)
   ![license](https://img.shields.io/badge/license-MIT-40c057)
@@ -25,6 +25,8 @@
 </div>
 
 **Contents:** [What it is](#what-it-is) · [What you can build](#what-you-can-build) · [How to use it](#how-to-use-it) · [Screenshots](#screenshots) · [Engine matrix](#engine-matrix) · [Capabilities](#capabilities-proof-not-philosophy) · [Architecture](#architecture-at-a-glance) · [What ships](#what-ships-in-the-box-summary) · [Run](#run-docker) · [Tests](#tests) · [Docs](#docs) · [For engineers](#for-engineers-stack--modules) · [Documentation map](#documentation-map) · [Contributing](#contributing) · [Versioning](#versioning) · [License](#license)
+
+<br /><br />
 
 <p align="center">
   <a href="https://orbiteus.com">
