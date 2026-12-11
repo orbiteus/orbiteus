@@ -5,6 +5,7 @@ title_field  = "name"
 default_sort = "name"
 ai_visible   = true
 portal       = true
+embed_fields = ["name", "city", "follow_up_note"]
 
 [[field]]
 name = "name"

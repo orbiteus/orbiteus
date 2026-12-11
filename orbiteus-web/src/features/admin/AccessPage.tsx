@@ -35,7 +35,7 @@ export function AccessPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No grants."
+        empty={t("ui.emptyGrants")}
         rowKey={(r) => `${r.role}:${r.object}`}
         columns={[
           { key: "role", header: "Role", cell: (r) => <code className="text-xs">{r.role}</code> },

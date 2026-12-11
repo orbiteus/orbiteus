@@ -2,7 +2,7 @@
 
 Procedures for the instance operator. Every command runs inside the
 `orbiteusd` image, e.g.
-`docker compose -f docker-compose.v2.yml run --rm orbiteusd <command>`.
+`docker compose -f docker-compose.yml run --rm orbiteusd <command>`.
 
 ## CLI reference (`orbiteusd`)
 
@@ -20,7 +20,7 @@ Procedures for the instance operator. Every command runs inside the
 | `rotate-secrets` | Re-encrypt all `*_enc` columns with the current `ORB_SECRETS_KEY` |
 | `knowledge reindex [--tenant acme] [--all \| --stale]` | Enqueue re-ingestion |
 | `audit prune [--tenant acme]` | Apply audit retention now (also runs daily) |
-| `import-v1 --from <url> --roles-map roles.toml [--dry-run]` | Import tenants/users/roles from 1.x |
+| `import-v1 --from <url> --roles-map roles.toml [--dry-run]` | Import tenants/users/roles from a previous Orbiteus install |
 
 Tenants are never created through the public API in 2.0.0.
 
@@ -31,12 +31,32 @@ Tenants are never created through the public API in 2.0.0.
    ([40](./40-white-label.md)).
 2. Copy `deploy/v2/env.example` → `.env`, fill all required values
    ([16-config-and-env.md](./16-config-and-env.md)).
-3. `docker compose -f docker-compose.v2.yml up -d db redis`
-4. `docker compose -f docker-compose.v2.yml run --rm orbiteusd migrate`
+3. `docker compose -f docker-compose.yml up -d db redis` (`files-init` chowns `/data/files` to distroless uid 65532 on first `up`)
+4. `docker compose -f docker-compose.yml run --rm orbiteusd migrate`
 5. `… run --rm orbiteusd create-tenant --slug acme --name "ACME"`
 6. `… run --rm orbiteusd create-admin --tenant acme --email admin@acme.com`
-7. `docker compose -f docker-compose.v2.yml up -d`
+7. `docker compose -f docker-compose.yml up -d`
 8. Log in, assign roles, create a PAT, connect an MCP client.
+
+## Rate limits (instance, not per-module)
+
+Defaults are chapter 23 (`3000` user / `30000` tenant / 60 s). Change them in
+`.env` or `.env.host` (written by `scripts/compose-host-env.sh`), then
+`docker compose up -d` so `orbiteusd` restarts. If `:18080` returns **502**
+after a kernel recreate, `docker compose restart nginx` (stale Docker DNS).
+Compose interpolates
+`ORB_RATE_LIMIT_USER` / `_TENANT` / `_IP` / `_LOGIN_*` / `_MCP_USER` /
+`_WINDOW_SECS`.
+
+| Goal | What to set |
+|------|-------------|
+| Quiet office SPA / tighter prod | lower `ORB_RATE_LIMIT_USER` / `_TENANT` (e.g. 600 / 6000) |
+| Load lab / many PAT+MCP | leave defaults (3000 / 30000) |
+| Login brute-force tighter | lower `ORB_RATE_LIMIT_LOGIN_EMAIL` / `_LOGIN_IP` |
+| Disable (dev only) | `ORB_RATE_LIMIT_ENABLED=false` |
+
+Solution authors control `searchable` / filters on **their** objects. They
+do not own these buckets.
 
 ## TLS (production)
 
@@ -75,7 +95,7 @@ There is **no object cache**. Clearing Redis does not “refresh CRM rows”.
 | Revoke a PAT immediately | `DELETE` the token (or deactivate user) | `PatCache.invalidate_user`; 30 s TTL if a replica missed it |
 | Stale SPA lists | wait SSE (2 s debounce) or hard-reload; logout clears TanStack | browser Query + HTTP cache |
 | Stuck hashed JS | rebuild `web` (new content hash) | Vite filenames; `index.html` must be `no-store` (T51.3) |
-| Redis only | **dev:** `redis-cli FLUSHDB` | rate-limit counters + locks. **prod: do not.** Users may burst until windows refill; sync/prune locks drop |
+| Redis only | **dev:** `redis-cli -a "$REDIS_PASSWORD" FLUSHDB` | rate-limit counters + locks. **prod: do not.** In-process login buckets still hold until the window rolls. |
 
 Do **not** `FLUSHALL` in production. Do **not** vacuum Postgres as a cache
 clear.

@@ -8,28 +8,26 @@
   and the System status Persistence tiles in ADR-0033 that listed sqlx as
   the SQLAlchemy replacement.
 - **Does not supersede:** ADR-0025 (engine / operational layer); ADR-0033
-  (no Python); ADR-0035 (CalTraining Vite SPA); model TOML as the object SSOT
+  (no Python); ADR-0035 (Vite SPA); model TOML as the object SSOT
   (ADR-0031).
 
 ## Context
 
-Orbiteus is a **development engine** one layer above web frameworks. 1.x
-did not write a Python web framework or an ORM: it sat on **FastAPI +
-SQLAlchemy 2 + Alembic + asyncpg** and shipped registry, AutoRouter, RBAC,
-audit, MCP, modules. 2.0 must do the same move in Rust, not compete with
-Axum, Loco, Laravel Rust, Diesel, or SeaORM.
+Orbiteus is a **development engine** one layer above web frameworks. It
+does not write a web framework or an ORM: it sits on **Axum + SeaORM +
+sqlx** and ships registry, RBAC, audit, MCP, modules. Do not compete with
+Axum, Diesel, or SeaORM as if we were a web framework.
 
 sqlx-only (ADR-0032) was a performance hedge that forced us to invent
-repository/query/migration machinery SQLAlchemy already gave 1.x. That is
+repository/query/migration machinery an ORM already provides. That is
 the wrong altitude.
 
 ## Decision
 
 1. **HTTP substrate = Axum 0.8 + Tokio** (the FastAPI/Starlette analogue).
-   We do not write a router framework. We do not adopt Loco or Laravel Rust
-   as the app shell — those are **peer frameworks** in the Rails/Laravel
-   category; wrapping them would fight our module TOML, RBAC, MCP, and
-   “engine on top” story.
+   We do not write a router framework. We do not adopt another
+   batteries-included web framework as the app shell — wrapping one would
+   fight our module TOML, RBAC, MCP, and “engine on top” story.
 2. **Persistence substrate = SeaORM 2 (async ORM on sqlx)** — the
    SQLAlchemy analogue: entities, relations, ActiveModel, pagination,
    loaders, transactions. **sqlx remains the driver** (asyncpg analogue)
@@ -44,10 +42,10 @@ the wrong altitude.
    against SeaORM entities and Rust actions, not against a custom query
    DSL we maintain.
 
-## 1.x substrate → 2.0 substrate
+## Substrate map
 
-| 1.x (bought) | 2.0 (bought) | Role |
-|--------------|--------------|------|
+| Bought (prior stack) | Bought (this engine) | Role |
+|----------------------|----------------------|------|
 | FastAPI / Starlette | Axum | HTTP |
 | Uvicorn / Gunicorn | Tokio | serve |
 | SQLAlchemy 2 | **SeaORM 2** | ORM |
@@ -80,11 +78,8 @@ the wrong altitude.
 - **sqlx only** — rejected: we would own ORM-shaped code. Wrong altitude.
 - **Diesel + diesel-async** — rejected: sync core, steeper DSL, worse
   FastAPI-shaped pairing with Axum than SeaORM.
-- **Loco** — rejected: batteries-included **framework** (jobs, auth,
-  generators, app layout). Same category we refuse to compete in; it would
-  collide with our registry/RBAC/MCP.
-- **Laravel Rust** — rejected: new generic full-stack framework (beta),
-  same category, wrong brand for an engine.
+- **Batteries-included Axum app framework** — rejected: same category we
+  refuse to compete in; it would collide with our registry/RBAC/MCP.
 - **Write our own ORM** — rejected by product owner.
 
 ## References

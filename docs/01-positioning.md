@@ -21,7 +21,7 @@ them**. They are not the product identity.
 | Operational layer for people and AI | ERP, accounting, statutory tax |
 | Canonical objects + governed actions | iPaaS-only (pipes without a model) |
 | MCP/API workplace on company data | Chat widget bolted on a warehouse |
-| Optional dedicated screens (CalTraining style) | Generic “enable module → admin CRUD appears” |
+| Optional dedicated screens (Vite SPA style) | Generic “enable module → admin CRUD appears” |
 
 ## Closest market analogues (for orientation, not copy)
 
@@ -43,23 +43,19 @@ unified data, governed actions, and AI (MCP). Every employee can attach
 their assistant or build a personal agent. You own the data and evals;
 you choose where the model runs. Build screens only where you need them.
 
-**Stack headline:** development engine on **Axum + SeaORM + Vite / React** (CalTraining SPA).
+**Stack headline:** development engine on **Axum + SeaORM + Vite / React**.
 **TLS:** hybrid post-quantum key exchange (`X25519MLKEM768`) on public HTTPS.
 **Rust is the public technical claim.** Not a web framework. Not an ORM.
-Not a second Python product on the homepage.
 
-**One product:** Orbiteus. Do not market “Orbiteus Python” vs “Orbiteus
-Rust.” The site and default git `main` (2.0 GA) are the Rust engine.
-Python 1.x remains **in git** (`v1.1.x`) for existing installs, not as a
-twin SKU ([ADR-0038](./adr/0038-one-orbiteus-rust-public.md)).
+**One product:** Orbiteus. The default git `main` is this engine
+([ADR-0038](./adr/0038-one-orbiteus-rust-public.md)).
 
 **White-label:** customers ship **their** named application (logo, title,
 mail, MCP name). Orbiteus remains the engine brand in crates and docs, not
 the chrome of every install ([ADR-0036](./adr/0036-white-label-app-identity.md)).
 
-**How we build 2.0:** new code on bought components (Axum, SeaORM, Vite/shadcn),
-then our engine core. We do not rewrite 1.x Python/Mantine
-([ADR-0037](./adr/0037-greenfield-not-a-port.md)).
+**How we build:** new code on bought components (Axum, SeaORM, Vite/shadcn),
+then our engine core ([ADR-0037](./adr/0037-greenfield-not-a-port.md)).
 
 Do **not** lead with “ERP framework”, “headless ERP”, or “AI OS”.
 

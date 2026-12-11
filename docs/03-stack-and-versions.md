@@ -1,12 +1,12 @@
 # 03 — Stack and versions
 
-**Policy.** UI is the CalTraining SPA **architecture** (Vite, React Router,
+**Policy.** UI is the Vite SPA **architecture** (Vite, React Router,
 Tailwind, shadcn, TanStack Query) at **current production-stable** versions
-([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)). Never pin
-CalTraining's lockfile. Kernel substrate is Axum + SeaORM (ADR-0034).
+([ADR-0035](./adr/0035-vite-spa-not-mantine.md)). Never pin
+a third-party lockfile. Kernel substrate is Axum + SeaORM (ADR-0034).
 No canary, nightly, or beta tags.
 
-**Verified on 2026-11-29** (web/kernel) and **2026-12-04** (SeaORM 2 / CalTraining Vite)
+**Verified on 2026-11-29** (web/kernel) and **2026-12-04** (SeaORM 2 / Vite)
 against crates.io, npm, and the Rust stable
 channel. Use these as the **minimum** versions in `Cargo.toml` and
 `package.json`. At the `v2.0.0-alpha` cut, record the
@@ -38,7 +38,7 @@ Anything not listed here needs an ADR before it is added.
 | `jsonwebtoken` | 12 | JWT HS256 (`rust_crypto`, no AWS-LC). Symmetric; not a PQC KEM |
 | `rustls` | **≥ 0.23.27** | TLS via `reqwest` / `lettre` / sqlx. **aws-lc-rs** provider, `prefer-post-quantum` (hybrid `X25519MLKEM768`). Never rustls `ring` ([45](./45-pqc.md), ADR-0040) |
 | `argon2` | 0.6 | password + recovery code hashing |
-| `bcrypt` | 0.19 | **verify only** legacy 1.x hashes |
+| `bcrypt` | 0.19 | **verify only** imported password hashes |
 | `totp-rs` | 6 | TOTP |
 | `aes-gcm` | 0.11 | secrets at rest |
 | `sha2` / `hmac` | 0.11 / 0.13 | token and file hashes; webhook HMAC-SHA256 |
@@ -68,47 +68,43 @@ Compatibility check at freeze: `rmcp`, `utoipa-axum`, and `axum-extra` must
 resolve to the **same** `axum` major/minor as `orbiteusd`. If they do not,
 pin `axum` to the highest version all three support and record it below.
 
-## Web — CalTraining Vite SPA
+## Web — Vite SPA
 
 Host is **Vite + React Router**, not Next.js
-([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
-CalTraining lockfile versions are **not** used.
+([ADR-0035](./adr/0035-vite-spa-not-mantine.md)).
+Lockfiles of other products are **not** used.
 
-| Package | CalTraining 1.0.173 (do **not** pin) | 2.0 version (lockfile) |
-|---------|--------------------------------------|-------------|
-| `vite` | 5.4 | **7.2.6** |
-| `@vitejs/plugin-react` | 4.3 | **5.1.1** |
-| `react` / `react-dom` | 18.3 | **19.2.1** |
-| `react-router` | `react-router-dom` 6.26 | **7.12.0** (`react-router` package) |
-| `tailwindcss` + `@tailwindcss/vite` | 3.4 | **4.1.17** |
-| `shadcn` (CLI) | — | components copied; Radix packages pinned in `package.json` |
-| Radix (via shadcn) | 1.x | `@radix-ui/react-dialog` **1.1.15** (and sibling pins) |
-| `lucide-react` | 0.451 | **0.562.0** |
-| `@tanstack/react-query` | 5.59 | **5.108.0** |
-| `@tanstack/react-table` | — | **8.21.3** |
-| `@tanstack/react-virtual` | — | not installed (no kanban) |
-| `@dnd-kit/core` / `@dnd-kit/sortable` | — | not installed (no kanban) |
-| `cmdk` | 1.0 (CalTraining) | Command palette in SPA (no extra cmdk pin) |
-| `recharts` | — | **2.15.4** (F10 `orbiteus-chart` fences, [ADR-0041](./adr/0041-recharts-agent-charts.md)) |
-| Node.js | — | active LTS |
-| `react-hook-form` | 7.53 | **7.71.1** |
-| `@hookform/resolvers` | 3.9 | **7.0.0** |
-| `zod` | 3.23 | **4.1.13** |
-| `openapi-fetch` | 0.12 | **0.17.0** |
-| `openapi-typescript` | 7.4 | **7.10.1** |
-| `i18next` / `react-i18next` | 23 / 15 | **27.2.0 / 16.5.3** |
-| `sonner` | 1.5 | **2.0.7** |
-| `typescript` | 5.6 | **5.9.3** |
-| `vitest` | 2.1 | **4.0.15** |
-| `@testing-library/react` | 16.0 | **16.3.0** |
-| `jsdom` | 25 | **27.2.0** |
-| `@playwright/test` | — | **1.57.0** |
-| `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` | 9 / 8 / 5 | **9.39.1 / 8.48.1 / 7.0.1** |
-| `pnpm` | 9.0 | **9.15.9** |
+| Package | Version (lockfile) |
+|---------|--------------------|
+| `vite` | **7.2.6** |
+| `@vitejs/plugin-react` | **5.1.1** |
+| `react` / `react-dom` | **19.2.1** |
+| `react-router` | **7.18.5** |
+| `tailwindcss` + `@tailwindcss/vite` | **4.1.17** |
+| Radix (via shadcn) | `@radix-ui/react-dialog` **1.1.15** (and sibling pins in `package.json`) |
+| `lucide-react` | **0.562.0** |
+| `@tanstack/react-query` | **5.108.0** |
+| `@tanstack/react-table` | **8.21.3** |
+| `recharts` | **2.15.4** ([ADR-0041](./adr/0041-recharts-agent-charts.md)) |
+| `react-hook-form` | **7.71.1** |
+| `@hookform/resolvers` | **7.0.0** |
+| `zod` | **4.6.7** |
+| `openapi-fetch` | **0.17.0** |
+| `openapi-typescript` | **7.10.1** |
+| `i18next` / `react-i18next` | **27.2.0 / 16.5.3** |
+| `sonner` | **2.0.7** |
+| `typescript` | **5.9.3** |
+| `vitest` | **4.0.15** |
+| `@testing-library/react` | **16.3.0** |
+| `jsdom` | **27.2.0** |
+| `@playwright/test` | **1.57.0** |
+| `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` | **9.39.1 / 8.48.1 / 7.0.1** |
+| `pnpm` | **9.15.9** |
+| Node.js | active LTS |
 
 **Not used on 2.0:** Python, FastAPI, Next.js, `@mantine/*`,
 `@tabler/icons-react`, `axios`, JSON views, generic ORM forms.
-`zustand` only if a CalTraining-style auth/nav store is needed (ADR).
+`zustand` only if a hand-written auth/nav store is needed (ADR).
 `workbox`/PWA, SAML, and SCIM are not in v2.0.0. FullCalendar only when a calendar screen is specified.
 
 ## Data and infrastructure
@@ -127,8 +123,8 @@ CalTraining lockfile versions are **not** used.
 MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0; MPL-2.0 only file-level.
 No GPL/AGPL/LGPL. Inventory and “sell as ours” rules:
 [42-licenses.md](./42-licenses.md). Enforce with `cargo deny check licenses`
-and the Node license script. Pin Redis **7.2** or Valkey at T24 unless
-legal accepts RSALv2 on `redis:7`.
+and the Node license script. Redis image is pinned to **7.2-alpine**
+(BSD-3). Do not bump to Redis 7.4+ without a license review ([42](./42-licenses.md)).
 
 ## Locked at freeze
 

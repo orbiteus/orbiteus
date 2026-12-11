@@ -46,10 +46,10 @@ export function ParametersPage() {
       if (!r.ok) throw new Error("save failed");
     },
     onSuccess: () => {
-      toast.success("Parameter saved");
+      toast.success(t("ui.saved"));
       void qc.invalidateQueries({ queryKey: ["admin", "settings"] });
     },
-    onError: () => toast.error("Could not save parameter"),
+    onError: () => toast.error(t("ui.couldNotSave")),
   });
 
   return (
@@ -88,7 +88,7 @@ export function ParametersPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No tenant settings stored yet."
+        empty={t("ui.emptyParameters")}
         rowKey={(r) => r.key}
         columns={[
           {

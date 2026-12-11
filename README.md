@@ -1,61 +1,55 @@
 <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
 **Orbiteus — A Full-Stack Development Framework for AI Agents. Build custom ERP, CRM & Business Tools in days not months. Start with 80% of the job done.**
 
-Rust kernel (`orbiteusd`) + Vite SPA. **One product.** Python 1.x stays in git history of the old tree; this repository is Orbiteus.
+Rust kernel (`orbiteusd`) + Vite SPA. **One product.**
 
 ## Run (Docker)
 
-This is the default. Copy the project, copy env, compose up.
-
 ```bash
 cp .env.example .env
+# Replace JWT / secrets / Redis password before any network other than localhost.
 ./scripts/compose-host-env.sh
 docker compose --env-file .env.host up --build -d
 ```
 
-Open **http://127.0.0.1:18080** (HTTPS **18443**). Nginx is the public listener; do not bind the kernel to host **8080**.
+Open **http://127.0.0.1:18080** (HTTPS **18443**). Log in with
+`ORB_BOOTSTRAP_EMAIL` / `ORB_BOOTSTRAP_PASSWORD` from `.env`.
 
-Host data ports are **55432** (Postgres) and **56379** (Redis) so the stack can sit next to a 1.x instance on 5432/6379. Inside the compose network the services remain `db:5432`, `redis:6379`, and `orbiteusd:8080`.
+Nginx is the public listener. The kernel binds **8080 only inside Compose**.
+Postgres **55432** and Redis **56379** are loopback-only so they do not clash
+with another stack on 5432/6379. LAN bind: `ORB_HTTP_BIND=0.0.0.0`.
 
-`compose-host-env.sh` detects Docker Engine (or host) CPU/RAM, takes 80% of memory, and sizes `mem_limit`, Postgres `shared_buffers`, Redis `maxmemory`, sqlx/SeaORM pools, and Tokio workers. CPU is left un-capped per service so concurrent API traffic is not CFS-throttled.
-
-Day 0: Postgres 16 + pgvector and Redis 7.2. Kernel and web images land in tracker **T24**. Until then:
+`compose-host-env.sh` sizes memory from Docker Engine (80%) and leaves CPU
+uncapped so request traffic is not CFS-throttled.
 
 ```bash
-docker compose ps
-docker compose logs -f db redis
+docker compose --env-file .env.host ps
+docker compose --env-file .env.host logs -f nginx orbiteusd
 ```
 
-Tests against isolated ports:
+## Tests
 
 ```bash
 docker compose -f docker-compose.test.yml up -d
-# or docker-compose.v2.test.yml (same file, layout §14 name)
-```
-
-Rust kernel (T00 workspace):
-
-```bash
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
+pnpm --dir orbiteus-web test
 ```
 
-SPA (`orbiteus-web`, T20): Vite on **5173** proxies `/api`, `/mcp`, `/health`, `/oauth`, and `/.well-known` to `orbiteusd` on **8080**. Run the kernel, then:
+SPA (`orbiteus-web`): Vite **5173** proxies `/api`, `/mcp`, `/health`, `/oauth`,
+and `/.well-known` to `orbiteusd` on **8080**.
 
-```bash
-pnpm --dir orbiteus-web install
-pnpm --dir orbiteus-web dev
-```
+`pnpm --dir orbiteus-web gen:api` regenerates `src/shared/api/schema.ts` from
+`orbiteus-web/openapi.json`. CI fails if that file drifts.
 
-`pnpm --dir orbiteus-web gen:api` regenerates `src/shared/api/schema.ts` from `orbiteus-web/openapi.json` (snapshot of `/api/v2/openapi.json`). CI fails if that file drifts.
-
-## Docs and board
+## Docs
 
 | Start | File |
 |-------|------|
-| Agents | [`docs/pre-prompt.md`](docs/pre-prompt.md) |
-| **Tick work here** | [`docs/44-implementation-tracker.md`](docs/44-implementation-tracker.md) |
-| Task cards | [`docs/32-implementation-plan.md`](docs/32-implementation-plan.md) |
+| Agents / new contributors | [`docs/pre-prompt.md`](docs/pre-prompt.md) |
+| Map | [`docs/README.md`](docs/README.md) |
+| Env | [`docs/16-config-and-env.md`](docs/16-config-and-env.md) |
+| Operations | [`docs/36-operations-runbook.md`](docs/36-operations-runbook.md) |
 | Core workplace | [`docs/43-core-ship-set.md`](docs/43-core-ship-set.md) |
 
-Greenfield: do not port 1.x Python/Mantine source.
+Do not add a Python runtime or generate screens from ORM metadata.

@@ -6,7 +6,7 @@ lists required tests. A PR without them is not done.
 ## Test infrastructure
 
 ```bash
-docker compose -f docker-compose.v2.test.yml up -d   # postgres:5433, redis:6380
+docker compose -f docker-compose.test.yml up -d   # postgres:5433, redis:6380
 export ORB_DATABASE_URL=postgres://orbiteus:orbiteus@localhost:5433/orbiteus_test
 export ORB_REDIS_URL=redis://localhost:6380/0
 ```
@@ -59,7 +59,7 @@ LLM server. `anyhow` is allowed in tests.
 | Operations | `init`, `create-tenant`, `rotate-secrets`, `audit prune` CLI integration tests |
 | White-label | `app.toml` / `ORB_APP_NAME` on OpenAPI title, public `/branding`, MCP `serverInfo.name`; production without identity ⇒ startup error ([40](./40-white-label.md)) |
 | PQC | rustls aws-lc-rs not `ring`; nginx/OpenSSL ≥ 3.5; handshake group `X25519MLKEM768` ([45](./45-pqc.md)) |
-| Parity (1.x) | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files |
+| Parity | acceptance items of T29–T40 ([32](./32-implementation-plan.md)); `make-migration` and `scaffold` use golden files |
 | AI surface (T41) | mock OpenAI-compatible server in `crates/orbiteus-http/tests/t41_agents.rs`; no-credential mock fallback; allowlist deny; `ai.monthly_token_budget`; tool invoke `actor = ai`; `needs_llm` injects provider without the key; `tick_agents` cron in `orbiteusd` tests; Playwright Agent Console + `orbiteus-chart` |
 
 ## Frontend
@@ -86,7 +86,7 @@ pnpm --dir orbiteus-web build
   required — tests create their own rows.
 
   ```bash
-  docker compose -f docker-compose.v2.yml --env-file .env.host up -d
+  docker compose -f docker-compose.yml --env-file .env.host up -d
   pnpm --dir orbiteus-web test:e2e:live
   ```
 
@@ -98,7 +98,7 @@ pnpm --dir orbiteus-web build
 Postgres must be the **test** compose (or CI service), not a random host cluster:
 
 ```bash
-docker compose -f docker-compose.v2.test.yml up -d
+docker compose -f docker-compose.test.yml up -d
 export DATABASE_URL=postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test
 export ORB_DATABASE_URL="$DATABASE_URL"
 cargo test -p orbiteus-store -- --nocapture
@@ -122,7 +122,7 @@ Also still run the workspace gate: `cargo fmt --check`, `clippy -D warnings`, `c
 Postgres + Redis = **test** compose (or CI services):
 
 ```bash
-docker compose -f docker-compose.v2.test.yml up -d
+docker compose -f docker-compose.test.yml up -d
 export DATABASE_URL=postgres://orbiteus:orbiteus@127.0.0.1:5433/orbiteus_test
 export ORB_DATABASE_URL="$DATABASE_URL"
 export ORB_REDIS_URL=redis://127.0.0.1:6380/0
@@ -316,10 +316,14 @@ is copy-paste for teams adding their own modules.
 | Test | File | Must prove |
 |------|------|------------|
 | `idempotency_replay_conflict_and_in_progress` | `orbiteus-http/tests/t12_idempotency.rs` | replay header + same id; different body 409 `idempotency.conflict`; in-progress 409 |
+| `idempotency_parallel_same_key_one_create` | same | four concurrent POSTs, one object id |
 | `unauthenticated_rate_limit_returns_429` | same | 121st unauthenticated request 429 `Retry-After` |
 | `pat_uses_user_bucket_not_ip` | same | 121 PAT requests are not 429 (user 600, not ip 120) |
 | `redis_pubsub_invalidates_other_cache` | `orbiteus-http/tests/t09_admin.rs` | `PUBLISH orb:rbac:invalidate` evicts another `RoleCache` |
-| `redis_error_is_fail_open` | `orbiteus-http/src/auth/ratelimit.rs` | Redis I/O error on a bucket does not become 429 |
+| `redis_error_is_fail_open` | `orbiteus-http/src/auth/ratelimit.rs` | Redis I/O with fail-open does not become 429 |
+| `redis_error_is_fail_closed` | `orbiteus-http/src/auth/ratelimit.rs` | Production fail-closed returns 429 |
+| `ssrf_blocks_metadata_and_file` | `orbiteus-connectors/tests/t16_http_json.rs` | S5.01 metadata / `file://` denied |
+| `header_crlf_rejected` | `orbiteus-connectors/tests/t16_http_json.rs` | S5.02 CR/LF in header names |
 | `nested_sensitive_is_stars` | `orbiteus-http/src/objects/validate.rs` | Nested sensitive fields in audit diffs are `***` |
 | `live_ok_and_request_id_on_404` | `orbiteus-http/tests/t03_http.rs` | `X-Request-Id` on live + 404; 404 is `application/problem+json` |
 | `ready_ok_metrics_and_status_tiles` | same | ready 200; `/metrics`; status tiles rust/axum/vite, never python/nextjs; nginx `skipped` unless `X-Forwarded-*` |
@@ -401,7 +405,7 @@ cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
 | Redis cache tile | `orbiteus-http/tests/t03_http.rs` | status component `cache` is `ok` when Redis PINGs; `degraded` when it does not |
 | SPA asset headers | `deploy/` or Playwright live | `/assets/*.js` `immutable`; `/` or `index.html` `no-store` |
 
-## CI jobs (GitLab `.gitlab-ci.yml`, mirrored in GitHub Actions)
+## CI jobs (`.gitlab-ci.yml`)
 
 | Job | Commands | Blocks merge |
 |-----|----------|--------------|
@@ -412,3 +416,6 @@ cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
 | `web` | lint, typecheck, test, build, `gen:api` drift check | yes |
 | `e2e` | compose up, Playwright | yes on `orbiteus-2.0` and tags |
 | `docs` | `python3 scripts/check_docs.py` | yes |
+
+Load and security **audit** scenarios (not CI): [50-audit-scenarios.md](./50-audit-scenarios.md).
+A green pipeline does not satisfy that file.

@@ -34,7 +34,7 @@ export function RolesPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No roles in the policy set."
+        empty={t("ui.emptyRoles")}
         rowKey={(r) => r.code}
         columns={[
           { key: "code", header: "Code", cell: (r) => <code className="text-xs">{r.code}</code> },

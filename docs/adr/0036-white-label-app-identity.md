@@ -14,10 +14,10 @@
 
 Orbiteus is the **engine and brand**. People who build **on** it must ship
 **their** application (name, logo, favicon, mail from-name, browser title,
-OpenAPI title, MCP server name) the way a Laravel app is `APP_NAME`, not
-“Laravel” in every chrome string.
+OpenAPI title, MCP server name) from instance config, not the engine
+name in every chrome string.
 
-1.x and the current F15 sketch still come up as Orbiteus after install.
+The current F15 sketch still comes up as Orbiteus after install.
 Operators then hunt login, sidebar, emails, and welcome copy by hand. That
 is not a product mode; it is leftover demo branding.
 
@@ -44,7 +44,7 @@ Two layers are required:
    resolved identity. Allowed remaining “Orbiteus” strings: crate names,
    env keys, cookie names, URL paths, SQL prefixes, operator System status
    **component ids**, LICENSE, contributor docs.
-4. **Env overrides file** (Laravel-style): `ORB_APP_NAME`, `ORB_APP_SLUG`,
+4. **Env overrides file:** `ORB_APP_NAME`, `ORB_APP_SLUG`,
    `ORB_SHOW_ENGINE_BADGE`. `VITE_APP_NAME` is **not** the source of truth;
    the SPA uses public `GET /api/v2/branding` (resolved identity + tenant
    overlay).
@@ -60,8 +60,7 @@ Two layers are required:
 - Building on Orbiteus is white-label by construction, not a cleanup sprint.
 - Operators still see engine component names on `/admin/system` (Axum,
   SeaORM, `orbiteusd`). That page is technical, not the product chrome.
-- Renaming cookies, `/api/v2`, or crates is **out of 2.0.0** (Laravel does
-  not rename `laravel_session` for white-label either).
+- Renaming cookies, `/api/v2`, or crates is **out of this release**.
 
 ## Alternatives considered
 
@@ -75,4 +74,4 @@ Two layers are required:
 
 - [40-white-label.md](../40-white-label.md)
 - [39-parity-features-product.md](../39-parity-features-product.md) F15
-- Laravel `APP_NAME` / `config/app.php` (pattern only, not a dependency)
+- [16-config-and-env.md](../16-config-and-env.md)

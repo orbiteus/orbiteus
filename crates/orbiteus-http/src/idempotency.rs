@@ -1,9 +1,12 @@
 //! Idempotency-Key for mutating HTTP (chapter 22).
 
+use std::time::Duration;
+
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use uuid::Uuid;
 
 use crate::auth::extract::AuthUser;
 use crate::error::ApiError;
@@ -41,6 +44,41 @@ impl Stored {
         }
         res
     }
+}
+
+async fn wait_for_winner(
+    state: &AppState,
+    tid: Uuid,
+    uid: Uuid,
+    key: &str,
+    hash: &str,
+) -> Result<Response, ApiError> {
+    for _ in 0..80 {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        let mut tx = state
+            .sqlx
+            .begin()
+            .await
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        let row = orbiteus_store::idempotency::fetch(&mut tx, tid, uid, key)
+            .await
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        tx.commit()
+            .await
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        match row {
+            Some(row) if row.request_hash != hash => return Err(ApiError::IdempotencyConflict),
+            Some(row) if row.response_status.is_none() => continue,
+            Some(row) => {
+                let status = row.response_status.unwrap_or(200) as u16;
+                let body = row.response_body.unwrap_or(Value::Null);
+                let etag = body.get("etag").and_then(Value::as_str).map(str::to_string);
+                return Ok(Stored { status, body, etag }.into_response(true));
+            }
+            None => continue,
+        }
+    }
+    Err(ApiError::IdempotencyInProgress)
 }
 
 fn request_hash(method: &str, path: &str, body: &[u8]) -> String {
@@ -90,13 +128,14 @@ where
             if row.request_hash != hash {
                 return Err(ApiError::IdempotencyConflict);
             }
-            let Some(status) = row.response_status else {
-                return Err(ApiError::IdempotencyInProgress);
-            };
+            if row.response_status.is_none() {
+                return wait_for_winner(state, tid, uid, key, &hash).await;
+            }
+            let status = row.response_status.unwrap_or(200) as u16;
             let body = row.response_body.unwrap_or(Value::Null);
             let etag = body.get("etag").and_then(Value::as_str).map(str::to_string);
             return Ok(Stored {
-                status: status as u16,
+                status,
                 body,
                 etag,
             }
@@ -106,39 +145,12 @@ where
             if let Err(e) =
                 orbiteus_store::idempotency::insert_started(&mut tx, tid, uid, key, &hash).await
             {
-                let race = matches!(
-                    e,
-                    orbiteus_store::StoreError::Sqlx(sqlx::Error::Database(ref d))
-                        if d.code().as_deref() == Some("23505")
-                );
+                let race = matches!(e, orbiteus_store::StoreError::Unique);
                 let _ = tx.rollback().await;
                 if !race {
                     return Err(ApiError::Internal(e.to_string()));
                 }
-                let mut tx2 = state
-                    .sqlx
-                    .begin()
-                    .await
-                    .map_err(|e| ApiError::Internal(e.to_string()))?;
-                let row = orbiteus_store::idempotency::fetch(&mut tx2, tid, uid, key)
-                    .await
-                    .map_err(|e| ApiError::Internal(e.to_string()))?;
-                tx2.commit()
-                    .await
-                    .map_err(|e| ApiError::Internal(e.to_string()))?;
-                return match row {
-                    Some(row) if row.request_hash != hash => Err(ApiError::IdempotencyConflict),
-                    Some(row) if row.response_status.is_none() => {
-                        Err(ApiError::IdempotencyInProgress)
-                    }
-                    Some(row) => {
-                        let status = row.response_status.unwrap_or(200) as u16;
-                        let body = row.response_body.unwrap_or(Value::Null);
-                        let etag = body.get("etag").and_then(Value::as_str).map(str::to_string);
-                        Ok(Stored { status, body, etag }.into_response(true))
-                    }
-                    None => Err(ApiError::IdempotencyInProgress),
-                };
+                return wait_for_winner(state, tid, uid, key, &hash).await;
             }
             tx.commit()
                 .await

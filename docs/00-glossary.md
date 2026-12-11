@@ -9,10 +9,10 @@
 | **Action** | Named, RBAC-gated operation (same for UI button and MCP tool). |
 | **Connector** | Adapter: sync SoR → ontology and/or execute write-back in SoR. |
 | **Kernel (`orbiteusd`)** | Rust process: HTTP, MCP, auth, RBAC, audit, objects, action dispatch. |
-| **Web (`orbiteus-web`)** | CalTraining Vite SPA: React Router + shadcn (ADR-0035). One app; portal is an RBAC scope. No Mantine, no ORM field-loop forms. |
-| **Sidecar / Python worker** | **Removed.** 2.0 has no Python process ([ADR-0033](./adr/0033-system-status-rust-next.md)). |
+| **Web (`orbiteus-web`)** | Vite SPA: React Router + shadcn (ADR-0035). One app; portal is an RBAC scope. Hand-written feature pages, not ORM field-loop forms. |
+| **Extra process** | **Not in product.** Background work is `orbiteusd worker` ([ADR-0033](./adr/0033-system-status-rust-next.md)). |
 | **MCP** | Model Context Protocol — how assistants attach to the company. Interface, not the product name. |
-| **Auto-UI** | 1.x behaviour: module registry mounts menus and generic CRUD screens. **Removed in 2.0.** |
+| **Auto-UI** | Module registry mounting menus and generic CRUD. **Not in this product.** |
 | **Module (2.0)** | Directory package: `module.toml`, `model/*.toml`, SeaORM migrations, `security/access.toml`, `actions.toml`, optional connector mappings and optional Rust action crate. **Does not** auto-register frontend routes. |
 | **Rust-native** | Allowed in public copy only when the **default** compose path has **zero Python** on MCP/REST. |
 | **2.0 freeze** | Day versions in [03-stack-and-versions.md](./03-stack-and-versions.md) are locked to lockfiles. |
@@ -37,8 +37,8 @@
 | **Tenant branding** | Optional per-tenant overlay (F15) on top of instance identity. |
 | **Stitch** | Glue: compose, nginx, cookies, OpenAPI codegen, `app.toml` load. Not a framework. |
 | **Core** | What we write: TOML→API, RBAC, actions, MCP, feature pages ([41](./41-build-methodology.md)). |
-| **Greenfield (2.0)** | New `crates/` + `orbiteus-web/`. 1.x is a behaviour catalogue, not a port source (ADR-0037). |
-| **One product** | Public name is Orbiteus (Rust). 1.x exists in git (`v1.1.x`), not as a marketed twin (ADR-0038). |
+| **Greenfield** | `crates/` + `orbiteus-web/` written on bought substrate (ADR-0037). |
+| **One product** | Public name is Orbiteus. This repository is the engine (ADR-0038). |
 | **PQC** | Post-quantum cryptography. In 2.0.0 this means **hybrid TLS** (ML-KEM + X25519), not PQ signatures ([45](./45-pqc.md), ADR-0040). |
 | **Harvest now, decrypt later** | Record ciphertext today; decrypt when a CRQC exists. Why public TLS must be hybrid at GA. |
 | **`X25519MLKEM768`** | IANA TLS 1.3 hybrid group: X25519 + ML-KEM-768. Preferred key exchange. |

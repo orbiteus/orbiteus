@@ -47,7 +47,7 @@ export function AuditPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No audit rows."
+        empty={t("ui.emptyAudit")}
         rowKey={(r) => r.id}
         columns={[
           { key: "t", header: "When", cell: (r) => formatWhen(r.created_at) },

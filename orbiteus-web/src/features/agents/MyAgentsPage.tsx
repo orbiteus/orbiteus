@@ -62,10 +62,10 @@ export function MyAgentsPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Agent deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["my", "agents"] });
     },
-    onError: () => toast.error("Could not delete agent"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -117,6 +117,7 @@ export function MyAgentsPage() {
 }
 
 export function MyAgentFormPage() {
+  const { t } = useTranslation();
   const { code } = useParams();
   const isNew = !code || code === "new";
   const nav = useNavigate();
@@ -176,11 +177,11 @@ export function MyAgentFormPage() {
       if (!r.ok) throw new Error("patch failed");
     },
     onSuccess: () => {
-      toast.success(isNew ? "Agent created" : "Agent saved");
+      toast.success(isNew ? t("ui.created") : t("ui.saved"));
       void qc.invalidateQueries({ queryKey: ["my", "agents"] });
       nav("/agents");
     },
-    onError: () => toast.error("Could not save agent"),
+    onError: () => toast.error(t("ui.couldNotSave")),
   });
 
   return (

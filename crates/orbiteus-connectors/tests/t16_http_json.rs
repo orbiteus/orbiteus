@@ -146,6 +146,39 @@ async fn pull_paginates_and_call_fills_path() {
 }
 
 #[tokio::test]
+async fn ssrf_blocks_metadata_and_file() {
+    let c = ConnectorRegistry::product()
+        .get("http_json")
+        .expect("type")
+        .clone();
+    let err = c
+        .health(&ctx("http://169.254.169.254".into()))
+        .await
+        .expect_err("metadata");
+    assert!(err.to_string().contains("blocked") || err.to_string().contains("not allowed") || err.to_string().contains("invalid"));
+    let err = c
+        .health(&ctx("file:///etc/passwd".into()))
+        .await
+        .expect_err("file");
+    assert!(!err.to_string().is_empty());
+}
+
+#[tokio::test]
+async fn header_crlf_rejected() {
+    let (addr, _) = bind().await;
+    let mut cctx = ctx(format!("http://{addr}"));
+    cctx.secrets = json!({
+        "auth": { "type": "header", "name": "X-A\r\nX-Injected", "value": "1" }
+    });
+    let c = ConnectorRegistry::product()
+        .get("http_json")
+        .expect("type")
+        .clone();
+    let err = c.health(&cctx).await.expect_err("crlf");
+    assert!(err.to_string().contains("CR/LF"), "{err}");
+}
+
+#[tokio::test]
 async fn rustls_provider_is_aws_lc() {
     orbiteus_connectors::install_crypto();
     let want = rustls::crypto::aws_lc_rs::default_provider();

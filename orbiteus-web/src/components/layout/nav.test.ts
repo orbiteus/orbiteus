@@ -1,7 +1,7 @@
 import { DASHBOARD_ITEM, NAV_HREFS, SYSTEM_NAV, navHrefActive } from "./nav";
 
 describe("SYSTEM nav IA", () => {
-  it("matches 1.x Settings and Technical, keeping the 2.0 AI section", () => {
+  it("matches Settings and Technical, keeping the AI section", () => {
     expect(DASHBOARD_ITEM.href).toBe("/");
     const labels = SYSTEM_NAV.children.map((c) => c.label);
     expect(labels).toEqual(["AI", "Settings", "Technical"]);

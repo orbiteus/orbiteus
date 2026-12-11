@@ -85,7 +85,7 @@ enum Command {
         #[arg(long)]
         demo: bool,
     },
-    /// Import tenants/users/roles from a 1.x database URL.
+    /// Import tenants/users/roles from a previous Orbiteus database URL.
     ImportV1 {
         #[arg(long)]
         from: String,

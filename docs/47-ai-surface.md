@@ -49,7 +49,7 @@ an action, not a canvas.
 Employees' assistants  ──MCP (PAT / OAuth)──▶  /mcp
 Management assistants  ──MCP / REST─────────▶  actions + reads
 Built-in agents        ──kernel LLM loop────▶  same tools, actor=ai
-Humans                 ──CalTraining SPA─────▶  confirm, lists, My agents
+Humans                 ──Vite SPA─────▶  confirm, lists, My agents
 Satellite systems      ──connectors─────────▶  objects (inbound, partners, …)
 ```
 
@@ -59,7 +59,7 @@ no external client, for scheduled jobs, and for demos.
 
 ## Workplace IA (AI group)
 
-Rail labels stay the 1.x tree in [43](./43-core-ship-set.md). **Jobs** of
+Rail labels stay the tree in [43](./43-core-ship-set.md). **Jobs** of
 those four screens:
 
 | Rail label (43) | Route | Job |

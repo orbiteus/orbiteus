@@ -1,8 +1,7 @@
-# 37 — Parity map: 1.x → 2.0
+# 37 — Parity map
 
-Every 1.x capability and where 2.0 implements it ([ADR-0031](./adr/0031-full-parity-with-1x.md)).
-Source of the 1.x side: `backend/orbiteus_core/`, `backend/modules/`,
-`docs/34-inventory-and-status.md`.
+Required capabilities and where this engine implements them
+([ADR-0031](./adr/0031-full-functional-parity.md)).
 
 Legend: **same** = same behaviour, new implementation · **changed** = same
 outcome, different mechanism (reason given) · **added in 38** = specified in
@@ -11,7 +10,7 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 
 ## What the engine builds automatically from a model
 
-| 1.x (Python) | 2.0 (Rust kernel) | Status |
+| Catalogue | Engine | Status |
 |--------------|-------------------|--------|
 | `mapping.py` Table + `metadata.create_all` creates tables | `model/<object>.toml` → `orbiteusd make-migration` writes the SQL | added in 38 (F1) |
 | `domain.py` dataclass + `schemas.py` Pydantic Read/Write | Same TOML; kernel validates types, required, enum, max_length | same |
@@ -34,10 +33,10 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 
 ## Data and engine features
 
-| 1.x | 2.0 | Status |
+| Catalogue | Engine | Status |
 |-----|-----|--------|
 | Aggregate endpoint (`count/sum/avg/min/max`, group_by) | `…/aggregate` + MCP tool, date buckets | added in 38 (F3) |
-| Sequences (`base_sequence`, STUB in 1.x) | `sequence` field option | added in 38 (F4) |
+| Sequences (`base_sequence`, stub) | `sequence` field option | added in 38 (F4) |
 | Attachments on any record + Technical page | `kernel_attachments` + `/admin/attachments` | added in 38 (F8) |
 | Scheduled jobs (`base_cron`, Celery Beat) | `[[schedule]]` in `actions.toml` + `/admin/schedules` | added in 38 (F6) |
 | Webhooks (`base_webhooks`, per-model + per-field filters, HMAC, test) | `kernel_webhooks` + `/admin/webhooks` | added in 38 (F7) |
@@ -49,7 +48,7 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 
 ## Security
 
-| 1.x | 2.0 | Status |
+| Catalogue | Engine | Status |
 |-----|-----|--------|
 | JWT 15 min / 7 days, rotation, `jti` revocation | Same TTLs; opaque refresh with reuse detection | same (stronger) |
 | Public TLS (classical ECDHE) | Hybrid TLS 1.3 `X25519MLKEM768` at nginx + rustls aws-lc-rs | **added** (45, ADR-0040) |
@@ -59,11 +58,11 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 | Rate limits IP / tenant / user | Same + login + MCP buckets | same |
 | Share links + portal (portal-ui) | Share links + portal routes in the SPA | added in 39 (F11) |
 | Audit actors `user / ai / portal / system` | Same four actors | same |
-| — (not in 1.x) | OIDC SSO, PAT, OAuth 2.1 for MCP, ETag | 2.0 addition |
+| — | OIDC SSO, PAT, OAuth 2.1 for MCP, ETag | addition |
 
 ## AI
 
-| 1.x | 2.0 | Status |
+| Catalogue | Engine | Status |
 |-----|-----|--------|
 | BYOK credentials per tenant (Anthropic, OpenAI, Ollama, Gemini) | `kernel_ai_credentials` + `/admin/ai` | added in 39 (F9) |
 | `/api/ai/chat` with tool calling + streaming | Chat = agent runs, streamed over SSE | added in 39 (F10) |
@@ -75,7 +74,7 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 
 ## Operations and UI
 
-| 1.x | 2.0 | Status |
+| Catalogue | Engine | Status |
 |-----|-----|--------|
 | Mail settings page (SMTP, test connection, send test) | `/admin/mail` | added in 39 (F14) |
 | Branding (app name, logo) | Instance `app.toml` (ADR-0036) + tenant overlay `/admin/branding` + public `GET /api/v2/branding` | changed (40) |
@@ -86,8 +85,8 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 | Health, metrics, JSON logs | Same — [29](./29-errors-observability.md) | same |
 | Welcome page | Public `/welcome` route in the SPA | same |
 
-## Not in 1.x, not added
+## Out of scope
 
 Activities/chatter, workflow engine, computed fields, onchange, CSV
-import/export, PDF reports, currency conversion, field-level RBAC — all
-MISSING in 1.x and out of 2.0.0.
+import/export, PDF reports, currency conversion, field-level RBAC are
+out of this release.

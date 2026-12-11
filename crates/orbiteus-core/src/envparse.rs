@@ -49,6 +49,21 @@ pub(crate) fn parse_bool(name: &'static str, s: &str) -> Result<bool, ConfigErro
     }
 }
 
+pub(crate) fn parse_positive_u32(
+    name: &'static str,
+    raw: Option<&str>,
+    default: u32,
+) -> Result<u32, ConfigError> {
+    let n = parse_u32(name, raw, default)?;
+    if n == 0 {
+        return Err(ConfigError::InvalidValue {
+            name,
+            reason: "must be ≥ 1".into(),
+        });
+    }
+    Ok(n)
+}
+
 pub(crate) fn parse_u32(
     name: &'static str,
     raw: Option<&str>,

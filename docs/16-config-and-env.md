@@ -10,18 +10,20 @@ variables abort startup with a clear message.
 |----------|----------|---------|---------|
 | `ORB_ENV` | no | `development` | `development` \| `production` \| `test` |
 | `ORB_BIND` | no | `0.0.0.0:8080` | Kernel listen address **inside** the container / process. Compose nginx is the public listener. |
+| `ORB_HTTP_BIND` | compose | `127.0.0.1` | Host bind for nginx. `0.0.0.0` to expose on the LAN. |
 | `ORB_HTTP_PORT` | compose | `18080` | Host HTTP published by nginx (not 8080) |
 | `ORB_HTTPS_PORT` | compose | `18443` | Host HTTPS published by nginx |
 | `ORB_PUBLIC_URL` | yes | — | External base URL, e.g. `http://localhost:18080` or `https://app.example.com` (cookies, OAuth). Production is **https**; TLS = hybrid ML-KEM at nginx ([45](./45-pqc.md)) |
 | `ORB_APP_TOML` | no | `./app.toml` | Application identity file ([40](./40-white-label.md)) |
-| `ORB_APP_NAME` | prod: if no toml | — | Overrides `app.toml` `name` (Laravel-style `APP_NAME`) |
+| `ORB_APP_NAME` | prod: if no toml | — | Overrides `app.toml` `name` |
 | `ORB_APP_SLUG` | no | from toml | Overrides `app.toml` `slug` |
 | `ORB_SHOW_ENGINE_BADGE` | no | from toml | `true`/`false`; login/welcome “Powered by Orbiteus” |
 | `ORB_DATABASE_URL` | yes | — | `postgres://user:pass@db:5432/orbiteus` |
 | `ORB_DATABASE_MAX_CONNECTIONS` | no | `20` (`32` in `.env.example`; host script sizes this) | sqlx pool size |
 | `ORB_DATABASE_SEA_MAX_CONNECTIONS` | no | `0` = max(4, sqlx/4) | SeaORM pool (CRUD; keep smaller than sqlx) |
 | `TOKIO_WORKER_THREADS` | no | Tokio default = CPU count | Tokio runtime threads; compose sets this from `HOST_NCPU` |
-| `ORB_REDIS_URL` | yes | — | `redis://redis:6379/0` |
+| `ORB_REDIS_URL` | yes | — | `redis://redis:6379/0` (compose: `redis://:${REDIS_PASSWORD}@redis:6379/0`) |
+| `REDIS_PASSWORD` | compose | `change-me-redis-in-dev-16` | Redis `requirepass`. Compose-only; not read by `orbiteusd` except via `ORB_REDIS_URL`. Replace in production. |
 | `ORB_JWT_SECRET` | yes | — | ≥ 32 random bytes, base64 |
 | `ORB_JWT_SECRET_PREVIOUS` | no | empty | Verify-only during rotation ([36](./36-operations-runbook.md)) |
 | `ORB_SECRETS_KEY` | yes | — | Exactly 32 bytes, base64 (AES-256-GCM for connector secrets, TOTP) |
@@ -34,6 +36,15 @@ variables abort startup with a clear message.
 | `ORB_COOKIE_SECURE` | no | `true` if production | `Secure` flag on cookies |
 | `ORB_CORS_ORIGINS` | no | empty | Comma list; empty ⇒ same-origin only |
 | `ORB_RATE_LIMIT_ENABLED` | no | `true` | Redis rate limits |
+| `ORB_RATE_LIMIT_FAIL_OPEN` | no | `true` except production | Redis I/O: skip 429 (`true`) or 429 (`false`). Production default **fail-closed**. |
+| `ORB_RATE_LIMIT_USER` | no | `3000` | Authenticated req / user / window ([23](./23-realtime-cache-ratelimit.md)). Instance operator; not a module setting. |
+| `ORB_RATE_LIMIT_TENANT` | no | `30000` | Authenticated req / tenant / window |
+| `ORB_RATE_LIMIT_IP` | no | `120` | Unauthenticated req / IP / window |
+| `ORB_RATE_LIMIT_LOGIN_EMAIL` | no | `10` | `POST /auth/login` / email / window |
+| `ORB_RATE_LIMIT_LOGIN_IP` | no | `30` | `POST /auth/login` / IP / window |
+| `ORB_RATE_LIMIT_MCP_USER` | no | `120` | `/mcp` tool calls / user / window |
+| `ORB_RATE_LIMIT_WINDOW_SECS` | no | `60` | Counter window for all buckets |
+| `ORB_CONNECTOR_SSRF` | no | `strict` in production, else `loopback` | `http_json` URL policy ([27](./27-connectors.md)) |
 | `ORB_TRUSTED_PROXIES` | no | `127.0.0.1/32,::1/128` | CIDRs whose `X-Forwarded-For` is trusted (add the compose network) |
 | `ORB_SMTP_URL` | no | empty | `smtps://user:pass@smtp.example.com:465`; empty ⇒ mail logged, not sent |
 | `ORB_MAIL_FROM` | if SMTP | — | `Name <noreply@example.com>`; display name defaults to instance `name` |

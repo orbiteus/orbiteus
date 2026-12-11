@@ -46,10 +46,10 @@ export function ConnectorsPage() {
     onSuccess: () => {
       setName("");
       setBaseUrl("");
-      toast.success("Connector created");
+      toast.success(t("ui.created"));
       void qc.invalidateQueries({ queryKey: ["admin", "connectors"] });
     },
-    onError: () => toast.error("Could not create connector"),
+    onError: () => toast.error(t("ui.couldNotCreate")),
   });
   const patch = useMutation({
     mutationFn: async (p: { id: string; enabled: boolean }) => {
@@ -66,8 +66,8 @@ export function ConnectorsPage() {
       const r = await apiFetch(`/api/v2/admin/connectors/${id}/sync`, { method: "POST", body: "{}" });
       if (!r.ok) throw new Error("sync failed");
     },
-    onSuccess: () => toast.success("Sync started"),
-    onError: () => toast.error("Sync failed"),
+    onSuccess: () => toast.success(t("ui.syncStarted")),
+    onError: () => toast.error(t("ui.syncFailed")),
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -75,10 +75,10 @@ export function ConnectorsPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Connector deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["admin", "connectors"] });
     },
-    onError: () => toast.error("Could not delete connector"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -100,7 +100,7 @@ export function ConnectorsPage() {
       </Card>
       <QueryTable
         query={q}
-        empty="No connectors."
+        empty={t("ui.emptyConnectors")}
         rowKey={(r) => r.id}
         columns={[
           { key: "n", header: "Name", cell: (r) => r.name },

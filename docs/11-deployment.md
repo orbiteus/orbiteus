@@ -5,12 +5,12 @@ repo, copy `.env.example` → `.env`, `docker compose up`. Do not document
 “install Postgres/Redis/Node on the host” as the default.
 
 Day 0: compose **db + redis** (tracker **D0**). Host ports **55432**
-(Postgres) and **56379** (Redis); inside the network `db:5432` /
-`redis:6379`. GA: full stack **T24** (`nginx`, `orbiteusd`, worker, web,
-db, redis). Nginx is published on **18080** (HTTP) and **18443** (HTTPS) —
-not **8080**, which collides with too many local tools. The kernel still
+(Postgres) and **56379** (Redis) bind **127.0.0.1** only; inside the network `db:5432` /
+`redis:6379`. Full stack: `nginx`, `orbiteusd`, web, db, redis. Nginx is published on **127.0.0.1:18080** (HTTP) and **18443** (HTTPS) —
+not **8080**, which collides with too many local tools. Set `ORB_HTTP_BIND=0.0.0.0`
+to listen on the LAN. The kernel still
 binds **8080 only inside the compose network**. Redis image **7.2-alpine**
-([42](./42-licenses.md)).
+([42](./42-licenses.md)). Redis `requirepass` via `REDIS_PASSWORD`.
 
 Size the stack with `./scripts/compose-host-env.sh`. The script asks **Docker
 Engine** for CPU and memory (`docker info`) so Docker Desktop’s VM budget is
@@ -37,7 +37,7 @@ flowchart TB
   KD --> RD
 ```
 
-File: `docker-compose.v2.yml`. Services: `nginx` (serves `orbiteus-web`
+File: `docker-compose.yml`. Services: `nginx` (serves `orbiteus-web`
 Vite `dist/` + reverse proxy), `orbiteusd`, `orbiteusd worker`,
 `db`, `redis`. **No Python.**
 
@@ -91,12 +91,9 @@ location = /mcp {
 `/metrics` is **not** proxied publicly; scrape `orbiteusd:8080/metrics`
 on the internal network.
 
-## Demo / GitHub
+## Demo
 
-1.x demo stays on tags `v1.1.x` of the old tree. This repository’s demo uses
-`docker compose` from tag `v2.0.0-rc.1` or later. Publish to GitHub via
-`scripts/publish_github.sh` **after** the GitLab tag exists
-(`ORBITEUS_GITHUB_REMOTE`, `ORBITEUS_GITHUB_REPO`).
+`docker compose --env-file .env.host up --build -d` from this repository.
 
 ## Health
 

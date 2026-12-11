@@ -29,13 +29,13 @@ assistant.
 - Public TLS: hybrid post-quantum key exchange **`X25519MLKEM768`**
   ([45](./45-pqc.md), ADR-0040). Classical groups as fallback only.
 - Response headers from nginx: `Strict-Transport-Security`,
-  `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
-  `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'`.
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `X-Frame-Options: DENY`.
 
 ## Cookies, not localStorage
 
-1.x ADR-0017 stays: the SPA is first-party behind nginx.
-`localStorage` JWT is rejected on the 2.0 line.
+The SPA is first-party behind nginx. Access and refresh tokens are
+**httpOnly cookies**. `localStorage` JWT is rejected.
 
 ## Threat model
 

@@ -1,15 +1,12 @@
-# 43 — Core ship set (match 1.x workplace)
+# 43 — Core ship set (workplace)
 
-**Binding:** [ADR-0039](./adr/0039-core-ship-set-matches-1x.md).
+**Binding:** [ADR-0039](./adr/0039-core-ship-set.md).
 
-Visual SSOT: 1.x **Dashboard** (Companies / Users / Modules tiles, AI
-assistant strip, Quick links) and **Module catalog** (Base, locales,
-Authentication). Sidebar under **SYSTEM**: **AI**, **Settings**,
-**Technical** — labels as in 1.x.
-
-Rust GA must open to **that workplace** (CalTraining pages, not JSON
-views). Extra 2.0 surfaces (knowledge, PAT, connectors, branding, …)
-may be added; they do not replace this tree.
+GA opens on this workplace (feature pages, not JSON views): **Dashboard**
+(Companies / Users / Modules tiles, assistant strip, Quick links),
+**Module catalog** (Base, locales, Authentication), sidebar **SYSTEM** →
+**AI**, **Settings**, **Technical**. Extra surfaces (knowledge, PAT,
+connectors, branding) may be added; they do not replace this tree.
 
 ## Sidebar (copy this information architecture)
 
@@ -47,33 +44,33 @@ SYSTEM
     Knowledge                     →  /knowledge
 ```
 
-Also shipped (1.x, not in the rail): `/login`, `/welcome`,
+Also shipped (not in the rail): `/login`, `/welcome`,
 `/forgot-password`, `/reset/:token`, ⌘K.
 
-Dashboard (`/`): tiles **Companies**, **Users**, **Modules** (same three
-as 1.x); AI assistant empty state; Quick links to those three.
-Companies tile → `/admin/companies` (`base.company`).
+Dashboard (`/`): tiles **Companies**, **Users**, **Modules**; assistant
+empty state; Quick links to those three. Companies tile →
+`/admin/companies` (`base.company`).
 
 ## Modules (catalog cards)
 
-Same three **core / auto-install** cards as 1.x. Core cannot be disabled.
+Three **core / always-on** cards. Core cannot be disabled.
 
-| 1.x card | 2.0 | What it is |
-|----------|-----|------------|
-| **Base** `base` v1.x — 10 models: `base.company`, `base.user`, `base.role`, `base.registry-model`, `base.model-access`, `base.record-rule`, `base.config-param`, `base.ui-translation`, `base.agent`, `base.agent-run` | `modules/base` **plus** kernel tables for the engine objects (users, roles, rules, parameters, agents, …). Catalog still shows **Base** as the core module. Companies stay `base.company`. | Always on |
+| Card | What it is |
+|------|------------|
+| **Base** — `base.company` plus kernel objects (users, roles, rules, parameters, agents, …). Catalog shows **Base**. | Always on |
 | **locales** — localization, auto-install | Not a TOML module. SPA catalogs **en, pl, de, fr**. Catalog may show a **Locales** row (read-only, always on) so the page still has three core cards. | Always on |
 | **Authentication** `auth` — core, depends on base | Kernel `orbiteus-auth`. Catalog card **Authentication** (read-only, always on). | Always on |
 
 `base.partner` (F21) is **allowed** as an extra object; it is **not** on
-the 1.x dashboard and is not required to match this screenshot.
+the dashboard screenshot and is not required.
 
 `modules/knowledge` may appear after the three core catalog cards
 (always-on 2.0). There is **no inbound module** in the product tree.
 
-## Screen jobs (1.x → page)
+## Screen jobs
 
-| 1.x | 2.0 page |
-|-----|----------|
+| Job | Page |
+|-----|------|
 | Dashboard tiles + quick links | `/` |
 | Companies | `/admin/companies` list + form |
 | Users (`/base/user`) | `/admin/users` |

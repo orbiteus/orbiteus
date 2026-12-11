@@ -151,6 +151,44 @@ async fn base_module_loads() {
 }
 
 #[tokio::test]
+async fn base_company_embed_fields_and_weekday_schedule() {
+    let st = state().await;
+    let (_, model) = st.registry.object("base", "company").expect("company");
+    assert!(
+        model.embed_fields.contains(&"name".to_string()),
+        "{:?}",
+        model.embed_fields
+    );
+    assert!(model.embed_fields.contains(&"follow_up_note".to_string()));
+    let sched = &st.registry.modules["base"].actions.schedule;
+    assert!(
+        sched.iter().any(|s| s.get("id").and_then(|v| v.as_str())
+            == Some("base.weekday_company_scan")),
+        "{sched:?}"
+    );
+    assert!(
+        sched.iter().any(|s| s.get("action").and_then(|v| v.as_str())
+            == Some("base.search_companies")),
+        "{sched:?}"
+    );
+}
+
+#[tokio::test]
+async fn base_company_searchable_has_trgm_index() {
+    let st = state().await;
+    let names: Vec<String> = sqlx::query_scalar(
+        "SELECT indexname FROM pg_indexes WHERE tablename = 'm_base_company' AND indexname LIKE '%trgm%'",
+    )
+    .fetch_all(&st.sqlx)
+    .await
+    .expect("idx");
+    assert!(
+        names.iter().any(|n| n.contains("name")),
+        "{names:?}"
+    );
+}
+
+#[tokio::test]
 async fn aggregate_requires_auth() {
     let app = router(state().await);
     let res = app

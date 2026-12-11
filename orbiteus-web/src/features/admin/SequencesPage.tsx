@@ -17,12 +17,10 @@ export function SequencesPage() {
   return (
     <div>
       <PageHeader title={t("nav.sequences")} description={t("pages.sequencesBody")} />
-      <CatalogNote>
-        Counters increment when documents are created. They appear after the first numbered record.
-      </CatalogNote>
+      <CatalogNote>{t("ui.seqNote")}</CatalogNote>
       <QueryTable
         query={q}
-        empty="No sequence counters yet."
+        empty={t("ui.emptySequences")}
         rowKey={(r) => `${r.object}:${r.field}:${r.period_key}`}
         columns={[
           { key: "o", header: "Object", cell: (r) => <code className="text-xs">{r.object}</code> },

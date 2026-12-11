@@ -10,7 +10,7 @@ C4Context
     System(assistant, "AI assistant", "Claude, ChatGPT, or any MCP client")
     System_Boundary(orb, "Orbiteus 2.0") {
         System(kernel, "orbiteusd", "Rust — API, MCP, RBAC, queues, AI")
-        System(web, "orbiteus-web", "Vite SPA CalTraining — explicit routes")
+        System(web, "orbiteus-web", "Vite SPA — explicit routes")
     }
     System_Ext(erp, "ERP / WMS / CRM", "Systems of record")
     SystemDb_Ext(pg, "PostgreSQL 16 + pgvector")
@@ -87,15 +87,15 @@ flowchart LR
   OB --> KN
 ```
 
-## What 2.0 deliberately drops from 1.x architecture
+## What this product does not include
 
-- FastAPI / Gunicorn as the public API (ADR-0011 superseded **on the 2.0 line**).
+- FastAPI / Gunicorn as the public API.
 - Mantine, Next.js as UI host, JSON views / ORM field-loop forms (ADR-0035).
 - Module registry **pushing menus and generic CRUD into the SPA**.
-- Python anywhere in 2.0 (ADR-0033).
-- Homegrown ORM; SeaORM is the bought substrate (ADR-0034).
+- A Python runtime in the default compose path (ADR-0033).
+- A homegrown ORM; SeaORM is the bought substrate (ADR-0034).
 
-Celery is replaced by **`orbiteusd worker`** draining the kernel outbox.
+Background work is **`orbiteusd worker`** draining the kernel outbox.
 
 ## Repository layout (target)
 
@@ -105,9 +105,8 @@ crates/                # Rust workspace — 10 crates, see 14-repository-layout.
   orbiteus-rbac/ orbiteus-connectors/ orbiteus-actions/ orbiteus-mcp/
   orbiteus-http/ orbiteusd/
 modules/               # product boundary (see 07-modules.md, 18-module-format.md)
-orbiteus-web/          # CalTraining Vite SPA (workplace + portal)
-docs/2.0/
+orbiteus-web/          # Vite SPA (workplace + portal)
+docs/
 ```
 
-1.x `backend/` and `admin-ui/` remain until migration cut-over
-([12-migration-from-1x.md](./12-migration-from-1x.md)).
+Legacy tenant import (optional): [12-optional-data-import.md](./12-optional-data-import.md).

@@ -38,10 +38,10 @@ export function TokensPage() {
     onSuccess: (data) => {
       setOnce(data?.token ?? null);
       setOpen(false);
-      toast.success("Token created");
+      toast.success(t("ui.created"));
       void qc.invalidateQueries({ queryKey: ["auth", "tokens"] });
     },
-    onError: () => toast.error("Could not create token"),
+    onError: () => toast.error(t("ui.couldNotCreate")),
   });
   const revoke = useMutation({
     mutationFn: async (id: string) => {
@@ -51,7 +51,7 @@ export function TokensPage() {
       if (error) throw toProblem(error);
     },
     onSuccess: () => {
-      toast.success("Token revoked");
+      toast.success(t("ui.tokenRevoked"));
       void qc.invalidateQueries({ queryKey: ["auth", "tokens"] });
     },
   });

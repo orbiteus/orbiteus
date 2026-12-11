@@ -11,13 +11,13 @@ orbiteus/
   modules/                   # product modules (TOML + SeaORM + optional Rust actions)
     base/                    # core module: companies, partners (38 F21)
     knowledge/               # core module shipped with the kernel (35-knowledge-layer.md)
-  orbiteus-web/              # CalTraining Vite SPA (workplace + portal)
+  orbiteus-web/              # Vite SPA (workplace + portal)
     public/branding/         # logo.svg, mark.svg, favicon.ico (instance)
   deploy/v2/                 # nginx config, compose overrides
-  docker-compose.v2.yml      # orbiteusd, web, db, redis
-  docker-compose.v2.test.yml # Postgres + Redis for tests
+  docker-compose.yml      # orbiteusd, web, db, redis
+  docker-compose.test.yml # Postgres + Redis for tests
   docs/2.0/
-  backend/ admin-ui/ portal-ui/   # 1.x — do not port; cut-over + T25 data only (41, 12)
+  # No other product trees in this repository. Optional import: chapter 12.
 ```
 
 ## Rust workspace

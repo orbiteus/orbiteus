@@ -120,11 +120,11 @@ export function UserFormPage() {
       if (!r.ok) throw new Error(await r.text());
     },
     onSuccess: () => {
-      toast.success("User created");
+      toast.success(t("ui.created"));
       void qc.invalidateQueries({ queryKey: ["kernel", "user"] });
       nav("/admin/users");
     },
-    onError: () => toast.error("Could not create user"),
+    onError: () => toast.error(t("ui.couldNotCreate")),
   });
 
   if (isNew) {

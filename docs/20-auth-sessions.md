@@ -68,14 +68,16 @@ this check. `POST /auth/login` is exempt (no session yet).
 `POST /api/v2/auth/login`
 
 ```json
-{ "email": "anna@example.com", "password": "…", "totp_code": "123456" }
+{ "email": "anna@example.com", "password": "…", "totp_code": "123456", "tenant": "acme" }
 ```
 
 Steps:
 
 1. Rate limit: 10/min per email and 30/min per IP ⇒ `429`.
 2. Load user by `lower(email)`; if missing, still run a dummy argon2 verify
-   (timing) and return `401 auth.invalid_credentials`.
+   (timing) and return `401 auth.invalid_credentials`. Optional `tenant`
+   (slug) must match the user’s tenant or the same 401 is returned (no
+   enumeration). Email is globally unique (`kernel_users_email_uq`).
 3. Verify password: `$argon2id$` ⇒ argon2; `$2b$`/`$2a$` ⇒ bcrypt, then
    rehash to argon2id and update the row.
 4. If `totp_enabled` and no `totp_code` ⇒ `200 {"requires_totp": true}`,
@@ -109,7 +111,9 @@ Failures audit `operation = "auth.login_failed"`, `outcome = "denied"`.
 ## Logout
 
 `POST /api/v2/auth/logout` — revoke current session family, clear cookies,
-`204`. PAT/Bearer callers get `204` with no effect.
+`204`. Cookie `orb_at` JWT `sid` is checked on every request against a
+**non-revoked** `kernel_sessions` row, so logout is immediate (not only
+access TTL). PAT/Bearer callers without `sid` get `204` with no effect.
 
 ## TOTP
 

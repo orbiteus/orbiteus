@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -28,6 +29,7 @@ type Row = {
 const EVENTS = ["record.created", "record.updated", "record.deleted"];
 
 export function WebhooksPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const nav = useNavigate();
   const q = useQuery({
@@ -56,8 +58,8 @@ export function WebhooksPage() {
       const r = await apiFetch(`/api/v2/admin/webhooks/${id}/test`, { method: "POST", body: "{}" });
       if (!r.ok) throw new Error("test failed");
     },
-    onSuccess: () => toast.success("Test delivery sent"),
-    onError: () => toast.error("Test delivery failed"),
+    onSuccess: () => toast.success(t("ui.testDeliverySent")),
+    onError: () => toast.error(t("ui.testDeliveryFailed")),
   });
 
   const remove = useMutation({
@@ -66,10 +68,10 @@ export function WebhooksPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Webhook deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["admin", "webhooks"] });
     },
-    onError: () => toast.error("Could not delete webhook"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -91,7 +93,7 @@ export function WebhooksPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No webhook subscribers."
+        empty={t("ui.emptyWebhooks")}
         rowKey={(r) => r.id}
         onRowClick={(r) => nav(`/admin/webhooks/${r.id}`)}
         columns={[
@@ -125,6 +127,7 @@ export function WebhooksPage() {
 }
 
 export function WebhookFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const isNew = !id || id === "new";
   const nav = useNavigate();
@@ -169,11 +172,11 @@ export function WebhookFormPage() {
     },
     onSuccess: (data) => {
       if (data.secret) setSecret(data.secret);
-      toast.success(isNew ? "Webhook created" : "Webhook saved");
+      toast.success(isNew ? t("ui.created") : t("ui.saved"));
       void qc.invalidateQueries({ queryKey: ["admin", "webhooks"] });
       if (!data.secret) nav("/admin/webhooks");
     },
-    onError: () => toast.error("Could not save webhook"),
+    onError: () => toast.error(t("ui.couldNotSave")),
   });
 
   const remove = useMutation({
@@ -182,7 +185,7 @@ export function WebhookFormPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Webhook deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["admin", "webhooks"] });
       nav("/admin/webhooks");
     },

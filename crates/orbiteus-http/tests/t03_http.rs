@@ -278,6 +278,16 @@ fn edge_nginx_resolves_kernel_via_docker_dns() {
     );
 }
 
+#[test]
+fn edge_nginx_offers_hybrid_mlkem() {
+    let conf = include_str!("../../../deploy/nginx.conf");
+    assert!(
+        conf.contains("X25519MLKEM768"),
+        "public TLS must offer hybrid ML-KEM"
+    );
+    assert!(conf.contains("ssl_protocols TLSv1.3") || conf.contains("TLSv1.3"), "{conf}");
+}
+
 #[tokio::test]
 async fn not_ready_body_names_redis() {
     let res = ApiError::NotReady {

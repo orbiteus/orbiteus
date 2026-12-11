@@ -80,14 +80,16 @@ async fn enforce(
         return Ok(());
     }
     if let Some((uid, tid, mcp)) = peek_ids(state, path, headers).await {
-        hit(state, "user", &uid, 600, 60).await?;
-        hit(state, "tenant", &tid, 6000, 60).await?;
+        let rl = &state.cfg.rate_limits;
+        hit(state, "user", &uid, rl.user, rl.window_secs).await?;
+        hit(state, "tenant", &tid, rl.tenant, rl.window_secs).await?;
         if mcp {
-            hit(state, "mcp_user", &uid, 120, 60).await?;
+            hit(state, "mcp_user", &uid, rl.mcp_user, rl.window_secs).await?;
         }
         return Ok(());
     }
-    hit(state, "ip", ip, 120, 60).await
+    let rl = &state.cfg.rate_limits;
+    hit(state, "ip", ip, rl.ip, rl.window_secs).await
 }
 
 async fn peek_ids(

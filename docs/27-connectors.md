@@ -97,6 +97,18 @@ Secrets:
 `auth.type` ∈ `bearer`, `basic` (`username`, `password`), `header`
 (`name`, `value`). Path placeholders `{x}` are filled from `input.x`; the
 remaining input is the JSON body (POST/PUT/PATCH) or query string (GET).
+Header names/values and auth secrets must not contain CR/LF.
+
+### SSRF (S5.01)
+
+`http_json` resolves `base_url` + relative `path` **before** `reqwest`.
+Absolute paths (`http://…`, `//host`) are rejected. Allowed schemes:
+`https` always; `http` only in `loopback` mode (tests / local mocks).
+Blocked: `file`, `gopher`, link-local `169.254.0.0/16`, RFC1918,
+multicast, `.internal` / `metadata` hostnames. Production
+(`ORB_ENV=production` or `ORB_CONNECTOR_SSRF=strict`) also requires
+`https` and denies loopback. `loopback` mode still allows `127.0.0.1`
+for compose mocks.
 
 ## Sync
 

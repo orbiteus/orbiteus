@@ -325,7 +325,9 @@ async fn deliver_schedule(
         .get("action")
         .and_then(Value::as_str)
         .ok_or_else(|| "schedule.run missing action".to_string())?;
-    let input = row.payload.get("input").cloned().unwrap_or(json!({}));
+    let input = crate::schedules::expand_schedule_vars(
+        row.payload.get("input").cloned().unwrap_or(json!({})),
+    );
     let principal = orbiteus_core::Principal {
         user_id: Uuid::nil(),
         tenant_id: row.tenant_id,

@@ -1,4 +1,4 @@
-# Kernel binary + kernel SQL. T24 adds the SPA image.
+# Kernel binary + kernel SQL. SPA image is separate.
 FROM rust:bookworm AS build
 WORKDIR /src
 COPY . .

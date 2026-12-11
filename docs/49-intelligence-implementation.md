@@ -152,7 +152,7 @@ parsed in `orbiteus-modules` like `ai_visible` ([18](./18-module-format.md)).
 
 ## 5. Views (SPA) that must exist
 
-CalTraining: **list page + `/new` + `/:id` form pages**. Delete = confirm
+Vite SPA: **list page + `/new` + `/:id` form pages**. Delete = confirm
 dialog only. No canvas. No field-loop from TOML. i18n en/pl. Routes in
 `App.tsx`. SSE already in `AppShell`.
 

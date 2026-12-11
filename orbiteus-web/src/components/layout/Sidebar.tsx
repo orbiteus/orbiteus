@@ -15,7 +15,7 @@ import {
 import { useBranding } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 
-/** Nested list: ~28px offset, same as 1.x `childrenOffset={28}`. */
+/** Nested list: ~28px offset. */
 export const NAV_CHILD_LIST = "ml-4 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2.5";
 
 function Leaf({

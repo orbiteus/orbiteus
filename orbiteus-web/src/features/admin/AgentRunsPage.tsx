@@ -39,10 +39,10 @@ export function AgentRunsPage() {
       if (!r.ok) throw new Error("cancel failed");
     },
     onSuccess: () => {
-      toast.success("Run cancelled");
+      toast.success(t("ui.runCancelled"));
       void qc.invalidateQueries({ queryKey: ["agent-runs"] });
     },
-    onError: () => toast.error("Could not cancel run"),
+    onError: () => toast.error(t("ui.couldNotCancel")),
   });
   const markEval = useMutation({
     mutationFn: async (id: string) => {
@@ -50,10 +50,10 @@ export function AgentRunsPage() {
       if (!r.ok) throw new Error("eval-draft failed");
     },
     onSuccess: () => {
-      toast.success("Marked as eval draft");
+      toast.success(t("ui.markedEvalDraft"));
       void qc.invalidateQueries({ queryKey: ["admin", "evals"] });
     },
-    onError: () => toast.error("Could not mark as eval"),
+    onError: () => toast.error(t("ui.couldNotMarkEval")),
   });
   return (
     <div>
@@ -63,7 +63,7 @@ export function AgentRunsPage() {
       />
       <QueryTable
         query={q}
-        empty="No runs yet."
+        empty={t("ui.emptyRuns")}
         rowKey={(r) => r.id}
         columns={[
           {

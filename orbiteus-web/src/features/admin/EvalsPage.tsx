@@ -72,7 +72,7 @@ export function EvalFormPage() {
       void qc.invalidateQueries({ queryKey: ["admin", "evals"] });
       nav(`/admin/evals/${row.id}`);
     },
-    onError: () => toast.error("Could not create suite"),
+    onError: () => toast.error(t("ui.couldNotCreate")),
   });
   return (
     <RecordFormShell title={t("pages.newEval")} backHref="/admin/evals">
@@ -144,10 +144,10 @@ export function EvalDetailPage() {
       return r.json();
     },
     onSuccess: () => {
-      toast.success("Suite scored");
+      toast.success(t("ui.suiteScored"));
       void qc.invalidateQueries({ queryKey: ["admin", "evals", id] });
     },
-    onError: () => toast.error("Could not run suite"),
+    onError: () => toast.error(t("ui.couldNotRun")),
   });
   return (
     <div className="space-y-6">
@@ -163,7 +163,7 @@ export function EvalDetailPage() {
       </Button>
       <QueryTable
         query={cases}
-        empty="No cases."
+        empty={t("ui.emptyCases")}
         rowKey={(r) => r.id}
         columns={[
           { key: "p", header: "Prompt", cell: (r) => r.prompt },

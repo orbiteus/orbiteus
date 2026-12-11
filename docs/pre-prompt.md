@@ -27,15 +27,15 @@ and a CRUD screen appears" behaviour. Do not add a node/DAG workflow editor.
 | Directory | Language | Role |
 |-----------|----------|------|
 | `crates/` | Rust (stable 1.100+) | `orbiteusd` — API, MCP, queues, scheduler, LLM loop. Substrate: **Axum + SeaORM** (ADR-0034). Do not invent a web framework or ORM. |
-| `orbiteus-web/` | TypeScript | Vite SPA like CalTraining: React Router, shadcn, hand-written feature pages |
+| `orbiteus-web/` | TypeScript | Vite SPA: React Router, shadcn, hand-written feature pages |
 
 Shared product code lives in `modules/<name>/` (TOML + optional Rust action
-crate). **No Python runtime, no `runtime = "python"`, no sidecar**
+crate). **No Python runtime, no `runtime = "python"`, no extra Python process**
 ([ADR-0033](./adr/0033-system-status-rust-next.md)).
 
 ## 3. Read order for implementation
 
-1. [41-build-methodology.md](./41-build-methodology.md) — greenfield, not a 1.x port
+1. [41-build-methodology.md](./41-build-methodology.md) — greenfield; assemble substrate, stitch, write core
 2. [13-implementation-defaults.md](./13-implementation-defaults.md) — decisions
 3. [14-repository-layout.md](./14-repository-layout.md) — where files go
 4. [15-coding-rules.md](./15-coding-rules.md) — how code must look
@@ -57,8 +57,8 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
    input into SQL. Values are always bind parameters.
 6. **No auto-UI and no ORM forms.** The SPA never reads module manifests
    to build menus. Never render inputs by looping SeaORM / TOML fields.
-   A requested view is a CalTraining-style feature page
-   ([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
+   A requested view is a hand-written feature page
+   ([ADR-0035](./adr/0035-vite-spa-not-mantine.md)).
 7. **No `unwrap()` / `expect()` / `panic!`** outside tests and `main` startup.
 8. **No new dependency** outside [03-stack-and-versions.md](./03-stack-and-versions.md)
    without an ADR.
@@ -71,14 +71,14 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
     title, MCP server name) reads instance identity
     ([40-white-label.md](./40-white-label.md)). Do not hardcode `Orbiteus`
     there. Crate names, `ORB_*`, cookies, `/api/v2` stay engine-named.
-14. **Greenfield.** Do not transpile `backend/` or `admin-ui/`. Assemble the
-    substrate, stitch, write core ([ADR-0037](./adr/0037-greenfield-not-a-port.md)).
-    1.x is a behaviour catalogue, not a source tree.
-15. **One product.** Public Orbiteus is the Rust engine
+14. **Greenfield.** Assemble the substrate, stitch, write core
+    ([ADR-0037](./adr/0037-greenfield-not-a-port.md)). Do not transpile other
+    trees into `crates/` or `orbiteus-web/`.
+15. **One product.** Public Orbiteus is this engine
     ([ADR-0038](./adr/0038-one-orbiteus-rust-public.md)). Do not name a second
-    “Orbiteus Python” SKU. 1.x lives in git tags.
-16. **Core workplace.** v2.0.0 ships the 1.x core IA and modules
-    ([43-core-ship-set.md](./43-core-ship-set.md), ADR-0039). Do not ship a
+    language SKU.
+16. **Core workplace.** v2.0.0 ships the workplace in
+    [43-core-ship-set.md](./43-core-ship-set.md) (ADR-0039). Do not ship a
     hollow kernel.
 17. **Post-quantum TLS.** Production public HTTPS prefers hybrid
     **`X25519MLKEM768`** (ADR-0040, [45-pqc.md](./45-pqc.md)). rustls
@@ -88,12 +88,12 @@ crate). **No Python runtime, no `runtime = "python"`, no sidecar**
 ## 5. Forbidden on 2.0
 
 Python / CPython / PyO3 / FastAPI / Celery / Gunicorn / SQLAlchemy / Alembic /
-Pydantic as runtime, Loco or Laravel Rust as the app shell, a homegrown ORM,
+Pydantic as runtime, a third-party app shell, a homegrown ORM,
 Next.js as the 2.0 UI host, Mantine, Tabler icons, axios, YAML module files,
 JSON views, catch-all `[module]/[model]` routes, generic field-loop forms,
 `localStorage` tokens, nightly Rust, `sqlx::query!` macros against dynamic
 `m_*` tables (use SeaORM entities or quoted identifiers from the registry),
-mechanical ports of 1.x Python or Mantine into `crates/` or `orbiteus-web/`,
+mechanical ports of other codebases into `crates/` or `orbiteus-web/`,
 homegrown PQC, liboqs in `orbiteusd`, rustls `ring` provider, engine-issued
 RSA/ECDSA JWTs.
 

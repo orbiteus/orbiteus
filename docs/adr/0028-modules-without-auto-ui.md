@@ -10,9 +10,9 @@
 
 ## Context
 
-1.x `ModuleRegistry` seeds menus and generic CRUD from JSON views. That
-is unused complexity for an operational layer where screens are
-CalTraining-style dedicated routes and MCP is a primary workplace.
+Auto-registering menus and generic CRUD from JSON views is unused
+complexity for an operational layer where screens are hand-written
+dedicated routes and MCP is a primary workplace.
 
 ## Decision
 
@@ -32,7 +32,7 @@ CalTraining-style dedicated routes and MCP is a primary workplace.
 
 ## Alternatives considered
 
-- Keep 1.x auto-UI “for admin tables” — rejected: second UI paradigm.
+- Keep auto-UI “for admin tables” — rejected: second UI paradigm.
 - Drop module folders entirely — rejected: still the unit of RBAC,
   actions, and worker code.
 

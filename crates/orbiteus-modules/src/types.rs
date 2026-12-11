@@ -213,7 +213,7 @@ pub struct ActionsFile {
     /// Actions.
     #[serde(default)]
     pub action: Vec<ActionDef>,
-    /// Schedules (parsed, validated later in T33).
+    /// `[[schedule]]` tables; ids/actions/cron checked in `validate_actions`.
     #[serde(default)]
     pub schedule: Vec<toml::Value>,
 }

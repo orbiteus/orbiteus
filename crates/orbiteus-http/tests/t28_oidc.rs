@@ -391,6 +391,28 @@ async fn oidc_state_mismatch() {
 }
 
 #[tokio::test]
+async fn oidc_nonce_mismatch() {
+    let (issuer, _h, nonce) = spawn_idp("orb-secret".into()).await;
+    let slug = tenant_slug();
+    let st = state(cfg(&issuer, "", true, &slug)).await;
+    seed_tenant(&st.sqlx, &slug).await;
+    let app = router(st);
+    let (oidc, loc, app) = start(app, "/", &nonce).await;
+    *nonce.lock().await = "not-the-pending-nonce".into();
+    let state_q = query_param(&loc, "state").expect("state");
+    let res = callback(app, &oidc, "ok", &state_q).await;
+    let loc = res
+        .headers()
+        .get(header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    assert!(
+        loc.contains("auth.oidc_state") || loc.contains("auth.unauthenticated"),
+        "{loc}"
+    );
+}
+
+#[tokio::test]
 async fn sso_hash_rejects_password_login() {
     let slug = tenant_slug();
     let st = state(cfg("http://127.0.0.1:9", "", true, &slug)).await;

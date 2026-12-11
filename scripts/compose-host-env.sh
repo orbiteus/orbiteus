@@ -92,6 +92,7 @@ REDIS_MAXMEMORY=${redis_mb}mb
 ORB_DATABASE_MAX_CONNECTIONS=${pool}
 ORB_DATABASE_SEA_MAX_CONNECTIONS=${sea_pool}
 TOKIO_WORKER_THREADS=${ncpu_use}
+ORB_HTTP_BIND=127.0.0.1
 ORB_HTTP_PORT=18080
 ORB_HTTPS_PORT=18443
 ORB_PUBLIC_URL=http://localhost:18080
@@ -101,6 +102,15 @@ ORB_WORKER_MEM=${worker_mb}m
 ORB_REDIS_MEM=${redis_mb}m
 ORB_WEB_MEM=${web_mb}m
 ORB_NGINX_MEM=${nginx_mb}m
+# Rate buckets (docs/23). Tighten in production if you want; login buckets stay low.
+ORB_RATE_LIMIT_USER=3000
+ORB_RATE_LIMIT_TENANT=30000
+ORB_RATE_LIMIT_IP=120
+ORB_RATE_LIMIT_LOGIN_EMAIL=10
+ORB_RATE_LIMIT_LOGIN_IP=30
+ORB_RATE_LIMIT_MCP_USER=120
+ORB_RATE_LIMIT_WINDOW_SECS=60
+REDIS_PASSWORD=change-me-redis-in-dev-16
 EOF
 
 echo "wrote $out (source=${source_label} detect=${ncpu}cpu/${mem_gb}GiB use_80%=${ncpu_use}cpu/${mem_use_mb}MiB pg_shared=${pg_sb_mb}MB redis=${redis_mb}mb pool=${pool})"

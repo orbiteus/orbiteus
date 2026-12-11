@@ -10,3 +10,11 @@ data/files/
 *.swp
 .idea/
 .vscode/
+# Load-lab only — never publish 200k-row dumps or EXPLAIN artefacts
+docs/50-lab/
+docs/50-audit-report.md
+scripts/lab_seed.sql
+scripts/lab_perf.mjs
+scripts/lab_perf_isolated.mjs
+scripts/_doc_scrub.py
+docs/50-audit-scenarios.md

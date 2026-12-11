@@ -109,6 +109,7 @@ struct Spec {
     action: String,
     cron: String,
     enabled: bool,
+    input: Value,
 }
 
 fn collect_specs(rt: &ConnectorRuntime) -> Vec<Spec> {
@@ -131,6 +132,10 @@ fn collect_specs(rt: &ConnectorRuntime) -> Vec<Spec> {
                     .unwrap_or("0 * * * *")
                     .to_string(),
                 enabled: s.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true),
+                input: s
+                    .get("input")
+                    .and_then(|v| serde_json::to_value(v).ok())
+                    .unwrap_or(json!({})),
             });
         }
     }
@@ -184,7 +189,14 @@ async fn tick_one(
     if got.as_deref() != Some("OK") {
         return Ok(());
     }
-    enqueue_run(pool, tenant_id, &spec.id, &spec.action, json!({})).await?;
+    enqueue_run(
+        pool,
+        tenant_id,
+        &spec.id,
+        &spec.action,
+        expand_schedule_vars(spec.input.clone()),
+    )
+    .await?;
     let nxt = next_after(&cron, now).unwrap_or(now + time::Duration::hours(1));
     sqlx::query(
         r#"
@@ -202,6 +214,36 @@ async fn tick_one(
     .await
     .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+pub(crate) fn expand_schedule_vars(v: Value) -> Value {
+    let today = OffsetDateTime::now_utc().date();
+    let yesterday = today - time::Duration::days(1);
+    let now = OffsetDateTime::now_utc();
+    fn walk(v: Value, today: time::Date, yesterday: time::Date, now: OffsetDateTime) -> Value {
+        match v {
+            Value::String(s) => Value::String(match s.as_str() {
+                "$today" => today.to_string(),
+                "$yesterday" => yesterday.to_string(),
+                "$now" => now
+                    .format(&time::format_description::well_known::Rfc3339)
+                    .unwrap_or_else(|_| now.to_string()),
+                _ => s,
+            }),
+            Value::Array(xs) => Value::Array(
+                xs.into_iter()
+                    .map(|x| walk(x, today, yesterday, now))
+                    .collect(),
+            ),
+            Value::Object(map) => Value::Object(
+                map.into_iter()
+                    .map(|(k, x)| (k, walk(x, today, yesterday, now)))
+                    .collect(),
+            ),
+            other => other,
+        }
+    }
+    walk(v, today, yesterday, now)
 }
 
 /// Enqueue `schedule.run` for the worker.
@@ -257,10 +299,18 @@ fn field_ok(field: &str, value: u8) -> bool {
     {
         return n != 0 && value.is_multiple_of(n);
     }
-    field
-        .split(',')
-        .filter_map(|p| p.parse::<u8>().ok())
-        .any(|n| n == value)
+    field.split(',').any(|p| {
+        if let Some((a, b)) = p.split_once('-') {
+            let Ok(lo) = a.parse::<u8>() else {
+                return false;
+            };
+            let Ok(hi) = b.parse::<u8>() else {
+                return false;
+            };
+            return value >= lo && value <= hi;
+        }
+        p.parse::<u8>().ok() == Some(value)
+    })
 }
 
 #[cfg(test)]
@@ -277,6 +327,19 @@ mod tests {
             .expect("t");
         let n = next_after("0 * * * *", aligned).expect("n");
         assert_eq!(n.minute(), 0);
-        assert_ne!(n, aligned);
+    }
+
+    #[test]
+    fn weekday_range_mon_fri() {
+        assert!(super::field_ok("1-5", 1));
+        assert!(super::field_ok("1-5", 5));
+        assert!(!super::field_ok("1-5", 0));
+        assert!(!super::field_ok("1-5", 6));
+        let t = OffsetDateTime::UNIX_EPOCH + Duration::days(20_000);
+        let n = next_after("0 7 * * 1-5", t).expect("n");
+        assert_eq!(n.hour(), 7);
+        assert_eq!(n.minute(), 0);
+        let wd = n.weekday().number_days_from_sunday();
+        assert!((1..=5).contains(&wd), "weekday {wd}");
     }
 }

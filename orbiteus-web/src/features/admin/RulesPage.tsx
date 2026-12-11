@@ -34,7 +34,7 @@ export function RulesPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No row-filter rules."
+        empty={t("ui.emptyRules")}
         rowKey={(r) => `${r.role}:${r.object}:${r.op}`}
         columns={[
           { key: "role", header: "Role", cell: (r) => <code className="text-xs">{r.role}</code> },

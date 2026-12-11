@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::ctx::{Connector, ConnectorCtx, PullPage};
 use crate::error::ConnectorError;
+use crate::ssrf::{SsrfMode, assert_url, reject_absolute_path};
 
 /// Built-in `http_json`.
 pub struct HttpJson;
@@ -83,6 +84,15 @@ fn parse_secrets(ctx: &ConnectorCtx) -> Result<Secrets, ConnectorError> {
         .map_err(|e| ConnectorError::InvalidInput(format!("secrets: {e}")))
 }
 
+fn no_crlf(label: &str, s: &str) -> Result<(), ConnectorError> {
+    if s.bytes().any(|b| b == b'\r' || b == b'\n' || b == 0) {
+        return Err(ConnectorError::InvalidInput(format!(
+            "{label} must not contain CR/LF"
+        )));
+    }
+    Ok(())
+}
+
 fn apply_auth(
     mut req: reqwest::RequestBuilder,
     secrets: &Secrets,
@@ -96,6 +106,7 @@ fn apply_auth(
                 .token
                 .as_deref()
                 .ok_or_else(|| ConnectorError::InvalidInput("auth.token required".into()))?;
+            no_crlf("auth.token", token)?;
             req = req.bearer_auth(token);
         }
         "basic" => {
@@ -103,6 +114,10 @@ fn apply_auth(
                 .username
                 .as_deref()
                 .ok_or_else(|| ConnectorError::InvalidInput("auth.username required".into()))?;
+            no_crlf("auth.username", u)?;
+            if let Some(p) = auth.password.as_deref() {
+                no_crlf("auth.password", p)?;
+            }
             req = req.basic_auth(u, auth.password.as_deref());
         }
         "header" => {
@@ -114,6 +129,8 @@ fn apply_auth(
                 .value
                 .as_deref()
                 .ok_or_else(|| ConnectorError::InvalidInput("auth.value required".into()))?;
+            no_crlf("auth.name", name)?;
+            no_crlf("auth.value", value)?;
             req = req.header(name, value);
         }
         other => {
@@ -123,16 +140,16 @@ fn apply_auth(
     Ok(req)
 }
 
-fn join_url(base: &str, path: &str) -> String {
+fn join_url(base: &str, path: &str) -> Result<String, ConnectorError> {
+    reject_absolute_path(path)?;
     let base = base.trim_end_matches('/');
-    if path.starts_with("http://") || path.starts_with("https://") {
-        return path.to_string();
-    }
-    if path.starts_with('/') {
+    let url = if path.starts_with('/') {
         format!("{base}{path}")
     } else {
         format!("{base}/{path}")
-    }
+    };
+    assert_url(&url, SsrfMode::from_env())?;
+    Ok(url)
 }
 
 fn fill_path(
@@ -236,7 +253,7 @@ impl Connector for HttpJson {
             .next()
             .map(|r| r.path.as_str())
             .unwrap_or("/");
-        let url = join_url(&cfg.base_url, path);
+        let url = join_url(&cfg.base_url, path)?;
         let req = apply_auth(ctx.http.get(&url), &secrets)?;
         let res = send(ctx, timeout, req).await?;
         if res.status().is_success() {
@@ -262,7 +279,7 @@ impl Connector for HttpJson {
             .resources
             .get(remote)
             .ok_or_else(|| ConnectorError::InvalidInput(format!("unknown resource `{remote}`")))?;
-        let url = join_url(&cfg.base_url, &res.path);
+        let url = join_url(&cfg.base_url, &res.path)?;
         loop {
             let mut req = apply_auth(ctx.http.get(&url), &secrets)?;
             if let Some(p) = &res.page_size_param {
@@ -337,7 +354,7 @@ impl Connector for HttpJson {
             }
         };
         let path = fill_path(&op.path, &mut map)?;
-        let url = join_url(&cfg.base_url, &path);
+        let url = join_url(&cfg.base_url, &path)?;
         let method = op.method.to_uppercase();
         let req = match method.as_str() {
             "GET" => {

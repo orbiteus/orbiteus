@@ -1,4 +1,4 @@
-# ADR-0031: Full functional parity with 1.x
+# ADR-0031: Full functional parity
 
 - **Status:** Accepted (Orbiteus 2.0 line)
 - **Date:** 2026-11-29
@@ -10,22 +10,22 @@
 
 ## Context
 
-The product owner requires 2.0 to do **everything 1.x does**, rewritten as a
-Rust kernel with Python only where it is needed (LLM loops, Python-only
-SDKs). A review of the 1.x code (`auto_router.py`, `registry.py`, `api.py`,
+The product owner requires this engine to cover the full capability
+catalogue, as a Rust kernel with no Python runtime. A review of the
+previous tree (`auto_router.py`, `registry.py`, `api.py`,
 `modules/base`, `modules/auth`, `docs/34-inventory-and-status.md`) against
-docs 2.0 found capabilities 1.x ships that 2.0 did not specify: aggregates,
+docs found capabilities the catalogue required that the engine did not yet specify: aggregates,
 FK label expansion, sequences, module seeds, scheduled jobs, webhooks,
 record attachments, password reset, per-tenant module toggles, mail
 settings UI, branding, BYOK, agents and chat, portal share links, record
-embeddings, per-model AI exposure, and the command palette. 1.x also
-generates tables from code (`metadata.create_all`), while 2.0 required a
-hand-written SQL file next to each model.
+embeddings, per-model AI exposure, and the command palette. The catalogue
+also generated tables from code (`metadata.create_all`), while this engine
+required a hand-written SQL file next to each model.
 
 ## Decision
 
-1. Every capability listed as DONE or PARTIAL in 1.x exists in 2.0.0.
-   The full map is [37-parity-with-1x.md](../37-parity-with-1x.md); the
+1. Every capability in the catalogue exists in this release.
+   The full map is [37-parity-map.md](../37-parity-map.md); the
    specifications of the added features are in
    [38-parity-features.md](../38-parity-features.md) and
    [39-parity-features-product.md](../39-parity-features-product.md).
@@ -38,7 +38,7 @@ hand-written SQL file next to each model.
    The agent/chat LLM loop runs in the kernel ([ADR-0033](./0033-system-status-rust-next.md)).
 4. Deliberate differences that stay (each already decided by an ADR):
    no runtime auto-UI (ADR-0028) — replaced by the screen scaffolding CLI;
-   CalTraining Vite SPA (ADR-0035); Axum + SeaORM kernel (ADR-0034) instead of
+   Vite SPA (ADR-0035); Axum + SeaORM kernel (ADR-0034) instead of
    FastAPI/SQLAlchemy/Celery.
 
 ## Consequences
@@ -52,12 +52,12 @@ hand-written SQL file next to each model.
 ## Alternatives considered
 
 - Ship a smaller 2.0.0 and reach parity in 2.1 — rejected by the product
-  owner: customers on 1.x must be able to move without losing features.
-- Port 1.x auto-UI as well — rejected: ADR-0028 stands; scaffolding gives
+  owner: operators must be able to move without losing features.
+- Port auto-UI as well — rejected: ADR-0028 stands; scaffolding gives
   the speed without a second runtime UI paradigm.
 
 ## References
 
-- [37-parity-with-1x.md](../37-parity-with-1x.md)
+- [37-parity-map.md](../37-parity-map.md)
 - [38-parity-features.md](../38-parity-features.md)
 - [39-parity-features-product.md](../39-parity-features-product.md)

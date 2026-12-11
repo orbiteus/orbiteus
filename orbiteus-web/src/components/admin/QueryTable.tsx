@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ErrorState, LoadingState } from "@/components/common/EmptyState";
@@ -19,16 +20,18 @@ export function QueryTable<T>({
   rows?: T[];
   onRowClick?: (row: T) => void;
 }) {
+  const { t } = useTranslation();
   if (query.isLoading) {
-    return <LoadingState message="Loading…" />;
+    return <LoadingState message={t("ui.loading")} />;
   }
   if (query.isError) {
-    const message = query.error instanceof Error ? query.error.message : "Could not load this list.";
+    const message =
+      query.error instanceof Error ? query.error.message : t("ui.loadFailed");
     return (
       <div className="space-y-3">
         <ErrorState message={message} />
         <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>
-          Retry
+          {t("ui.retry")}
         </Button>
       </div>
     );

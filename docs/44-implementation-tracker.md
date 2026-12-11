@@ -29,9 +29,9 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## D0 — Repo and Docker (day 0)
 
-- [x] **D0.1** GitLab project `orbiteus-2-0` private; default branch `main` — https://git.cosmonauts.dev/pyerp/orbiteus-2-0
+- [x] **D0.1** GitLab project `orbiteus-2-0`; default branch `main`
 - [x] **D0.2** `README.md` + `AGENTS.md` → `docs/pre-prompt.md`
-- [x] **D0.3** `docker-compose.yml`: `db` (`pgvector/pgvector:pg16`) + `redis` (`redis:7.2-alpine`), healthchecks, named volume `pgdata`; host ports **55432** / **56379** (avoid clash with 1.x)
+- [x] **D0.3** `docker-compose.yml`: `db` (`pgvector/pgvector:pg16`) + `redis` (`redis:7.2-alpine`), healthchecks, named volume `pgdata`; host ports **55432** / **56379**
 - [x] **D0.4** `docker-compose.test.yml`: Postgres **5433**, Redis **6380** (CI / `cargo test`)
 - [x] **D0.5** `.env.example` (`ORB_*` keys from [16](./16-config-and-env.md), fake secrets)
 - [x] **D0.6** `app.toml` demo identity (`name = "Orbiteus"`, `show_engine_badge = true`)
@@ -116,7 +116,7 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 - [x] **T10.6** Ten RBAC tests from 21 green
 - [x] **T11.1** `/api/v2/openapi.json` 3.1; `info.title` = instance name; static paths from `#[utoipa::path]` + `routes!()`
 - [x] **T12.1** Idempotency-Key
-- [x] **T12.2** Rate limits; Redis down fail-open
+- [x] **T12.2** Rate limits; Redis down fail-closed in production, fail-open in dev/test
 
 ---
 
@@ -153,7 +153,7 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T20–T23 — SPA + module recipe  · spec 06, 28, 40, 43, 31
 
-- [x] **T20.1** Vite + React Router + Tailwind + shadcn (CalTraining layout)
+- [x] **T20.1** Vite + React Router + Tailwind + shadcn (explicit-route layout)
 - [x] **T20.2** Dev: Vite in Docker **or** host with proxy to `orbiteusd`; documented in README
 - [x] **T20.3** `openapi-fetch` + `gen:api` CI drift
 - [x] **T20.4** Branding query → title/logo/favicon
@@ -236,7 +236,7 @@ and on a server.
 
 - [x] **T24.1** `crates/orbiteusd/Dockerfile` multi-stage, distroless, non-root
 - [x] **T24.2** `orbiteus-web/Dockerfile` nginx + Vite `dist/`
-- [x] **T24.3** `docker-compose.yml` (or `docker-compose.v2.yml`): `nginx`, `orbiteusd`, `orbiteusd-worker`, `web`, `db`, `redis` — **no Python**
+- [x] **T24.3** `docker-compose.yml` (or `docker-compose.yml`): `nginx`, `orbiteusd`, `orbiteusd-worker`, `web`, `db`, `redis` — **no Python**
 - [x] **T24.4** `deploy/nginx.conf` SPA fallback, `/api` `/mcp` `/health`, SSE no buffer
 - [x] **T24.5** Mount `app.toml` + `files` volume
 - [x] **T24.6** `docker compose up --build` → login works
@@ -254,7 +254,7 @@ and on a server.
 - [x] **T25.2** Idempotent rerun; old bcrypt login
 - [x] **T26.1** Every box in [33](./33-definition-of-done.md) with evidence
 - [x] **T26.2** [03](./03-stack-and-versions.md) “Locked at freeze” filled
-- [x] **T26.3** CHANGELOG `2.0.0`; GitLab/GitHub tag `v2.0.0`
+- [x] **T26.3** CHANGELOG `2.0.0`; git tag `v2.0.0`
 - [x] **T26.4** This tracker: all items `[x]`
 
 ---
@@ -312,4 +312,4 @@ Specified in [23](./23-realtime-cache-ratelimit.md).
 ## Out of 2.0.0 (do not tick here)
 
 Not in the v2.0.0 spec — [34](./34-scope-and-backlog.md): SAML, SCIM, PWA, S3, OCR, …
-CRM/HR product modules (not 1.x core in this repo). Do **not** park incomplete 2.0 work there.
+CRM/HR product modules (not core in this repo). Do **not** park incomplete work there.

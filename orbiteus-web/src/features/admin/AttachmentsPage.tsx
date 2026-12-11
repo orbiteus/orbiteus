@@ -56,12 +56,12 @@ export function AttachmentsPage() {
       if (!r.ok) throw new Error("upload failed");
     },
     onSuccess: () => {
-      toast.success("Attachment uploaded");
+      toast.success(t("ui.uploaded"));
       setOpen(false);
       setFile(null);
       void qc.invalidateQueries({ queryKey: ["admin", "attachments"] });
     },
-    onError: () => toast.error("Could not upload attachment"),
+    onError: () => toast.error(t("ui.couldNotUpload")),
   });
 
   const remove = useMutation({
@@ -70,10 +70,10 @@ export function AttachmentsPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Attachment deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["admin", "attachments"] });
     },
-    onError: () => toast.error("Could not delete attachment"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -93,7 +93,7 @@ export function AttachmentsPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No attachments."
+        empty={t("ui.emptyAttachments")}
         rowKey={(r) => r.id}
         columns={[
           { key: "n", header: "Name", cell: (r) => <span className="font-medium">{r.name}</span> },

@@ -25,3 +25,15 @@ Invocable by anyone with the listed grants (superadmin sees all).
 Worked loop (docs/48 §9.1): search companies → flag those that need a
 chase → cron personal agent with `allowed_actions` including
 `base.search_companies` and `base.flag_company`.
+
+## Schedule (F6)
+
+`base.weekday_company_scan` runs `base.search_companies` weekdays at 07:00
+`Europe/Warsaw` (confirm skipped, `actor = system`).
+
+## Semantic search (F17)
+
+`base.company` `embed_fields = ["name", "city", "follow_up_note"]`. Without
+an embeddings URL the kernel ignores the key; `q=` full-text still works.
+`name` and `follow_up_note` are `searchable`; GIN trigram indexes live in
+`0005_company_trgm.sql`.

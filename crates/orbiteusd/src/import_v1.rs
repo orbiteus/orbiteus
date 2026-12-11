@@ -1,4 +1,4 @@
-//! Best-effort import of tenants/users from a 1.x Postgres URL.
+//! Best-effort import of tenants/users from a previous Orbiteus Postgres URL.
 
 use std::path::Path;
 

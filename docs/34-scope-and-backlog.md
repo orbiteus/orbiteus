@@ -2,7 +2,7 @@
 
 All product questions for 2.0.0 are decided in
 [ADR-0030](./adr/0030-scope-2-0-0.md) and
-[ADR-0031](./adr/0031-full-parity-with-1x.md) (full parity with 1.x).
+[ADR-0031](./adr/0031-full-functional-parity.md) (full functional parity).
 White-label is [ADR-0036](./adr/0036-white-label-app-identity.md).
 Delivery method is [ADR-0037](./adr/0037-greenfield-not-a-port.md).
 Brand is [ADR-0038](./adr/0038-one-orbiteus-rust-public.md) (one product,
@@ -22,14 +22,14 @@ is decided ([ADR-0040](./adr/0040-post-quantum-cryptography.md)).
 | Audit retention per tenant | [22](./22-audit-outbox-idempotency.md) | T14 |
 | Tenant creation by operator CLI | [36](./36-operations-runbook.md) | T03 |
 | Key rotation (JWT, secrets) | [36](./36-operations-runbook.md) | T04, T16 |
-| **Everything 1.x has** — migrations from models, expand, aggregates, sequences, seeds, schedules, webhooks, attachments, per-tenant modules, AI visibility, record embeddings, base companies/partners | [38](./38-parity-features.md) | T29–T35, T39 |
-| **Everything 1.x has** — BYOK, agents and chat, portal and share links, password reset, mail settings, branding, ⌘K, scaffolding, admin pages | [39](./39-parity-features-product.md) | T36–T38, T40 |
+| Migrations from models, expand, aggregates, sequences, seeds, schedules, webhooks, attachments, per-tenant modules, AI visibility, record embeddings, base companies/partners | [38](./38-parity-features.md) | T29–T35, T39 |
+| BYOK, agents and chat, portal and share links, password reset, mail settings, branding, ⌘K, scaffolding, admin pages | [39](./39-parity-features-product.md) | T36–T38, T40 |
 | **White-label instance identity** — `app.toml`, `orbiteusd init`, no hardcoded Orbiteus chrome | [40](./40-white-label.md) | T01, T03, T20, T35 |
-| **Greenfield delivery** — assemble substrate, stitch, write core; do not port 1.x | [41](./41-build-methodology.md) | all T00–T40 |
-| **1.x core workplace** — same sidebar, dashboard tiles, Base/locales/auth catalog | [43](./43-core-ship-set.md) | T21, T22, T35, T40 |
+| **Greenfield delivery** — assemble substrate, stitch, write core | [41](./41-build-methodology.md) | all T00–T40 |
+| **Core workplace** — sidebar, dashboard tiles, Base/locales/auth catalog | [43](./43-core-ship-set.md) | T21, T22, T35, T40 |
 | **Post-quantum TLS** — hybrid `X25519MLKEM768` at nginx and rustls clients | [45](./45-pqc.md), ADR-0040 | T16, T24 |
 
-Parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
+Parity map: [37-parity-map.md](./37-parity-map.md).
 
 ## In the 2.0 line after T41 (not a separate SKU)
 
@@ -57,7 +57,7 @@ spec never included. Do not treat them as deferred 2.0 bugs.
 ## Not planned
 
 Field-level RBAC, custom Rust handlers inside modules, accounting/tax/ERP
-features (see ADR-0025, ADR-0030). Also not in 1.x and not added: workflow
+features (see ADR-0025, ADR-0030). Also not added: workflow
 engine, computed fields, onchange, CSV import/export, PDF reports,
 activities/chatter. In-kernel model training / LoRA / CUDA (ADR-0043).
 Visual workflow canvas ([47](./47-ai-surface.md)).

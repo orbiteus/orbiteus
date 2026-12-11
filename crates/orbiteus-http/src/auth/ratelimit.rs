@@ -1,4 +1,4 @@
-//! Redis fixed-window counters (chapter 23). Fail open.
+//! Redis fixed-window counters (chapter 23). Production fail-closed.
 
 use std::net::{IpAddr, SocketAddr};
 use std::str::FromStr;
@@ -89,6 +89,7 @@ pub async fn hit(
     let key = format!("orb:rl:{bucket}:{id}:{window}");
     let retry_after = ((window + 1) * window_secs - now).max(1) as u64;
     let local_key = format!("{bucket}:{id}:{window}");
+    prune_stale_windows(&state.rate_local, window, 4096);
     let local_n = {
         let mut e = state.rate_local.entry(local_key).or_insert(0);
         *e += 1;
@@ -100,26 +101,33 @@ pub async fn hit(
     match incr_expire(&mut state.redis.clone(), &key, window_secs).await {
         Ok(n) if n > limit => Err(ApiError::RateLimited { retry_after }),
         Ok(_) => Ok(()),
-        Err(e) => interpret_redis_err(e),
+        Err(e) => interpret_redis_err(e, state.cfg.rate_limit_fail_open),
     }
 }
 
 static LAST_FAIL_OPEN_WARN: AtomicI64 = AtomicI64::new(0);
 
-pub(crate) fn interpret_redis_err(e: redis::RedisError) -> Result<(), ApiError> {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
-    let prev = LAST_FAIL_OPEN_WARN.load(Ordering::Relaxed);
-    if now.saturating_sub(prev) >= 60
-        && LAST_FAIL_OPEN_WARN
-            .compare_exchange(prev, now, Ordering::Relaxed, Ordering::Relaxed)
-            .is_ok()
-    {
-        warn!(error = %e, "rate limit redis failed; failing open");
+pub(crate) fn interpret_redis_err(
+    e: redis::RedisError,
+    fail_open: bool,
+) -> Result<(), ApiError> {
+    if fail_open {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0);
+        let prev = LAST_FAIL_OPEN_WARN.load(Ordering::Relaxed);
+        if now.saturating_sub(prev) >= 60
+            && LAST_FAIL_OPEN_WARN
+                .compare_exchange(prev, now, Ordering::Relaxed, Ordering::Relaxed)
+                .is_ok()
+        {
+            warn!(error = %e, "rate limit redis failed; failing open");
+        }
+        return Ok(());
     }
-    Ok(())
+    warn!(error = %e, "rate limit redis failed; failing closed");
+    Err(ApiError::RateLimited { retry_after: 1 })
 }
 
 async fn incr_expire(
@@ -136,10 +144,31 @@ async fn incr_expire(
         .await
 }
 
-/// Login: 10/email/min and 30/IP/min.
+/// Drop in-process counters from previous windows so FLUSHALL+time cannot leak RAM.
+pub(crate) fn prune_stale_windows(
+    map: &dashmap::DashMap<String, i64>,
+    window: i64,
+    cap: usize,
+) {
+    if map.len() <= cap {
+        return;
+    }
+    let suffix = format!(":{window}");
+    map.retain(|k, _| k.ends_with(&suffix));
+}
+
+/// Login buckets (defaults 10/email/min and 30/IP/min; `ORB_RATE_LIMIT_LOGIN_*`).
 pub async fn login_buckets(state: &AppState, email: &str, ip: &str) -> Result<(), ApiError> {
-    hit(state, "login_email", &email.to_lowercase(), 10, 60).await?;
-    hit(state, "login_ip", ip, 30, 60).await
+    let rl = &state.cfg.rate_limits;
+    hit(
+        state,
+        "login_email",
+        &email.to_lowercase(),
+        rl.login_email,
+        rl.window_secs,
+    )
+    .await?;
+    hit(state, "login_ip", ip, rl.login_ip, rl.window_secs).await
 }
 
 #[cfg(test)]
@@ -149,6 +178,22 @@ mod fail_open_tests {
     #[test]
     fn redis_error_is_fail_open() {
         let err = redis::RedisError::from((redis::ErrorKind::Io, "down"));
-        assert!(interpret_redis_err(err).is_ok());
+        assert!(interpret_redis_err(err, true).is_ok());
+    }
+
+    #[test]
+    fn redis_error_is_fail_closed() {
+        let err = redis::RedisError::from((redis::ErrorKind::Io, "down"));
+        assert!(interpret_redis_err(err, false).is_err());
+    }
+
+    #[test]
+    fn prune_stale_windows_keeps_current() {
+        let map = dashmap::DashMap::new();
+        map.insert("ip:a:1".into(), 1);
+        map.insert("login_email:x:2".into(), 4);
+        super::prune_stale_windows(&map, 2, 0);
+        assert_eq!(map.len(), 1);
+        assert_eq!(*map.get("login_email:x:2").unwrap(), 4);
     }
 }

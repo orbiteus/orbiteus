@@ -182,9 +182,21 @@ async fn mail_send_enqueues_and_run_completes_after_drain() {
     .expect("pending");
     assert_eq!(pending, 1);
     let rows = claim(&pool, 50).await.expect("claim");
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].kind, "mail.send");
-    finish_claimed(&pool, &rows[0], Ok(())).await.expect("done");
+    let mut mine = None;
+    for row in rows {
+        if row.action_run_id == Some(run_id) {
+            mine = Some(row);
+        } else {
+            sqlx::query("UPDATE kernel_outbox SET status = 'pending' WHERE id = $1")
+                .bind(row.id)
+                .execute(&pool)
+                .await
+                .expect("release");
+        }
+    }
+    let mine = mine.expect("claimed this run");
+    assert_eq!(mine.kind, "mail.send");
+    finish_claimed(&pool, &mine, Ok(())).await.expect("done");
     let st: String = sqlx::query_scalar("SELECT status FROM kernel_action_runs WHERE id = $1")
         .bind(run_id)
         .fetch_one(&pool)

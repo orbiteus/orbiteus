@@ -43,4 +43,4 @@ Behaviour change → matching `docs/NN-*.md` in the same MR.
 1. Read `docs/pre-prompt.md` and `docs/41-build-methodology.md`.
 2. Open the tracker ID and the 32 card.
 3. Run Postgres/Redis via **Docker Compose**.
-4. Do not port 1.x `backend/` or `admin-ui/`.
+4. Do not transpile other trees into `crates/` or `orbiteus-web/`.

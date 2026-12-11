@@ -1,55 +1,55 @@
 # ADR-0033: System status is Rust + Next.js/React; no Python tiles
 
 - **Status:** Accepted for **no Python** and engine tiles. **UI host
-  (Next.js) superseded by [ADR-0035](./0035-caltrain-frontend-not-mantine.md)**
-  (Vite SPA as CalTraining). Persistence tiles: ADR-0034.
+  (Next.js) superseded by [ADR-0035](./0035-vite-spa-not-mantine.md)**
+  (Vite SPA). Persistence tiles: ADR-0034.
 - **Date:** 2026-12-03
 - **Deciders:** Product owner
 - **Context tags:** stack, frontend, system-status, 2.0
 - **Supersedes (2.0 line):** ADR-0027 (Vite as the UI host); ADR-0032 §3
-  (Python sidecar as a product/runtime tile); any 2.0 System status mapping
+  (Python worker as a product/runtime tile); any 2.0 System status mapping
   that still names Python, FastAPI, Uvicorn, SQLAlchemy, Alembic, Pydantic,
   or Celery as 2.0 components.
 - **Does not supersede:** ADR-0025; ADR-0027 *UI kit* (Tailwind, shadcn,
   TanStack Query, RHF, Zod, openapi-fetch, i18next) — those stay **on
-  Vite** ([ADR-0035](./0035-caltrain-frontend-not-mantine.md)); ADR-0028
+  Vite** ([ADR-0035](./0035-vite-spa-not-mantine.md)); ADR-0028
   (no auto-generated menus); ADR-0031 functional parity.
 
-> **Implementers:** do **not** add Next.js. UI host is ADR-0035 (CalTraining
-> Vite SPA). This ADR’s Next.js host wording below is **void**. Keep
+> **Implementers:** do **not** add Next.js. UI host is ADR-0035 (Vite SPA).
+> This ADR’s Next.js host wording below is **void**. Keep
 > no-Python, engine System status tiles, and ADR-0034 persistence.
 
 ## Context
 
-The 1.x → 2.0 mapping in ADR-0032 was a *migration* table. It still named
+The original mapping in ADR-0032 was a *migration* table. It still named
 Python libraries so implementers would know what died. That reads as if
-SQLAlchemy, FastAPI, or a Python sidecar remain on the 2.0 System status
+SQLAlchemy, FastAPI, or a Python worker remain on the 2.0 System status
 screen. They do not.
 
 The product owner requires the 2.0 stack and the Technical → System status
 screen to show **only** Rust kernel components, data stores, and a
 **Next.js + React** frontend. No CPython process, no Python tile, no
-“sidecar if enabled.”
+“worker if enabled.”
 
 Vite (ADR-0027 host) is replaced by Next.js as the UI server/bundler.
-CalTraining remains the **component** shape (shadcn/Tailwind), not the
+Vite SPA remains the **component** shape (shadcn/Tailwind), not the
 bundler.
 
 ## Decision
 
 1. **Two deployables:** `orbiteusd` (Rust) and `orbiteus-web` (Next.js +
-   React). There is no `orbiteus-sidecar`, no `runtime = "python"`, no
+   React). There is no extra Python process, no `runtime = "python"`, no
    PyO3, no FastAPI in 2.0.
 2. **Frontend host is Next.js** (current production-stable, same React 19
-   line as 1.x). One app: workplace + portal scope. Routes are source
+   line). One app: workplace + portal scope. Routes are source
    files under `orbiteus-web/` (App Router). The kernel still does not
    push menus (ADR-0028).
-3. **UI kit stays CalTraining-shaped:** Tailwind 4, shadcn/Radix, TanStack
+3. **UI kit stays SPA-shaped:** Tailwind 4, shadcn/Radix, TanStack
    Query, react-hook-form, Zod, openapi-fetch, i18next, sonner, lucide.
    **Not** Mantine, **not** Vite as the app host, **not** a second portal
    app.
 4. **`GET /api/v2/system/status` and `/admin/system` list only the tiles
-   below.** 1.x Python names never appear, even as “replaced by” labels
+   below.** Python library names never appear, even as “replaced by” labels
    in the UI.
 
 ## 2.0 System status tiles (this is the screen)
@@ -128,7 +128,7 @@ bundler.
 
 | Tile | What it is |
 |------|------------|
-| Vite | `orbiteus-web` bundler ([ADR-0035](./0035-caltrain-frontend-not-mantine.md)) |
+| Vite | `orbiteus-web` bundler ([ADR-0035](./0035-vite-spa-not-mantine.md)) |
 | React | UI runtime |
 | React Router | Source routes |
 | Tailwind + shadcn | Workplace chrome |
@@ -139,7 +139,7 @@ bundler.
 
 Python, FastAPI, Uvicorn, Gunicorn, SQLAlchemy, asyncpg, Alembic, Pydantic,
 Celery, Celery Beat, Celery Worker, Mantine, Next.js as the 2.0 UI host,
-`orbiteus-sidecar`, `runtime = "python"`.
+`runtime = "python"`.
 
 Vendor SDKs that exist only in Python are **out of process and out of
 Orbiteus**: a connector talks HTTP to them, or they get a Rust crate. They
@@ -156,9 +156,9 @@ are not a System status component.
 ## Alternatives considered
 
 - Keep Vite SPA (ADR-0027 host) — rejected by product owner: Next.js + React.
-- Keep a Python sidecar tile “off by default” — rejected: still a Python
+- Keep a Python worker tile “off by default” — rejected: still a Python
   product component.
-- Keep Mantine on Next — rejected: shadcn/Tailwind from the CalTraining
+- Keep Mantine on Next — rejected: shadcn/Tailwind from the Vite SPA
   kit, Next only as host.
 
 ## References

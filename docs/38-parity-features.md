@@ -1,6 +1,6 @@
 # 38 — Parity features: engine and data (F1–F8, F13, F16, F17, F21)
 
-Specifications required by [ADR-0031](./adr/0031-full-parity-with-1x.md).
+Specifications required by [ADR-0031](./adr/0031-full-functional-parity.md).
 Product and AI features (F9–F12, F14, F15, F18–F20) are in
 [39-parity-features-product.md](./39-parity-features-product.md).
 
@@ -28,8 +28,8 @@ Algorithm:
    `UNIQUE (tenant_id, col)` for `unique`, and the standard indexes:
    - `(tenant_id, created_at DESC) WHERE active`
    - one index per `ref` column
-   - `GIN (col gin_trgm_ops)` per `searchable` column (adds
-     `CREATE EXTENSION IF NOT EXISTS pg_trgm` once)
+   - `GIN (col gin_trgm_ops)` and `GIN (tenant_id, col gin_trgm_ops)` per
+     `searchable` column (`pg_trgm` + `btree_gin`)
    - `(tenant_id, <field>, updated_at DESC) WHERE active` per field listed in
      the model's `index_for_grouping = ["stage_id"]`
 3. For each existing table: `ALTER TABLE … ADD COLUMN` for new fields (new
@@ -357,7 +357,7 @@ fields).
 
 ## F21 — Core module `base` (companies and partners)
 
-Shipped in `modules/base/` (core, always enabled), like 1.x `modules/base`:
+Shipped in `modules/base/` (core, always enabled):
 
 | Object | Purpose | Key fields |
 |--------|---------|------------|
@@ -371,9 +371,9 @@ Actions (`modules/base/actions.toml`): `base.search_companies`,
 Other modules `ref` these objects (e.g. `inbound.supplier` may become
 `base.partner` in deployments that prefer one partner list).
 `kernel_users` gains nothing; user-to-company assignment is on the user
-form (1.x many2many). **Screen** `/admin/companies` is in the 1.x core
+form (many2many). **Screen** `/admin/companies` is in the core
 ship set ([43](./43-core-ship-set.md)). `base.partner` is optional extra,
-not on the 1.x dashboard.
+not on the dashboard.
 
 ---
 

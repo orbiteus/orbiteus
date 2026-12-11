@@ -8,7 +8,7 @@ actions). Screens are written in `orbiteus-web` on purpose.
 
 ## Why auto-UI is gone
 
-1.x sold “enable CRM → sidebar and generic CRUD appear”. That fought the
+A generic “enable module → sidebar and CRUD appear” model fought the
 real product: a **layer** with **dedicated** operational screens and MCP
 as the primary workplace. Magic UI also forced JSON views, catch-all
 routes, and a second source of truth for navigation.
@@ -36,7 +36,7 @@ Full example: [31-recipe-new-module.md](./31-recipe-new-module.md).
 ## What the kernel builds automatically from a module
 
 Define an object **once** in `model/<object>.toml`; the kernel derives the
-rest (parity with 1.x auto-generation, [37](./37-parity-with-1x.md)):
+rest (auto-generation, [37](./37-parity-map.md)):
 
 | From the model TOML | Built automatically |
 |---------------------|---------------------|

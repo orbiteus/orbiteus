@@ -25,6 +25,9 @@ pub struct LoginBody {
     password: String,
     #[serde(default)]
     totp_code: Option<String>,
+    /// Optional tenant slug; mismatch is the same 401 as a bad password.
+    #[serde(default)]
+    tenant: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -90,6 +93,17 @@ pub async fn login(
         audit_login_failed(&state, None, None, &request_id, &body.email).await?;
         return Err(ApiError::InvalidCredentials);
     };
+    if body
+        .tenant
+        .as_ref()
+        .is_some_and(|slug| slug != &user.tenant_slug)
+    {
+        dummy_verify(body.password.clone())
+            .await
+            .map_err(|e| ApiError::Internal(e.to_string()))?;
+        audit_login_failed(&state, None, None, &request_id, &body.email).await?;
+        return Err(ApiError::InvalidCredentials);
+    }
     if !user.active || !user.tenant_active {
         dummy_verify(body.password)
             .await

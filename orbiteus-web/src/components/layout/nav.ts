@@ -8,7 +8,7 @@ export type NavGroup = {
   children: { label: string; items: NavItem[] }[];
 };
 
-/** SYSTEM information architecture matching 1.x (docs/43). AI is the 2.0-expanded section. */
+/** SYSTEM information architecture (docs/43). AI is the expanded section. */
 export const SYSTEM_NAV: NavGroup = {
   label: "SYSTEM",
   children: [

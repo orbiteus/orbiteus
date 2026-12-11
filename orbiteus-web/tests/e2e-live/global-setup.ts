@@ -22,7 +22,7 @@ async function waitForEngine(baseURL: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   throw new Error(
-    `Engine not reachable at ${baseURL} (${last}). Start docker compose -f docker-compose.v2.yml --env-file .env.host up -d`,
+    `Engine not reachable at ${baseURL} (${last}). Start docker compose -f docker-compose.yml --env-file .env.host up -d`,
   );
 }
 

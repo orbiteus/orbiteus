@@ -6,7 +6,9 @@ use std::str::FromStr;
 
 use secrecy::{ExposeSecret, SecretString};
 
-use crate::envparse::{SecretKind, decode_secret, parse_bool, parse_u32, parse_u64, split_csv};
+use crate::envparse::{
+    SecretKind, decode_secret, parse_bool, parse_positive_u32, parse_u32, parse_u64, split_csv,
+};
 use crate::error::ConfigError;
 use crate::identity::{AppIdentity, identity_from_env_only, load_app_toml};
 
@@ -31,6 +33,72 @@ impl FromStr for RuntimeEnv {
             "test" => Ok(Self::Test),
             _ => Err(()),
         }
+    }
+}
+
+/// Redis fixed-window limits (requests per `window_secs`). Defaults match [23].
+#[derive(Debug, Clone)]
+pub struct RateLimits {
+    /// Unauthenticated requests per IP.
+    pub ip: i64,
+    /// `/auth/login` per email.
+    pub login_email: i64,
+    /// `/auth/login` per IP.
+    pub login_ip: i64,
+    /// Authenticated requests per user (cookie or PAT).
+    pub user: i64,
+    /// All authenticated requests per tenant.
+    pub tenant: i64,
+    /// `/mcp` tool calls per user.
+    pub mcp_user: i64,
+    /// Counter window.
+    pub window_secs: i64,
+}
+
+impl RateLimits {
+    fn from_vars(vars: &HashMap<String, String>) -> Result<Self, ConfigError> {
+        let get = |name: &'static str| -> Option<String> {
+            vars.get(name)
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+        };
+        Ok(Self {
+            ip: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_IP",
+                get("ORB_RATE_LIMIT_IP").as_deref(),
+                120,
+            )?),
+            login_email: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_LOGIN_EMAIL",
+                get("ORB_RATE_LIMIT_LOGIN_EMAIL").as_deref(),
+                10,
+            )?),
+            login_ip: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_LOGIN_IP",
+                get("ORB_RATE_LIMIT_LOGIN_IP").as_deref(),
+                30,
+            )?),
+            user: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_USER",
+                get("ORB_RATE_LIMIT_USER").as_deref(),
+                3000,
+            )?),
+            tenant: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_TENANT",
+                get("ORB_RATE_LIMIT_TENANT").as_deref(),
+                30_000,
+            )?),
+            mcp_user: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_MCP_USER",
+                get("ORB_RATE_LIMIT_MCP_USER").as_deref(),
+                120,
+            )?),
+            window_secs: i64::from(parse_positive_u32(
+                "ORB_RATE_LIMIT_WINDOW_SECS",
+                get("ORB_RATE_LIMIT_WINDOW_SECS").as_deref(),
+                60,
+            )?),
+        })
     }
 }
 
@@ -102,6 +170,10 @@ pub struct Config {
     pub cors_origins: Vec<String>,
     /// Redis rate limits.
     pub rate_limit_enabled: bool,
+    /// When Redis is down, skip 429 (`true`) or reject (`false`). Production default `false`.
+    pub rate_limit_fail_open: bool,
+    /// Fixed-window buckets (chapter 23). Operator env, not per-module.
+    pub rate_limits: RateLimits,
     /// Trusted proxy CIDRs.
     pub trusted_proxies: Vec<String>,
     /// SMTP URL; empty = log only.
@@ -286,6 +358,11 @@ impl Config {
                 Some(s) => parse_bool("ORB_RATE_LIMIT_ENABLED", &s)?,
                 None => true,
             },
+            rate_limit_fail_open: match get("ORB_RATE_LIMIT_FAIL_OPEN") {
+                Some(s) => parse_bool("ORB_RATE_LIMIT_FAIL_OPEN", &s)?,
+                None => env != RuntimeEnv::Production,
+            },
+            rate_limits: RateLimits::from_vars(&vars)?,
             trusted_proxies: {
                 let v = split_csv(get("ORB_TRUSTED_PROXIES"));
                 if v.is_empty() {

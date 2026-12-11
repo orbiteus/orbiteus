@@ -257,6 +257,16 @@ fn validate_model(module: &str, model: &ObjectModel) -> Result<(), ModuleError> 
             message: "default_sort is not a declared field".into(),
         });
     }
+    for f in &model.embed_fields {
+        if !field_names.contains(f.as_str()) {
+            return Err(ModuleError::FieldConstraint {
+                module: module.into(),
+                object: model.object.clone(),
+                field: f.clone(),
+                message: "embed_fields entry is not a declared field".into(),
+            });
+        }
+    }
     Ok(())
 }
 
@@ -449,6 +459,38 @@ fn validate_actions(
             compile_schema(module, &a.id, "output_schema", out)?;
         }
     }
+    for s in &actions.schedule {
+        let Some(sid) = s.get("id").and_then(|v| v.as_str()) else {
+            return Err(ModuleError::Action {
+                module: module.into(),
+                message: "schedule missing id".into(),
+            });
+        };
+        let Some(aid) = s.get("action").and_then(|v| v.as_str()) else {
+            return Err(ModuleError::Action {
+                module: module.into(),
+                message: format!("schedule `{sid}` missing action"),
+            });
+        };
+        if !ids.contains(aid) {
+            return Err(ModuleError::Action {
+                module: module.into(),
+                message: format!("schedule `{sid}` unknown action `{aid}`"),
+            });
+        }
+        let Some(cron) = s.get("cron").and_then(|v| v.as_str()) else {
+            return Err(ModuleError::Action {
+                module: module.into(),
+                message: format!("schedule `{sid}` missing cron"),
+            });
+        };
+        if cron.split_whitespace().count() != 5 {
+            return Err(ModuleError::Action {
+                module: module.into(),
+                message: format!("schedule `{sid}` cron must have 5 fields"),
+            });
+        }
+    }
     Ok(())
 }
 
@@ -569,7 +611,7 @@ mod ident_tests {
     fn ident_rules() {
         assert!(ident_ok("delivery"));
         assert!(!ident_ok("Delivery"));
-        assert!(!ident_ok("1x"));
+        assert!(!ident_ok("1foo"));
     }
 }
 

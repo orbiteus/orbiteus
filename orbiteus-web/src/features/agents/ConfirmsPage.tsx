@@ -31,10 +31,10 @@ export function ConfirmsPage() {
       if (!r.ok) throw new Error("reject failed");
     },
     onSuccess: () => {
-      toast.success("Rejected — eval case seeded");
+      toast.success(t("ui.rejectedEval"));
       void qc.invalidateQueries({ queryKey: ["action-runs"] });
     },
-    onError: () => toast.error("Could not reject"),
+    onError: () => toast.error(t("ui.couldNotReject")),
   });
   return (
     <div>
@@ -44,7 +44,7 @@ export function ConfirmsPage() {
       />
       <QueryTable
         query={q}
-        empty="Nothing awaiting confirmation."
+        empty={t("ui.emptyConfirm")}
         rowKey={(r) => r.id}
         columns={[
           { key: "a", header: "Action", cell: (r) => r.action_id },

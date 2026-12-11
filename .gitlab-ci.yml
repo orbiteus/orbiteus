@@ -132,7 +132,6 @@ web:
 
 e2e-live:
   stage: test
-  allow_failure: true
   image: docker:24
   services:
     - docker:24-dind
@@ -151,6 +150,7 @@ e2e-live:
         curl -sf http://127.0.0.1:18080/health/ready && break
         sleep 5
       done
+    - bash scripts/check_pqc_tls.sh 127.0.0.1 18443
     - pnpm --dir orbiteus-web install --frozen-lockfile
     - pnpm --dir orbiteus-web exec playwright install --with-deps chromium
     - pnpm --dir orbiteus-web test:e2e:live

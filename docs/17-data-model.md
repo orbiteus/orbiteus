@@ -281,7 +281,7 @@ The model TOML type decides the column type, the JSON shape, and validation.
 | Default list (`-created_at`) | `(tenant_id, created_at DESC) WHERE active` |
 | Kanban / grouped lists | `(tenant_id, <group field>, updated_at DESC) WHERE active` |
 | Record rule on owner | `(tenant_id, <owner field>, <group field>, updated_at DESC) WHERE active` |
-| `q=` search on `searchable` fields | `GIN (<col> gin_trgm_ops)` per searchable column (`pg_trgm`) |
+| `q=` search on `searchable` fields | `GIN (<col> gin_trgm_ops)` and `GIN (tenant_id, <col> gin_trgm_ops)` (`pg_trgm` + `btree_gin`) |
 | Sync upsert | the mandatory `UNIQUE (tenant_id, source_system, source_id)` |
 
 Partitioning is **not** used in 2.0.0: a single table with these indexes

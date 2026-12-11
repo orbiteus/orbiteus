@@ -19,14 +19,16 @@ test name, or screenshot). No partial credit.
 - [x] TOTP + recovery codes. Evidence: TOTP tests in `t07` / totp module tests.
 - [x] PATs; OAuth 2.1 + PKCE; connected apps revocable. Evidence: `t07_pat.rs`,
       oauth tests.
-- [x] OIDC SSO + JIT. Evidence: **CI mock IdP** `t28_oidc.rs`. A live IdP is
-      operator config (`ORB_OIDC_*`), not a second SKU.
+- [x] OIDC SSO + JIT. Evidence: mock IdP `t28_oidc.rs` (JIT, link, domain,
+      state mismatch, **nonce mismatch**, SSO-hash password reject). Live IdP
+      is operator config (`ORB_OIDC_*`), not a second SKU.
 - [x] CSRF on cookie mutations. Evidence: csrf middleware tests.
 - [x] Login rate limits. Evidence: t04 rate-limit tests.
 - [x] JWT and secrets key rotation. Evidence: `orbiteusd/tests/t16_rotate.rs`.
 - [x] Production TLS hybrid `X25519MLKEM768`. Evidence: `deploy/nginx.conf`
-      `ssl_conf_command Groups`; `scripts/check_pqc_tls.sh`; CI clippy rustls
-      not `ring`.
+      `ssl_conf_command Groups`; `t03_http::edge_nginx_offers_hybrid_mlkem`;
+      `scripts/check_pqc_tls.sh` on compose `:18443` in CI
+      `e2e-live` (required, not allow-failure).
 
 ## 3. Data, RBAC, audit
 
@@ -78,7 +80,7 @@ test name, or screenshot). No partial credit.
       `orbiteus-web/src/locales/`.
 - [x] Playwright e2e on mocked SPA. Evidence: CI `web` → `test:e2e`.
 - [x] Playwright **live** against compose `:18080`. Evidence: `test:e2e:live`;
-      GitHub Actions job `e2e-live`.
+      CI job `e2e-live`.
 
 ## 7. Operations
 
@@ -95,9 +97,9 @@ test name, or screenshot). No partial credit.
       `resolver 127.0.0.11`, `$orb_kernel`). Evidence: `t03_http.rs`
       `edge_nginx_resolves_kernel_via_docker_dns`.
 
-## 8. Parity with 1.x (ADR-0031)
+## 8. Functional parity (ADR-0031)
 
-- [x] Map [37](./37-parity-with-1x.md) implemented. Evidence: T29–T40 tests
+- [x] Map [37](./37-parity-map.md) implemented. Evidence: T29–T40 tests
       (`t29_parity.rs` and following).
 - [x] Customer-shaped path: login, objects, portal, agent/MCP tool. Evidence:
       `t50_workplace.rs`, portal tests, `t41_agents.rs`, `t17_mcp.rs`.

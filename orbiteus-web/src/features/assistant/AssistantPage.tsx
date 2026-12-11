@@ -24,11 +24,12 @@ type Run = {
 type Agent = { code: string; name: string };
 
 function ToolSteps({ run }: { run: Run }) {
+  const { t } = useTranslation();
   const tools = (run.messages ?? []).filter((m) => m.role === "tool" || (m.tool_calls && m.tool_calls.length));
   if (tools.length === 0) return null;
   return (
     <details className="mt-2 text-xs text-zinc-500">
-      <summary>Tool steps</summary>
+      <summary>{t("ui.toolSteps")}</summary>
       <ul className="mt-1 space-y-1">
         {tools.map((m, i) => (
           <li key={i} className="font-mono">
@@ -167,17 +168,17 @@ export function AssistantPage() {
             <Input
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Ask the assistant…"
+              placeholder={t("ui.askAssistant")}
             />
             <Button type="submit" disabled={start.isPending}>
-              Send
+              {t("ui.send")}
             </Button>
           </form>
-          {start.isPending ? <p className="text-sm text-zinc-500">Streaming…</p> : null}
-          {runs.isLoading ? <LoadingState message="Loading runs…" /> : null}
-          {runs.isError ? <ErrorState message="Could not load agent runs." /> : null}
+          {start.isPending ? <p className="text-sm text-zinc-500">{t("ui.streaming")}</p> : null}
+          {runs.isLoading ? <LoadingState message={t("ui.loadingRuns")} /> : null}
+          {runs.isError ? <ErrorState message={t("ui.loadRunsFailed")} /> : null}
           {runs.isSuccess && thread.length === 0 ? (
-            <EmptyState message="No runs yet. Send a prompt to start." />
+            <EmptyState message={t("ui.emptyAssistant")} />
           ) : null}
           <ul className="max-w-2xl space-y-3">
             {thread.map((row) => (

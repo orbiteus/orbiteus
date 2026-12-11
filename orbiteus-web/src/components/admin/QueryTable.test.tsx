@@ -3,6 +3,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { QueryTable } from "@/components/admin/QueryTable";
+import i18n from "@/lib/i18n";
+
+void i18n;
 
 function Harness({
   loader,

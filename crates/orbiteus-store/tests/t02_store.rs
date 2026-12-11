@@ -41,7 +41,8 @@ fn principal() -> Principal {
 async fn fresh_db_migrates(pool: PgPool) {
     let dirs = MigrationDirs::kernel_only(kernel_src());
     let report = migrate::run(&pool, &dirs).await.expect("migrate");
-    assert_eq!(report.applied.len(), 1);
+    let n = kernel_sql_count();
+    assert_eq!(report.applied.len(), n);
     assert_eq!(report.applied[0].source, "kernel");
     assert_eq!(report.applied[0].version, 1);
     assert_eq!(report.applied[0].name, "kernel");
@@ -101,16 +102,25 @@ async fn concurrent_runners_one_applies(pool: PgPool) {
     let (r1, r2) = tokio::join!(migrate::run(&a, &dirs_a), migrate::run(&b, &dirs_b));
     let r1 = r1.expect("r1");
     let r2 = r2.expect("r2");
+    let files = kernel_sql_count();
     assert_eq!(
         r1.applied.len() + r2.applied.len(),
-        1,
-        "exactly one runner applies"
+        files,
+        "exactly one runner applies all files"
     );
     let n: i64 = sqlx::query_scalar("SELECT count(*) FROM kernel_schema_migrations")
         .fetch_one(&pool)
         .await
         .expect("count");
-    assert_eq!(n, 1);
+    assert_eq!(n, files as i64);
+}
+
+fn kernel_sql_count() -> usize {
+    fs::read_dir(kernel_src())
+        .expect("migrations")
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().and_then(|x| x.to_str()) == Some("sql"))
+        .count()
 }
 
 #[sqlx::test(migrations = false)]

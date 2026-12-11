@@ -2,8 +2,8 @@
 
 ## Folder structure
 
-CalTraining layout: Vite + `src/app/App.tsx` routes. **Never** loop
-model/TOML fields into inputs ([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
+explicit-route layout: Vite + `src/app/App.tsx` routes. **Never** loop
+model/TOML fields into inputs ([ADR-0035](./adr/0035-vite-spa-not-mantine.md)).
 
 ```
 orbiteus-web/
@@ -16,7 +16,7 @@ orbiteus-web/
   src/
     main.tsx
     app/
-      App.tsx                  # THE route table (CalTraining)
+      App.tsx                  # THE route table 
       layout/
         nav.ts
     styles.css                 # @import "tailwindcss"; theme tokens
@@ -55,7 +55,7 @@ orbiteus-web/
 If the user asked for a kanban / pipeline / calendar / detail, **that** is
 the page. Do not emit a Mantine (or shadcn) form of every SeaORM column.
 
-1. Create `src/features/<feature>/<Name>Page.tsx` (CalTraining).
+1. Create `src/features/<feature>/<Name>Page.tsx` .
 2. Hooks in `src/features/<feature>/api.ts` (`openapi-fetch` + Query).
 3. Register the route in `src/app/App.tsx`.
 4. Optional nav entry.
@@ -175,7 +175,7 @@ Rules: keys start with `[module, object, …]`; invalidate by prefix; never
 
 ## Routes — `src/app/App.tsx`
 
-CalTraining: `<Routes>` / `<Route>` (React Router). This list must match
+Vite SPA: `<Routes>` / `<Route>` (React Router). This list must match
 [06-frontend.md](./06-frontend.md). Example: `/login`, `/`, `/admin/companies`,
 `/admin/*`, `/portal`.
 Admin routes are hidden in `nav.ts` and guarded in the page (redirect to

@@ -4,7 +4,7 @@
 
 ## 2.0.0 — 2026-12-10
 
-General availability of the 2.0 line. Rust kernel + CalTraining SPA.
+General availability of the 2.0 line. Rust kernel + Vite SPA.
 Cookie sessions, RBAC, MCP, staff agents, knowledge (vector with an
 OpenAI-compatible provider or full-text fallback), portal, PQC hybrid TLS
 at nginx. Cache policy T51. Nginx re-resolves `orbiteusd` via Docker DNS
@@ -28,8 +28,8 @@ Workplace SPA keeps one SSE connection (`object:*`, `agent-run:*`) and
 refetches lists when another session writes — no full page reload. Kernel
 restart reconnects and refetches.
 
-Swagger UI at `/api/v2/docs` and ReDoc at `/api/v2/redoc` (1.x `/api/docs`
-and `/api/redoc`). Spec remains `/api/v2/openapi.json`. Kernel paths come
+Swagger UI at `/api/v2/docs` and ReDoc at `/api/v2/redoc`. Spec remains
+`/api/v2/openapi.json`. Kernel paths come
 from `#[utoipa::path]` + `utoipa-axum` `routes!()` (not a hand-written JSON
 map); object/action paths still expand from the module registry.
 
@@ -55,7 +55,7 @@ GitLab tag expected: `v2.0.0-alpha.1`.
 ## 2.0.0-alpha — 2026-12-07
 
 First greenfield 2.0 kernel (`orbiteusd` Axum + Tokio + SeaORM/sqlx) and
-CalTraining SPA (`orbiteus-web`). Cookie sessions, RBAC, generic objects,
+Vite SPA (`orbiteus-web`). Cookie sessions, RBAC, generic objects,
 actions/outbox, MCP Streamable HTTP, OAuth 2.1 PKCE, OIDC JIT, knowledge
 layer, inbound reference module, Docker compose (nginx + kernel + worker +
 web + Postgres + Redis). No Python runtime in the default stack.

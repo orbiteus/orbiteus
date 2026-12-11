@@ -1,6 +1,6 @@
 # Diagram sources (Orbiteus 2.0)
 
-Mermaid files can be rendered in GitHub, VS Code, or exported:
+Mermaid files can be rendered in the editor or exported:
 
 ```bash
 # example — if @mermaid-js/mermaid-cli is installed

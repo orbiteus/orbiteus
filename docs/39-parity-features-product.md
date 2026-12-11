@@ -1,6 +1,6 @@
 # 39 — Parity features: AI, portal, admin, UI (F9–F12, F14, F15, F18–F20)
 
-Specifications required by [ADR-0031](./adr/0031-full-parity-with-1x.md).
+Specifications required by [ADR-0031](./adr/0031-full-functional-parity.md).
 Engine and data features are in [38-parity-features.md](./38-parity-features.md).
 
 Kernel migration for this file: `0006_parity_product.sql`.
@@ -45,7 +45,7 @@ CREATE TABLE kernel_ai_credentials (
 ## F10 — Agents, agent runs, chat
 
 The kernel runs the LLM loop
-([ADR-0033](./adr/0033-system-status-rust-next.md), T41). No Python sidecar.
+([ADR-0033](./adr/0033-system-status-rust-next.md), T41). No Python worker process.
 The kernel owns definitions, permissions, audit, and streaming.
 An agent is an **identity** (prompt, allowlist, trigger), not a visual
 workflow canvas ([47](./47-ai-surface.md)).
@@ -149,7 +149,7 @@ Agent output may contain fenced blocks:
 ```
 ````
 
-rendered with Recharts (bar/line/pie) — this replaces the 1.x AI dashboard.
+rendered with Recharts (bar/line/pie) on the assistant surface.
 `orbiteus-table` blocks render as shadcn tables.
 
 ---
@@ -255,7 +255,7 @@ Tenant setting `mail.smtp` overrides `ORB_SMTP_URL` for that tenant:
   `POST /api/v2/admin/mail/test-connection` (SMTP EHLO + auth, returns
   error text), `POST /api/v2/admin/mail/send-test { to }`.
 - The SPA shows the placeholder-host hint for hosts like `*.example`,
-  `smtp.test.*`, `localhost` (1.x behaviour).
+  `smtp.test.*`, `localhost`.
 
 ---
 
@@ -317,7 +317,7 @@ pnpm --dir orbiteus-web scaffold crm.lead --kind kanban --group-by stage_id
   `src/features/<module>/api.ts` hooks (appends if the file exists),
   `src/locales/en/<module>.json` keys, and prints the `App.tsx` route and nav snippet.
 - `--kind` must match the requested view. Kanban request ⇒ kanban page, not a
-  form of every column. Generated code is CalTraining-shaped source
+  form of every column. Generated code is SPA-shaped source
   ([28-frontend-conventions.md](./28-frontend-conventions.md)): list table,
   RHF+zod **starting** form (developer owns it; never a runtime field loop),
   kanban with `useInfiniteQuery`, `@dnd-kit`, virtualization.

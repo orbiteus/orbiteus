@@ -77,7 +77,7 @@ clap = { version = "4.5", features = ["derive"] }
 dotenvy = "0.15"
 futures = "0.3"
 pgvector = "0.4"
-pdf-extract = "0.9"
+pdf-extract = "0.12"
 html2text = "0.15"
 openidconnect = "4.1"
 croner = "3"

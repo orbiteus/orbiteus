@@ -10,7 +10,7 @@
 ## Context
 
 [39 F10](../39-parity-features-product.md) requires fenced `orbiteus-chart`
-blocks in agent output (bar / line / pie) as the 1.x AI dashboard replacement.
+blocks in agent output (bar / line / pie) on the assistant surface.
 The stack table listed Recharts as unused. Implementing charts with a
 one-off SVG kit would diverge from the frozen F10 contract.
 

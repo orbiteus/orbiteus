@@ -28,13 +28,13 @@ is binding for the 2.0 line. Summary:
 | Migrations | SeaORM (`sea-orm-migration`) from model TOML |
 | IDs | UUIDv7 |
 | Errors | RFC 9457 `application/problem+json` |
-| Passwords | argon2id; legacy 1.x bcrypt verified and rehashed on login |
+| Passwords | argon2id; legacy bcrypt verified and rehashed on login |
 | Refresh tokens | Opaque, hashed in Postgres, rotated, reuse ⇒ revoke family |
 | CSRF | Double-submit cookie `orb_csrf` + header `X-CSRF-Token` |
 | Rust handlers | Built-ins + `module:` handlers; **no** `runtime = python` |
-| Frontend | Vite + React Router + Tailwind + shadcn (CalTraining); no ORM field-loop forms |
+| Frontend | Vite + React Router + Tailwind + shadcn ; no ORM field-loop forms |
 | White-label | `app.toml` instance identity; F15 tenant overlay; no hardcoded Orbiteus chrome |
-| Delivery | Greenfield: assemble + stitch + core; do not port 1.x source |
+| Delivery | Greenfield: assemble + stitch + core; do not port another source tree |
 | Public TLS | Hybrid `X25519MLKEM768` (ADR-0040); JWT stays HS256; secrets AES-256-GCM |
 
 ## Consequences
@@ -46,7 +46,7 @@ is binding for the 2.0 line. Summary:
 
 - Leave choices to implementation PRs — rejected: produces inconsistent code.
 - gRPC for a Python worker — rejected: there is no Python worker (ADR-0033).
-- YAML for access rules (1.x) — rejected: two parsers; TOML is native to the
+- YAML for access rules — rejected: two parsers; TOML is native to the
   Rust toolchain and Python 3.11+ (`tomllib`).
 
 ## References

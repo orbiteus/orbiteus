@@ -12,7 +12,7 @@ pub mod problem;
 pub mod realtime;
 pub mod time;
 
-pub use config::{Config, OidcConfig, RuntimeEnv};
+pub use config::{Config, OidcConfig, RateLimits, RuntimeEnv};
 pub use error::ConfigError;
 pub use identity::AppIdentity;
 pub use ids::new_id;

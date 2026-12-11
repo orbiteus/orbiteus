@@ -62,7 +62,7 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 
 | # | Topic | Decision |
 |---|-------|----------|
-| D36 | App | `orbiteus-web/`, Vite + React + TypeScript, pnpm (ADR-0035, CalTraining) |
+| D36 | App | `orbiteus-web/`, Vite + React + TypeScript, pnpm (ADR-0035) |
 | D37 | Router | React Router in `src/app/App.tsx`; never generated from modules or ORM |
 | D38 | Styling | Tailwind 4 (`@tailwindcss/vite`), shadcn in `src/components/ui/` |
 | D39 | HTTP | `openapi-fetch` with `credentials: "include"`; no axios |
@@ -98,7 +98,7 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 | D59 | Key rotation | `*_PREVIOUS` env vars (verify/decrypt only) + `orbiteusd rotate-secrets` |
 | D60 | Audit retention | Per-tenant `audit.retention_days` ≥ 30; `auth.*`/`admin.*` ≥ 365 days |
 
-## Added by ADR-0031 (full parity with 1.x)
+## Added by ADR-0031 (full functional parity)
 
 | # | Topic | Decision |
 |---|-------|----------|
@@ -125,19 +125,19 @@ one, write an ADR that supersedes [ADR-0029](./adr/0029-implementation-defaults.
 
 | # | Topic | Decision |
 |---|-------|----------|
-| D74 | Delivery | Greenfield: assemble substrate, stitch, write core. Do not transpile 1.x ([41](./41-build-methodology.md)) |
+| D74 | Delivery | Greenfield: assemble substrate, stitch, write core ([41](./41-build-methodology.md)) |
 
 ## Added by ADR-0038 (brand)
 
 | # | Topic | Decision |
 |---|-------|----------|
-| D75 | Product | One Orbiteus. Public = Rust engine. Python 1.x = git tags only, not a second SKU ([ADR-0038](./adr/0038-one-orbiteus-rust-public.md)) |
+| D75 | Product | One Orbiteus. Public = this engine ([ADR-0038](./adr/0038-one-orbiteus-rust-public.md)) |
 
 ## Added by ADR-0039 (core ship set)
 
 | # | Topic | Decision |
 |---|-------|----------|
-| D76 | Core workplace | v2.0.0 ships 1.x core IA and modules (Dashboard, SYSTEM/AI/Settings/Technical, Base+locales+auth) as CalTraining pages ([43](./43-core-ship-set.md)) |
+| D76 | Core workplace | Ships core IA and modules (Dashboard, SYSTEM/AI/Settings/Technical, Base+locales+auth) as feature pages ([43](./43-core-ship-set.md)) |
 
 ## Added by ADR-0040 (post-quantum)
 

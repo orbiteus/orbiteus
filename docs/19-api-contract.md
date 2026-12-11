@@ -173,8 +173,8 @@ Unknown keys ⇒ `422`.
 | GET | `/health/ready` | none (checks DB + Redis) |
 | GET | `/metrics` | none, bind to internal network in prod |
 | GET | `/api/v2/openapi.json` | none |
-| GET | `/api/v2/docs` | none — Swagger UI (1.x `/api/docs`) |
-| GET | `/api/v2/redoc` | none — ReDoc (1.x `/api/redoc`) |
+| GET | `/api/v2/docs` | none — Swagger UI |
+| GET | `/api/v2/redoc` | none — ReDoc |
 | GET | `/api/v2/system/status` | any — see below |
 | GET | `/api/v2/realtime/sse` | cookie/bearer (`topics=object:*,agent-run:*`) |
 | ANY | `/mcp` | bearer — [25-mcp-server.md](./25-mcp-server.md) |
@@ -220,7 +220,7 @@ superadmin / `kernel.admin` (others get `null`). No Python component ids.
 | `<field>__contains=v` | `ILIKE '%v%'` (string, text) — escape `%` and `_` |
 | `<field>__startswith=v` | `ILIKE 'v%'` |
 | `<field>__isnull=true\|false` | IS [NOT] NULL |
-| `q=v` | OR of `ILIKE '%v%'` over `searchable` fields |
+| `q=v` | OR of `ILIKE '%v%'` over `searchable` fields. Default `count=none` (no capped `COUNT`); pass `count=capped` if the UI needs a total. |
 | `active=false` | include soft-deleted only; default filter is `active=true` |
 | `sort=a,-b` | comma list, `-` = DESC; only declared or system fields |
 | `limit` | default 50, max 500 |
@@ -231,7 +231,8 @@ superadmin / `kernel.admin` (others get `null`). No Python component ids.
 
 Default list `count` is `capped` (exact up to 10,000). Point lookups
 (`limit=1` plus equality filters, no `q`) skip `ORDER BY` and the count
-query unless `sort` / `count` are set explicitly. `GET /api/v2/objects/{m}/{o}/{id}`
+query unless `sort` / `count` are set explicitly. `q=` searches skip the
+count unless `count=` is set. `GET /api/v2/objects/{m}/{o}/{id}`
 is a primary-key read, not a list.
 
 `total` costs a `COUNT(*)` over matching rows. On tables with

@@ -98,11 +98,11 @@ export function PartnersPage() {
       if (!r.ok) throw new Error("create failed");
     },
     onSuccess: () => {
-      toast.success(editing ? "Partner saved" : "Partner created");
+      toast.success(editing ? t("ui.saved") : t("ui.created"));
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ["base", "partner", "list"] });
     },
-    onError: () => toast.error("Could not save partner"),
+    onError: () => toast.error(t("ui.couldNotSave")),
   });
 
   const remove = useMutation({
@@ -111,11 +111,11 @@ export function PartnersPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Partner deleted");
+      toast.success(t("ui.deleted"));
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ["base", "partner", "list"] });
     },
-    onError: () => toast.error("Could not delete partner"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -133,7 +133,7 @@ export function PartnersPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No partners yet."
+        empty={t("ui.emptyPartners")}
         rowKey={(r) => r.id}
         onRowClick={openEdit}
         columns={[

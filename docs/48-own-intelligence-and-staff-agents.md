@@ -153,7 +153,7 @@ framework.
 | Silent fine-tune of tenant data at a lab | Egress policy default: **no vendor training** |
 | Auto-UI of every object as an “agent skill” | ADR-0028 / 0035 |
 | Employee agent that runs as another user | Personal agents run as owner only |
-| Python training sidecar | ADR-0033 |
+| Python training process | ADR-0033 |
 
 ---
 
@@ -228,7 +228,7 @@ Create:
 
 ### 5.3 Workplace IA
 
-Keep the 1.x rail ([43](./43-core-ship-set.md)). Add **jobs**:
+Keep the workplace rail ([43](./43-core-ship-set.md)). Add **jobs**:
 
 | Route | Job |
 |-------|-----|

@@ -111,7 +111,7 @@ and runs under `["agent-runs"]`; SSE still maps `kernel.agent` →
    `/api/` and `/mcp`. Gzip off on `/api/` and `/metrics`.
 8. **Status:** tile `cache` reports Redis PING + role-cache subscriber
    alive, not a fake “Kernel cache API” string. Overall `degraded` if
-   Redis is down (rate limit fail-open still applies).
+   Redis is down (rate-limit fail-closed in production still applies).
 9. **Operators:** rolling kernel restart flushes RAM caches. Redis
    `FLUSHDB` is allowed in **development only**; production never flushes
    rate-limit/lock DB as a “cache clear” (it is the same Redis). There is
@@ -128,20 +128,32 @@ runs, evals, share-links. Status tile `cache` follows Redis PING. Tests:
 ## Rate limiting
 
 Fixed window counters with `INCR` + `EXPIRE` (one Lua script, atomic).
+**Defaults** below; the **instance operator** changes them with `ORB_RATE_LIMIT_*`
+(`.env`, `.env.host`, compose). Solution modules must not fork `rate_layer.rs`.
 
-| Bucket | Limit | Window | Applies to |
-|--------|-------|--------|-----------|
-| `ip` | 120 | 60 s | unauthenticated requests |
-| `login_email` | 10 | 60 s | `/auth/login` per lowercased email |
-| `login_ip` | 30 | 60 s | `/auth/login` per IP |
-| `user` | 600 | 60 s | authenticated requests per user |
-| `tenant` | 6000 | 60 s | all requests per tenant |
-| `mcp_user` | 120 | 60 s | `/mcp` tool calls per user |
-| `knowledge_search` | 60 | 60 s | knowledge searches per user (REST + MCP; each costs one embedding call) |
-| `knowledge_upload` | 30 | 60 s | uploads per user |
+| Bucket | Default | Env | Applies to |
+|--------|---------|-----|-----------|
+| `ip` | 120 | `ORB_RATE_LIMIT_IP` | unauthenticated requests |
+| `login_email` | 10 | `ORB_RATE_LIMIT_LOGIN_EMAIL` | `/auth/login` per lowercased email |
+| `login_ip` | 30 | `ORB_RATE_LIMIT_LOGIN_IP` | `/auth/login` per IP |
+| `user` | 3000 | `ORB_RATE_LIMIT_USER` | authenticated requests per user |
+| `tenant` | 30000 | `ORB_RATE_LIMIT_TENANT` | all authenticated requests per tenant |
+| `mcp_user` | 120 | `ORB_RATE_LIMIT_MCP_USER` | `/mcp` tool calls per user |
+
+Window: `ORB_RATE_LIMIT_WINDOW_SECS` (default 60).
+
+SPA workplace at these defaults: SSE + 30 s query staleTime. One user can
+sustain ~50 RPS until the 3000/min bucket. Login brute-force stays tight
+(`LOGIN_EMAIL` 10 / `LOGIN_IP` 30). Operators may lower USER/TENANT in
+production. Do not set `ORB_RATE_LIMIT_ENABLED=false` in production.
 
 Exceeded ⇒ `429 rate_limit.exceeded` with `Retry-After` (seconds to window
-end). Redis down ⇒ **fail open** and log `warn` once per minute.
+end). The kernel also keeps a **per-window in-process counter** (capped /
+pruned) so `FLUSHALL` on Redis cannot bypass login buckets until the window
+rolls or `orbiteusd` restarts. Redis down ⇒ **fail closed** in
+`ORB_ENV=production` (429, `warn`);
+**fail open** in development/test unless `ORB_RATE_LIMIT_FAIL_OPEN` is set.
+Log `warn` at most once per minute.
 
 Client IP: `X-Forwarded-For` first entry **only** when the direct peer is in
 `ORB_TRUSTED_PROXIES` (CIDR list, default `127.0.0.1/32,::1/128`, plus the

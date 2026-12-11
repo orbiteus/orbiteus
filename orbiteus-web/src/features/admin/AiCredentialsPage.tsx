@@ -70,10 +70,10 @@ export function AiCredentialsPage() {
     },
     onSuccess: () => {
       setApiKey("");
-      toast.success("Credential stored");
+      toast.success(t("ui.credentialStored"));
       void qc.invalidateQueries({ queryKey: ["admin", "ai-credentials"] });
     },
-    onError: () => toast.error("Could not store credential"),
+    onError: () => toast.error(t("ui.couldNotStore")),
   });
 
   const test = useMutation({
@@ -84,8 +84,8 @@ export function AiCredentialsPage() {
       });
       if (!r.ok) throw new Error("test failed");
     },
-    onSuccess: () => toast.success("Provider responded"),
-    onError: () => toast.error("Provider test failed"),
+    onSuccess: () => toast.success(t("ui.providerResponded")),
+    onError: () => toast.error(t("ui.providerTestFailed")),
   });
 
   const saveBudget = useMutation({
@@ -97,8 +97,8 @@ export function AiCredentialsPage() {
       });
       if (!r.ok) throw new Error("budget failed");
     },
-    onSuccess: () => toast.success("Token budget saved"),
-    onError: () => toast.error("Could not save budget"),
+    onSuccess: () => toast.success(t("ui.tokenBudgetSaved")),
+    onError: () => toast.error(t("ui.couldNotSaveBudget")),
   });
 
   const remove = useMutation({
@@ -107,10 +107,10 @@ export function AiCredentialsPage() {
       if (!r.ok && r.status !== 204) throw new Error("delete failed");
     },
     onSuccess: () => {
-      toast.success("Credential deleted");
+      toast.success(t("ui.deleted"));
       void qc.invalidateQueries({ queryKey: ["admin", "ai-credentials"] });
     },
-    onError: () => toast.error("Could not delete credential"),
+    onError: () => toast.error(t("ui.couldNotDelete")),
   });
 
   return (
@@ -147,10 +147,10 @@ export function AiCredentialsPage() {
               body: "{}",
             });
             if (!r.ok) {
-              toast.error("Export failed");
+              toast.error(t("ui.exportFailed"));
               return;
             }
-            toast.success("Export ready");
+            toast.success(t("ui.exportReady"));
           }}
         >
           Export redacted traces
@@ -247,7 +247,7 @@ export function AiCredentialsPage() {
       </Card>
       <QueryTable
         query={q}
-        empty="No providers configured."
+        empty={t("ui.emptyProviders")}
         rowKey={(r) => r.id}
         columns={[
           { key: "p", header: "Provider", cell: (r) => r.provider },

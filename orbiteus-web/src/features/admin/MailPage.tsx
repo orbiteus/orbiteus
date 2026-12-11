@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { ErrorState, LoadingState } from "@/components/common/EmptyState";
@@ -12,6 +13,7 @@ import { apiFetch } from "@/lib/http";
 import { asRecord } from "@/lib/json";
 
 export function MailPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin", "mail"],
@@ -54,10 +56,10 @@ export function MailPage() {
     },
     onSuccess: () => {
       setPassword("");
-      toast.success("Mail settings saved");
+      toast.success(t("ui.saved"));
       void qc.invalidateQueries({ queryKey: ["admin", "mail"] });
     },
-    onError: () => toast.error("Could not save mail settings"),
+    onError: () => toast.error(t("ui.couldNotSave")),
   });
 
   const testSend = useMutation({
@@ -69,8 +71,8 @@ export function MailPage() {
       if (!r.ok) throw new Error("test failed");
       return r.json();
     },
-    onSuccess: () => toast.success("Test send queued"),
-    onError: () => toast.error("Test send failed"),
+    onSuccess: () => toast.success(t("ui.testQueued")),
+    onError: () => toast.error(t("ui.testFailed")),
   });
 
   const configured = Boolean(q.data?.configured ?? q.data?.password_set ?? host);
@@ -98,8 +100,8 @@ export function MailPage() {
           <span className="rounded-full bg-zinc-100 px-2.5 py-1">Password stored</span>
         ) : null}
       </div>
-      {q.isLoading ? <LoadingState message="Loading mail settings…" /> : null}
-      {q.isError ? <ErrorState message="Could not load mail settings." /> : null}
+      {q.isLoading ? <LoadingState message={t("ui.loadingMail")} /> : null}
+      {q.isError ? <ErrorState message={t("ui.loadMailFailed")} /> : null}
       <Card className="space-y-4">
         <p className="text-sm font-semibold">SMTP server</p>
         <div className="grid gap-3 sm:grid-cols-2">

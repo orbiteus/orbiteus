@@ -1,12 +1,12 @@
 # 06 — Frontend (`orbiteus-web`)
 
-**Shape and host:** CalTraining SPA — Vite, React Router, Tailwind,
+**Shape and host:** Vite, React Router, Tailwind,
 shadcn/Radix, TanStack Query, react-hook-form, Zod, openapi-fetch,
 i18next, sonner, lucide
-([ADR-0035](./adr/0035-caltrain-frontend-not-mantine.md)).
+([ADR-0035](./adr/0035-vite-spa-not-mantine.md)).
 
 **Versions:** current stable ([03-stack-and-versions.md](./03-stack-and-versions.md)),
-not the CalTraining lockfile.
+not a third-party lockfile.
 
 **Not:** Mantine, Next.js as host, Tabler, axios, JSON views, catch-all
 `[module]/[model]`, generic forms of ORM/TOML columns, a second portal app.
@@ -16,10 +16,10 @@ Implementation rules:
 
 ## Principles
 
-1. **Routes are source code** in `src/app/App.tsx` (CalTraining). The UI
+1. **Routes are source code** in `src/app/App.tsx` . The UI
    never reads module manifests or `ui-config` to build menus.
 2. **A requested view is a feature page**, not a field loop. Kanban stays
-   kanban. Same pattern as CalTraining `CrmPipelinePage`.
+   kanban. Same pattern as any other named feature page.
 3. **One data path.** TanStack Query + `openapi-fetch`, types from
    `orbiteusd` OpenAPI. Kernel generates APIs; it does not generate screens.
 4. **Same actions as the assistant.** Buttons and ⌘K call
@@ -27,7 +27,7 @@ Implementation rules:
    `x-orbiteus-object` record pickers). Product actions live in
    `modules/base/actions.toml`.
 5. **No secrets in the browser.** httpOnly cookies (do not copy
-   CalTraining `localStorage` JWT).
+   `localStorage` JWT).
 6. **Chrome is white-label.** Title, logo, favicon, login, welcome come from
    `GET /api/v2/branding` ([40](./40-white-label.md)). Never hardcode
    `Orbiteus` in layout. `/admin/branding` is the **tenant overlay**, not
@@ -51,9 +51,9 @@ Kernel restart drops the stream; reconnect invalidates every query.
 
 ## Screens in 2.0.0
 
-The **core ship set** (1.x Settings / Technical / AI + `base`) is required
+The **core ship set** (Settings / Technical / AI + `base`) is required
 at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
-([ADR-0039](./adr/0039-core-ship-set-matches-1x.md)). Summary:
+([ADR-0039](./adr/0039-core-ship-set.md)). Summary:
 
 | Route | Purpose |
 |-------|---------|
@@ -79,7 +79,7 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | `/s/:token`, `/portal` | Partner portal (F11) |
 | `/admin/objects`, `/admin/roles`, `/admin/modules`, `/admin/schedules`, `/admin/webhooks`, `/admin/attachments`, `/admin/sequences`, `/admin/ai`, `/admin/agents`, `/admin/agent-runs`, `/admin/mail`, `/admin/branding` | Technical + AI admin (F20) |
 
-Global: ⌘K. New object screens: scaffolding CLI emits CalTraining pages
+Global: ⌘K. New object screens: scaffolding CLI emits feature pages
 (F19), never Mantine, never `fields.map`.
 
 ## Portal
@@ -92,7 +92,7 @@ download), not a JSON dump
 ## i18n
 
 i18next JSON in `src/locales/<lang>/`. English canonical; **pl, de, fr**
-shipped like 1.x `modules/locales`.
+shipped in `src/locales/`.
 Kernel serves no UI strings. No `@orbiteus/i18n`.
 
 Locale is a **document** property: cookie `orb_lang`, `<html lang>`, dictionaries

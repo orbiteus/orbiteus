@@ -63,7 +63,15 @@ pub async fn insert_started(
     .bind(key)
     .bind(request_hash)
     .execute(&mut **tx)
-    .await?;
+    .await
+    .map_err(|e| {
+        if let sqlx::Error::Database(d) = &e
+            && d.code().as_deref() == Some("23505")
+        {
+            return StoreError::Unique;
+        }
+        StoreError::Sqlx(e)
+    })?;
     Ok(())
 }
 

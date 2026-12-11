@@ -6,15 +6,14 @@ white-label apps). Counsel reviews before a paid SKU.
 
 ## Policy (binding)
 
-Runtime and test dependencies: **MIT, Apache-2.0, BSD, ISC, Zlib,
-Unicode-3.0, PostgreSQL License**. **MPL-2.0** only file-level (do not
+Runtime and test dependencies: **MIT, Apache-2.0, BSD (including 0BSD),
+MIT-0, ISC, Zlib, Unicode-3.0, PostgreSQL License**. **MPL-2.0** only file-level (do not
 mix MPL code into our files). **No GPL, AGPL, LGPL, SSPL as a library
 we link.** Enforce with `cargo deny` and the Node license script
 ([03](./03-stack-and-versions.md), [33](./33-definition-of-done.md)).
 
-Until there is a lockfile, this chapter covers **direct** crates/npm
-from 03. Transitive crates are unknown until `cargo deny` / `pnpm` audit
-on T00.
+Direct crates/npm from [03](./03-stack-and-versions.md). Transitive set is
+enforced by `cargo deny` and `pnpm audit` on every CI run.
 
 ## What we own vs what we license
 
@@ -22,7 +21,7 @@ on T00.
 |-------|-------------|----------------|
 | Orbiteus **core** (TOML engine, RBAC, actions, MCP wiring, our screens) | Us | License to customers as we choose (OSS or paid), including white-label ([40](./40-white-label.md)). |
 | Substrate (Axum, SeaORM, React, Vite, shadcn copies, …) | Upstream authors | Use, modify, distribute **under their licenses**. We do **not** own React/SeaORM. Commercial closed-source Orbiteus is allowed by these permissive licenses if we keep notices. |
-| CalTraining **app** (`ladiesgym-app-caltraining`) | That product’s copyright | **Not** a dependency. We copy **architecture**, not their TSX/domain. |
+| Third-party workplace SPA used only as a **layout reference** | That product’s copyright | **Not** a dependency. We copy **architecture**, not their screens, domain, trademarks, or URLs. |
 | PostgreSQL, nginx | Upstream | Run beside us (compose). We do not rebrand them as Orbiteus. |
 | Redis image `redis:7` | See below | Use as **our** cache/pubsub in the customer’s deploy. We do not sell “Redis hosting.” |
 
@@ -81,7 +80,7 @@ Typical SPDX from crates.io (dual MIT/Apache-2.0 is the Rust default):
 | `pgvector/pgvector` | PostgreSQL License | Same. |
 | nginx | BSD-2-Clause | OK. |
 | distroless / Debian | Mix; ship third-party notices in the image | Do not strip copyright files. |
-| **`redis:7-alpine`** | Redis **7.2 and older**: BSD-3. **7.4+**: RSALv2 / SSPL (not OSI). | **On-prem:** Redis as our cache inside the customer’s stack is the intended use. **Do not** offer Redis-as-a-service. Prefer pinning **7.2-alpine** or switching to **Valkey** (BSD) at T24 if legal wants OSI-only. Record the pin in 03 “Locked at freeze.” |
+| **`redis:7-alpine`** | Redis **7.2 and older**: BSD-3. **7.4+**: RSALv2 / SSPL (not OSI). | **On-prem:** Redis as our cache inside the customer’s stack is the intended use. **Do not** offer Redis-as-a-service. Pin **7.2-alpine**. Record the pin in 03. |
 
 ## “Sell as ours” — allowed / not allowed
 
@@ -90,7 +89,7 @@ customer apps; modifying our core; vendoring shadcn components; linking
 Axum/SeaORM/React.
 
 **Not allowed / not true:** claiming we hold copyright on Tokio/React;
-removing LICENSE/NOTICE of Apache crates; copying the CalTraining
+removing LICENSE/NOTICE of Apache crates; copying the Vite SPA
 product; using GPL (e.g. Poppler) instead of `pdf-extract`; relicensing
 an MPL file as proprietary without complying with MPL.
 

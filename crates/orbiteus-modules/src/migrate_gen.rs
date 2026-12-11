@@ -23,6 +23,15 @@ pub struct MigrationPlan {
     pub warnings: Vec<String>,
 }
 
+fn emit_searchable_indexes(out: &mut String, table: &str, col: &str) {
+    out.push_str(&format!(
+        "CREATE INDEX ON {table} USING gin ({col} gin_trgm_ops);\n"
+    ));
+    out.push_str(&format!(
+        "CREATE INDEX ON {table} USING gin (tenant_id, {col} gin_trgm_ops);\n"
+    ));
+}
+
 /// CREATE TABLE + indexes for one object (no catalog).
 pub fn create_table_sql(module: &str, model: &ObjectModel) -> Result<String, String> {
     if !ident_ok(module) || !ident_ok(&model.object) {
@@ -58,10 +67,7 @@ pub fn create_table_sql(module: &str, model: &ObjectModel) -> Result<String, Str
             out.push_str(&format!("CREATE INDEX ON {table} ({});\n", f.name));
         }
         if f.searchable {
-            out.push_str(&format!(
-                "CREATE INDEX ON {table} USING gin ({0} gin_trgm_ops);\n",
-                f.name
-            ));
+            emit_searchable_indexes(&mut out, &table, &f.name);
         }
         if btree_eq_index(model, f) {
             out.push_str(&format!(
@@ -192,7 +198,8 @@ pub fn plan(
         }
     }
     if need_trgm {
-        sql.push_str("CREATE EXTENSION IF NOT EXISTS pg_trgm;\n\n");
+        sql.push_str("CREATE EXTENSION IF NOT EXISTS pg_trgm;\n");
+        sql.push_str("CREATE EXTENSION IF NOT EXISTS btree_gin;\n\n");
     }
     for model in models {
         let table = table_name(module, &model.object);
@@ -223,10 +230,7 @@ pub fn plan(
                                 sql.push_str(&format!("CREATE INDEX ON {table} ({});\n", f.name));
                             }
                             if f.searchable {
-                                sql.push_str(&format!(
-                                    "CREATE INDEX ON {table} USING gin ({0} gin_trgm_ops);\n",
-                                    f.name
-                                ));
+                                emit_searchable_indexes(&mut sql, &table, &f.name);
                             }
                             if btree_eq_index(model, f) {
                                 sql.push_str(&format!(
@@ -306,6 +310,8 @@ mod tests {
         }
         assert!(sql.contains("CREATE TABLE m_base_company"));
         assert!(sql.contains("CREATE INDEX ON m_base_company (tenant_id, name);"));
+        assert!(sql.contains("USING gin (name gin_trgm_ops)"));
+        assert!(sql.contains("USING gin (tenant_id, name gin_trgm_ops)"));
         assert!(sql.contains("CREATE TABLE m_base_partner"));
     }
 

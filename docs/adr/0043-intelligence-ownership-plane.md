@@ -33,7 +33,7 @@ not required to **own** the asset.
    new credential at the resulting server.
 5. Frontier rental stays first-class (BYOK). Specialized models are
    “the same loop, different `base_url`”.
-6. No marketplace of weights. No second Python training sidecar.
+6. No marketplace of weights. No second Python training process.
 
 ## Consequences
 

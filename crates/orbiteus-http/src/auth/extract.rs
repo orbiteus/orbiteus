@@ -88,6 +88,26 @@ async fn resolve_jwt(
     if !active || !tenant_active {
         return Err(ApiError::Unauthenticated);
     }
+    if let Some(sid) = claims.sid {
+        let live: bool = sqlx::query_scalar(
+            r#"
+            SELECT EXISTS(
+              SELECT 1 FROM kernel_sessions
+              WHERE id = $1 AND tenant_id = $2 AND user_id = $3
+                AND revoked_at IS NULL AND expires_at > now()
+            )
+            "#,
+        )
+        .bind(sid)
+        .bind(claims.tid)
+        .bind(claims.sub)
+        .fetch_one(&state.sqlx)
+        .await
+        .map_err(|e| ApiError::Internal(e.to_string()))?;
+        if !live {
+            return Err(ApiError::Unauthenticated);
+        }
+    }
     Ok(AuthUser {
         principal: Principal {
             user_id: claims.sub,

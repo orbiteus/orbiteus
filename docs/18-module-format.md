@@ -64,7 +64,7 @@ sensitive = false                       # true ⇒ value redacted in audit diff
 | `max_length` | int | none | `string` only |
 | `values` | [string] | — | `enum` only, required for enum |
 | `ref` | string | — | `ref` only, `<module>.<object>` |
-| `searchable` | bool | false | `string`/`text` only |
+| `searchable` | bool | false | `string`/`text` only. `make-migration` emits `gin (col gin_trgm_ops)` and `gin (tenant_id, col gin_trgm_ops)`. |
 | `sensitive` | bool | false | Redact in audit diff, logs, and LLM/MCP tool payloads when credential `redact_sensitive` ([48](./48-own-intelligence-and-staff-agents.md), ADR-0044) |
 | `readonly` | bool | false | Not writable via API (set by sync/handlers) |
 | `sequence` | string | none | `string` only: server-assigned number, pattern like `LEAD-{YYYY}-{seq:6}` ([38 F4](./38-parity-features.md#f4--sequences-document-numbers)) |

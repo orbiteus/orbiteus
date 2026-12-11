@@ -154,6 +154,9 @@ pub fn parse(model: &ObjectModel, pairs: &[(String, String)]) -> Result<ParsedLi
     if point_lookup && !count_explicit {
         count = CountMode::None;
     }
+    if q.is_some() && !count_explicit {
+        count = CountMode::None;
+    }
     Ok(ParsedList {
         filters,
         q,
@@ -354,6 +357,18 @@ mod tests {
         let p = parse(&partner(), &[]).expect("parse");
         assert!(matches!(p.count, CountMode::Capped));
         assert!(!p.sort.is_empty());
+    }
+
+    #[test]
+    fn q_search_skips_count_unless_explicit() {
+        let p = parse(&partner(), &[("q".into(), "acme".into())]).expect("parse");
+        assert!(matches!(p.count, CountMode::None));
+        let p = parse(
+            &partner(),
+            &[("q".into(), "acme".into()), ("count".into(), "capped".into())],
+        )
+        .expect("parse");
+        assert!(matches!(p.count, CountMode::Capped));
     }
 
     #[test]

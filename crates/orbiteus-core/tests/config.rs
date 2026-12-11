@@ -215,6 +215,26 @@ fn production_bootstrap_password_min_16() {
 }
 
 #[test]
+fn rate_limit_defaults_and_operator_override() {
+    let dir = tempfile_dir();
+    let toml = write_toml(&dir, "name = \"Acme Ops\"\nslug = \"acme-ops\"\n");
+    let cfg = Config::from_map(base_vars(&toml)).expect("cfg");
+    assert_eq!(cfg.rate_limits.user, 3000);
+    assert_eq!(cfg.rate_limits.tenant, 30_000);
+    assert_eq!(cfg.rate_limits.ip, 120);
+    assert_eq!(cfg.rate_limits.window_secs, 60);
+    let mut vars = base_vars(&toml);
+    vars.insert("ORB_RATE_LIMIT_USER".into(), "3000".into());
+    vars.insert("ORB_RATE_LIMIT_TENANT".into(), "30000".into());
+    let fat = Config::from_map(vars).expect("fat");
+    assert_eq!(fat.rate_limits.user, 3000);
+    assert_eq!(fat.rate_limits.tenant, 30000);
+    let mut zero = base_vars(&toml);
+    zero.insert("ORB_RATE_LIMIT_USER".into(), "0".into());
+    assert!(Config::from_map(zero).is_err());
+}
+
+#[test]
 fn committed_app_toml_and_example_secrets_load() {
     let crate_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let root = crate_dir.join("../..");

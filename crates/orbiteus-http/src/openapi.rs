@@ -1,4 +1,4 @@
-//! `/api/v2/openapi.json` plus Swagger/ReDoc HTML (1.x `/api/docs` analogue).
+//! `/api/v2/openapi.json` plus Swagger/ReDoc HTML.
 
 use std::sync::OnceLock;
 
@@ -163,7 +163,7 @@ fn html_esc(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// Swagger UI — 1.x `GET /api/docs`. Spec is same-origin `/api/v2/openapi.json`.
+/// Swagger UI. Spec is same-origin `/api/v2/openapi.json`.
 #[utoipa::path(get, path = "/api/v2/docs", operation_id = "get_api_v2_docs", tag = "system", summary = "Swagger UI", responses((status = 200, description = "ok")))]
 pub async fn swagger_ui(State(state): State<AppState>) -> Html<String> {
     let title = html_esc(&state.cfg.identity.name);
@@ -197,7 +197,7 @@ pub async fn swagger_ui(State(state): State<AppState>) -> Html<String> {
     ))
 }
 
-/// ReDoc — 1.x `GET /api/redoc`.
+/// ReDoc.
 #[utoipa::path(get, path = "/api/v2/redoc", operation_id = "get_api_v2_redoc", tag = "system", summary = "ReDoc", responses((status = 200, description = "ok")))]
 pub async fn redoc_ui(State(state): State<AppState>) -> Html<String> {
     let title = html_esc(&state.cfg.identity.name);

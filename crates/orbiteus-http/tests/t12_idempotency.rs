@@ -216,6 +216,64 @@ async fn idempotency_replay_conflict_and_in_progress() {
 }
 
 #[tokio::test]
+async fn idempotency_parallel_same_key_one_create() {
+    let (app, pool) = app(false).await;
+    let tenant = new_id();
+    sqlx::query("INSERT INTO kernel_tenants (id, slug, name) VALUES ($1,$2,$3)")
+        .bind(tenant)
+        .bind(format!("p{}", tenant.as_simple()))
+        .bind("Acme")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let uid = new_id();
+    let email = format!("{uid}@acme.test");
+    sqlx::query(
+        "INSERT INTO kernel_users (id, tenant_id, email, name, password_hash, is_superadmin) VALUES ($1,$2,$3,'Ada',$4,true)",
+    )
+    .bind(uid)
+    .bind(tenant)
+    .bind(&email)
+    .bind(hash_sync("correct-horse").unwrap())
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (cookies, csrf, app) = login(app, &email).await;
+    let key = format!("par-{}", new_id());
+    let body = serde_json::json!({"number": format!("PAR-{}", new_id().as_simple())});
+    let mk = || {
+        Request::builder()
+            .method("POST")
+            .uri("/api/v2/objects/okmod/item")
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::COOKIE, &cookies)
+            .header("x-csrf-token", &csrf)
+            .header("idempotency-key", &key)
+            .body(Body::from(serde_json::to_vec(&body).unwrap()))
+            .unwrap()
+    };
+    let (a, b, c, d) = tokio::join!(
+        app.clone().oneshot(mk()),
+        app.clone().oneshot(mk()),
+        app.clone().oneshot(mk()),
+        app.clone().oneshot(mk()),
+    );
+    let mut ids = Vec::new();
+    for res in [a, b, c, d] {
+        let res = res.unwrap();
+        assert_eq!(res.status(), StatusCode::CREATED, "parallel idempotency");
+        let bytes = axum::body::to_bytes(res.into_body(), 1_000_000)
+            .await
+            .unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        ids.push(json["id"].as_str().unwrap().to_string());
+    }
+    ids.sort();
+    ids.dedup();
+    assert_eq!(ids.len(), 1, "{ids:?}");
+}
+
+#[tokio::test]
 async fn unauthenticated_rate_limit_returns_429() {
     let (app, _) = app(true).await;
     let mut last = StatusCode::OK;

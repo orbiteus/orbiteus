@@ -1,6 +1,6 @@
 # 32 — Implementation plan (task cards)
 
-**Method:** greenfield assembly, not a 1.x port
+**Method:** greenfield assembly
 ([41-build-methodology.md](./41-build-methodology.md), [ADR-0037](./adr/0037-greenfield-not-a-port.md)).
 Each card **stitches substrate** or **writes core**. None of them mean
 “translate this FastAPI / Mantine file.”
@@ -70,8 +70,8 @@ flowchart LR
   T24 --> T25 --> T26
 ```
 
-Tasks T29–T40 implement full parity with 1.x
-([ADR-0031](./adr/0031-full-parity-with-1x.md), [37](./37-parity-with-1x.md)).
+Tasks T29–T40 implement full functional parity
+([ADR-0031](./adr/0031-full-functional-parity.md), [37](./37-parity-map.md)).
 
 ---
 
@@ -81,7 +81,7 @@ Tasks T29–T40 implement full parity with 1.x
 **Depends on:** —  **Read:** 14, 15, 30
 **Deliverables:** `Cargo.toml` (workspace, edition 2024, `[workspace.dependencies]` from 03),
 `rust-toolchain.toml`, empty crates from 14 with `lib.rs` + `#![forbid(unsafe_code)]`,
-`crates/test-support`, `deny.toml`, `docker-compose.v2.test.yml`, `.gitlab-ci.yml` jobs
+`crates/test-support`, `deny.toml`, `docker-compose.test.yml`, `.gitlab-ci.yml` jobs
 `rust-fmt-clippy`, `rust-test`, `rust-deny`, `docs`.
 **Steps:** 1) workspace + crates 2) compose test file (pg 5433, redis 6380) 3) CI file.
 **Acceptance:** `cargo build --workspace`, `cargo clippy … -D warnings`, `cargo deny check` green in CI;
@@ -193,7 +193,7 @@ are **T23**.
 ### T12 — Idempotency and rate limits
 **Depends on:** T10  **Read:** 22, 23
 **Deliverables:** idempotency middleware; rate-limit middleware (Lua script); cleanup task.
-**Acceptance:** replay, conflict, in-progress tests; 429 with `Retry-After`; Redis down ⇒ fail open.
+**Acceptance:** replay, conflict, in-progress tests; 429 with `Retry-After`; Redis down ⇒ fail-closed in production.
 
 ---
 
@@ -265,7 +265,7 @@ receives nothing; keep-alive every 20 s.
 
 ### T20 — SPA scaffold
 **Depends on:** T11  **Read:** 06, 28, 40
-**Deliverables:** `orbiteus-web` (Vite, React 19, React Router, Tailwind 4, shadcn init, CalTraining layout),
+**Deliverables:** `orbiteus-web` (Vite, React 19, React Router, Tailwind 4, shadcn init, explicit-route layout),
 `lib/*` from 28, branding query wired to title/logo/favicon, codegen script, i18n en/pl, ESLint, Vitest, Playwright config, CI `web` job.
 **Acceptance:** `lint`, `typecheck`, `test`, `build` green; `gen:api` drift check works;
 login heading uses `GET /branding` `name` (not a hardcoded Orbiteus string).
@@ -319,7 +319,7 @@ with a password; unsafe `next` (`//evil.com`) redirects to `/`.
 
 ---
 
-## Phase 6c — Parity with 1.x
+## Phase 6c — Functional parity
 
 ### T29 — Model-first migrations
 **Depends on:** T08  **Read:** 38 F1, 17
@@ -523,21 +523,21 @@ and `sensitive` cross-link.
 **Depends on:** T23, T27, T28, T29–T40  **Read:** 11, 16, 36, 45
 **Deliverables:** `crates/orbiteusd/Dockerfile` (multi-stage, distroless, non-root,
 cmake/C for **aws-lc-rs**),
-`orbiteus-web/Dockerfile` (nginx + Vite `dist/`), `docker-compose.v2.yml`
+`orbiteus-web/Dockerfile` (nginx + Vite `dist/`), `docker-compose.yml`
 (nginx, orbiteusd, orbiteusd-worker, web, db, redis),
 `deploy/v2/nginx.conf` (SPA fallback, `/api`, `/mcp`, `/health`, SSE no buffering,
 `client_max_body_size 26m`, **TLS 1.3 hybrid `X25519MLKEM768`**),
 `deploy/v2/env.example`, named volume for `ORB_FILES_PATH`.
-**Acceptance:** `docker compose -f docker-compose.v2.yml up` ⇒ login works; no python process
+**Acceptance:** `docker compose -f docker-compose.yml up` ⇒ login works; no python process
 in default profile (`docker compose top`); e2e job green against it; backup + restore procedure
 from 36 executed once on this stack and logged in the MR; TLS handshake
 negotiates `X25519MLKEM768` against a hybrid client; nginx OpenSSL ≥ 3.5.
 
-### T25 — 1.x → 2.0 data migration
+### T25 — Optional data import
 **Depends on:** T24  **Read:** 12
-**Deliverables:** `orbiteusd import-v1 --from <1.x DATABASE_URL>`: tenants, users (keeps bcrypt
+**Deliverables:** `orbiteusd import-v1 --from <DATABASE_URL>`: tenants, users (keeps bcrypt
 hashes), role assignments mapped by a TOML map file; dry-run mode; report.
-**Acceptance:** test with a 1.x schema fixture: users can log in with old passwords; rerun is idempotent.
+**Acceptance:** test with a schema fixture: users can log in with old passwords; rerun is idempotent.
 
 ### T51 — Cache management (all layers)
 **Depends on:** T19, T20, T24  **Read:** 23, 28, 36
@@ -551,5 +551,5 @@ in 36.
 ### T26 — DoD verification and `v2.0.0-rc.1`
 **Depends on:** T25  **Read:** 33
 **Deliverables:** checklist in 33 ticked with evidence links; "Locked at freeze" table in 03 filled;
-CHANGELOG entry; tag on GitLab; publish via `scripts/publish_github.sh` only for GA.
+CHANGELOG entry; annotated git tag on the origin remote.
 **Acceptance:** every item in 33 checked.

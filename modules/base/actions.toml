@@ -127,3 +127,11 @@ title                = "Company"
 [action.input_schema.properties.body]
 type  = "string"
 title = "Comment"
+
+[[schedule]]
+id       = "base.weekday_company_scan"
+action   = "base.search_companies"
+cron     = "0 7 * * 1-5"
+timezone = "Europe/Warsaw"
+enabled  = true
+input    = { q = "" }

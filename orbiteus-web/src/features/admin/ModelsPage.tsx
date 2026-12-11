@@ -42,7 +42,7 @@ export function ModelsPage() {
       <QueryTable
         query={q}
         rows={rows}
-        empty="No readable objects."
+        empty={t("ui.emptyModels")}
         rowKey={(r) => r.id}
         columns={[
           { key: "id", header: "Object", cell: (r) => <code className="text-xs">{r.id}</code> },

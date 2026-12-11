@@ -43,10 +43,10 @@ Documents, chunking, embeddings, `orbiteus__search_knowledge`, and record
 semantic search (`embed_fields`) — [35](./35-knowledge-layer.md),
 [38 F17](./38-parity-features.md#f17--semantic-search-over-records-embed_fields).
 
-## Mapping from 1.x AI features
+## AI feature map
 
-| 1.x | 2.0.0 |
-|-----|-------|
+| Feature | Implementation |
+|---------|----------------|
 | Built-in AI chat panel | `/assistant` chat page backed by agent runs (F10) |
 | `base.agent` / agent runs / delegation / scheduled runs (ADR-0018/0019) | `kernel_agents`, `kernel_agent_runs`, delegation, `schedule_cron` (F10) |
 | BYOK credentials (ADR-0004) | `kernel_ai_credentials` per tenant (F9) |
@@ -54,4 +54,4 @@ semantic search (`embed_fields`) — [35](./35-knowledge-layer.md),
 | Embeddings / pgvector (ADR-0005) | Knowledge layer + record embeddings |
 | Command palette actions | ⌘K over `actions.toml` with generated action dialogs (F18) |
 
-Full parity map: [37-parity-with-1x.md](./37-parity-with-1x.md).
+Full parity map: [37-parity-map.md](./37-parity-map.md).
