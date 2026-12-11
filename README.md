@@ -32,7 +32,7 @@ Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a
 Ship the systems the company actually runs — CRM, operations, HR, portals, internal tools — **with AI built in from day one**. You encode the process in modules; Orbiteus gives you the guardrails. For every module you add, you can stand up **agents** that work that domain: search, update, escalate, and report, all audited. Humans still own the screens; AI owns the throughput.
 
 <p align="center">
-  <img src="docs/assets/apps-architecture.svg?v=2" alt="Modules you build sit on Orbiteus Engine; people keep the screens, agents run search, update, and escalate under the same rules." width="920" />
+  <img src="docs/assets/apps-architecture.png" alt="Modules you build sit on Orbiteus Engine; people keep the screens, agents run search, update, and escalate under the same rules." width="920" />
 </p>
 
 ### 2. Single source of truth
@@ -40,7 +40,7 @@ Ship the systems the company actually runs — CRM, operations, HR, portals, int
 Put Orbiteus in the **middle of the firm**. Connect the domain systems you already have. Move the board and the floor **out of living inside those tools** and onto **agents and the AI chat window** for their area. You keep **one control plane**: live, serious reporting on the business, and the ability to **push changes into the other systems** through Orbiteus + AI — not another spreadsheet of “who changed what.”
 
 <p align="center">
-  <img src="docs/assets/ssot-architecture.svg?v=2" alt="Company systems connect through APIs into Orbiteus Engine; assistants reach the same source of truth over MCP, API, and OAuth." width="920" />
+  <img src="docs/assets/ssot-architecture.png" alt="Company systems connect through APIs into Orbiteus Engine; assistants reach the same source of truth over MCP, API, and OAuth." width="920" />
 </p>
 
 ### 3. Machine Attention Engine
@@ -48,7 +48,7 @@ Put Orbiteus in the **middle of the firm**. Connect the domain systems you alrea
 Most companies run on **human attention**: nothing moves until someone pulls a report and decides. **Machine attention** is the other way around. You place Orbiteus at the centre of the stack, define **attention areas**, and let the engine **watch continuously** — positive and negative patterns, exceptions, drift. Leadership and operations get **actionable data while the business is still moving**, not after the monthly pack.
 
 <p align="center">
-  <img src="docs/assets/attention-architecture.svg?v=2" alt="Human attention waits on reports; Orbiteus Engine watches attention areas and surfaces live signals to leadership and operations." width="920" />
+  <img src="docs/assets/attention-architecture.png" alt="Human attention waits on reports; Orbiteus Engine watches attention areas and surfaces live signals to leadership and operations." width="920" />
 </p>
 
 ## How to use it
