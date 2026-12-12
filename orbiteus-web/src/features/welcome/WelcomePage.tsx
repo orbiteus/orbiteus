@@ -171,7 +171,7 @@ export function WelcomePage() {
 
       <main id="top">
         <section className="border-b border-zinc-100">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-2">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
                 {t("welcome.demoEyebrow")}
