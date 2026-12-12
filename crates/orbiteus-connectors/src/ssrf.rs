@@ -45,9 +45,8 @@ pub fn reject_absolute_path(path: &str) -> Result<(), ConnectorError> {
 
 /// Parse and check a connector URL before `reqwest` is used.
 pub fn assert_url(raw: &str, mode: SsrfMode) -> Result<(), ConnectorError> {
-    let url = reqwest::Url::parse(raw.trim()).map_err(|e| {
-        ConnectorError::InvalidInput(format!("invalid url: {e}"))
-    })?;
+    let url = reqwest::Url::parse(raw.trim())
+        .map_err(|e| ConnectorError::InvalidInput(format!("invalid url: {e}")))?;
     match url.scheme() {
         "https" => {}
         "http" if mode == SsrfMode::Loopback => {}
@@ -62,9 +61,9 @@ pub fn assert_url(raw: &str, mode: SsrfMode) -> Result<(), ConnectorError> {
             )));
         }
     }
-    let host = url.host_str().ok_or_else(|| {
-        ConnectorError::InvalidInput("url host required".into())
-    })?;
+    let host = url
+        .host_str()
+        .ok_or_else(|| ConnectorError::InvalidInput("url host required".into()))?;
     let host_l = host.to_ascii_lowercase();
     if host_l.ends_with(".internal") || host_l.contains("metadata") {
         return Err(ConnectorError::InvalidInput(
@@ -72,9 +71,9 @@ pub fn assert_url(raw: &str, mode: SsrfMode) -> Result<(), ConnectorError> {
         ));
     }
     let port = url.port_or_known_default().unwrap_or(443);
-    let addrs = (host, port).to_socket_addrs().map_err(|_| {
-        ConnectorError::InvalidInput("unresolvable connector host".into())
-    })?;
+    let addrs = (host, port)
+        .to_socket_addrs()
+        .map_err(|_| ConnectorError::InvalidInput("unresolvable connector host".into()))?;
     let mut any = false;
     for addr in addrs {
         any = true;

@@ -190,7 +190,9 @@ async fn s2_11_mcp_unauthenticated_401() {
                 .method("POST")
                 .uri("/mcp")
                 .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#))
+                .body(Body::from(
+                    r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#,
+                ))
                 .expect("req"),
         )
         .await
@@ -421,7 +423,10 @@ async fn s1_08_logout_rejects_old_cookies() {
         Some(&csrf),
     )
     .await;
-    assert!(code.is_success() || code == StatusCode::NO_CONTENT, "{code}");
+    assert!(
+        code.is_success() || code == StatusCode::NO_CONTENT,
+        "{code}"
+    );
     let (me, _, _) = req(app, "GET", "/api/v2/auth/me", None, &cookie, None).await;
     assert_eq!(me, StatusCode::UNAUTHORIZED);
 }

@@ -365,7 +365,10 @@ mod tests {
         assert!(matches!(p.count, CountMode::None));
         let p = parse(
             &partner(),
-            &[("q".into(), "acme".into()), ("count".into(), "capped".into())],
+            &[
+                ("q".into(), "acme".into()),
+                ("count".into(), "capped".into()),
+            ],
         )
         .expect("parse");
         assert!(matches!(p.count, CountMode::Capped));

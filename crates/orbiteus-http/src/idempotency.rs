@@ -134,12 +134,7 @@ where
             let status = row.response_status.unwrap_or(200) as u16;
             let body = row.response_body.unwrap_or(Value::Null);
             let etag = body.get("etag").and_then(Value::as_str).map(str::to_string);
-            return Ok(Stored {
-                status,
-                body,
-                etag,
-            }
-            .into_response(true));
+            return Ok(Stored { status, body, etag }.into_response(true));
         }
         Ok(None) => {
             if let Err(e) =

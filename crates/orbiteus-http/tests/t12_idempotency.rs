@@ -75,7 +75,8 @@ async fn app(rate: bool) -> (axum::Router, sqlx::PgPool) {
 }
 
 fn unique_ip() -> String {
-    let b = new_id().as_bytes();
+    let id = new_id();
+    let b = id.as_bytes();
     format!("10.{}.{}.{}", b[13], b[14], b[15].max(1))
 }
 

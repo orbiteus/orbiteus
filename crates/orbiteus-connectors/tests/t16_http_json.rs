@@ -155,7 +155,11 @@ async fn ssrf_blocks_metadata_and_file() {
         .health(&ctx("http://169.254.169.254".into()))
         .await
         .expect_err("metadata");
-    assert!(err.to_string().contains("blocked") || err.to_string().contains("not allowed") || err.to_string().contains("invalid"));
+    assert!(
+        err.to_string().contains("blocked")
+            || err.to_string().contains("not allowed")
+            || err.to_string().contains("invalid")
+    );
     let err = c
         .health(&ctx("file:///etc/passwd".into()))
         .await

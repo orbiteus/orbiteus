@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { E2E_EMAIL, E2E_PASSWORD, signIn } from "./helpers";
+import { E2E_EMAIL, signIn } from "./helpers";
 
 test("wrong password stays on login with an error", async ({ page }) => {
   await page.goto("/login");

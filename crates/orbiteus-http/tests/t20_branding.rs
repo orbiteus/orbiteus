@@ -99,8 +99,14 @@ async fn branding_shows_demo_hint_when_enabled() {
         ("ORB_ENV".into(), "test".into()),
         ("ORB_RATE_LIMIT_ENABLED".into(), "false".into()),
         ("ORB_DEMO_HINT".into(), "true".into()),
-        ("ORB_BOOTSTRAP_EMAIL".into(), "admin@demo.example.com".into()),
-        ("ORB_BOOTSTRAP_PASSWORD".into(), "change-me-in-dev-16chars".into()),
+        (
+            "ORB_BOOTSTRAP_EMAIL".into(),
+            "admin@demo.example.com".into(),
+        ),
+        (
+            "ORB_BOOTSTRAP_PASSWORD".into(),
+            "change-me-in-dev-16chars".into(),
+        ),
     ]))
     .expect("config");
     let state = AppState::with_pools(

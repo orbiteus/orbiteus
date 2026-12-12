@@ -289,10 +289,7 @@ fn edge_nginx_resolves_kernel_via_docker_dns() {
 #[test]
 fn edge_nginx_forwards_public_host_to_spa() {
     let conf = include_str!("../../../deploy/nginx.conf");
-    let spa = conf
-        .split("location / {")
-        .nth(1)
-        .expect("spa location");
+    let spa = conf.split("location / {").nth(1).expect("spa location");
     assert!(
         spa.contains("proxy_set_header Host $host;"),
         "SPA 301s otherwise leak the compose service hostname"
@@ -306,7 +303,10 @@ fn edge_nginx_offers_hybrid_mlkem() {
         conf.contains("X25519MLKEM768"),
         "public TLS must offer hybrid ML-KEM"
     );
-    assert!(conf.contains("ssl_protocols TLSv1.3") || conf.contains("TLSv1.3"), "{conf}");
+    assert!(
+        conf.contains("ssl_protocols TLSv1.3") || conf.contains("TLSv1.3"),
+        "{conf}"
+    );
 }
 
 #[tokio::test]

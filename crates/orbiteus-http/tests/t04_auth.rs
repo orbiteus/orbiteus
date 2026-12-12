@@ -310,7 +310,8 @@ async fn eleventh_login_per_minute_is_429() {
     let app = router(state);
     let mut last = StatusCode::OK;
     let mut last_json = serde_json::Value::Null;
-    let b = new_id().as_bytes();
+    let id = new_id();
+    let b = id.as_bytes();
     let ip = format!("10.{}.{}.{}", b[13], b[14], b[15].max(1));
     for _ in 0..11 {
         let req = Request::builder()

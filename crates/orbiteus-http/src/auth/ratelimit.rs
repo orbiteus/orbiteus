@@ -107,10 +107,7 @@ pub async fn hit(
 
 static LAST_FAIL_OPEN_WARN: AtomicI64 = AtomicI64::new(0);
 
-pub(crate) fn interpret_redis_err(
-    e: redis::RedisError,
-    fail_open: bool,
-) -> Result<(), ApiError> {
+pub(crate) fn interpret_redis_err(e: redis::RedisError, fail_open: bool) -> Result<(), ApiError> {
     if fail_open {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -145,11 +142,7 @@ async fn incr_expire(
 }
 
 /// Drop in-process counters from previous windows so FLUSHALL+time cannot leak RAM.
-pub(crate) fn prune_stale_windows(
-    map: &dashmap::DashMap<String, i64>,
-    window: i64,
-    cap: usize,
-) {
+pub(crate) fn prune_stale_windows(map: &dashmap::DashMap<String, i64>, window: i64, cap: usize) {
     if map.len() <= cap {
         return;
     }
