@@ -126,17 +126,19 @@ export function WelcomeHeroLoop() {
           <text x="548" y="54" className="hero-kicker">
             How the work runs
           </text>
-          {[
-            ["CRM", 72],
-            ["Operations", 128],
-            ["HR", 184],
-            ["Portals", 240],
-            ["Internal tools", 296],
-          ].map(([title, y], i) => (
+          {(
+            [
+              ["CRM", 72],
+              ["Operations", 128],
+              ["HR", 184],
+              ["Portals", 240],
+              ["Internal tools", 296],
+            ] as const
+          ).map(([title, y], i) => (
             <g key={title}>
-              <Card x={28} y={Number(y)} title={title} accent={BLUE} />
+              <Card x={28} y={y} title={title} accent={BLUE} />
               <Flow
-                d={`M160 ${Number(y) + 23} C 230 ${Number(y) + 23}, 250 230, 276 240`}
+                d={`M160 ${y + 23} C 230 ${y + 23}, 250 230, 276 240`}
                 color={BLUE}
                 delay={`${0.15 * i}s`}
                 duration="3.6s"
@@ -161,17 +163,19 @@ export function WelcomeHeroLoop() {
           <text x="548" y="54" className="hero-kicker">
             Assistants
           </text>
-          {[
-            ["CRM", 70],
-            ["ERP", 126],
-            ["Finance", 182],
-            ["Helpdesk", 238],
-            ["Documents", 294],
-          ].map(([title, y], i) => (
+          {(
+            [
+              ["CRM", 70],
+              ["ERP", 126],
+              ["Finance", 182],
+              ["Helpdesk", 238],
+              ["Documents", 294],
+            ] as const
+          ).map(([title, y], i) => (
             <g key={title}>
-              <Card x={28} y={Number(y)} title={title} accent={VIOLET} />
+              <Card x={28} y={y} title={title} accent={VIOLET} />
               <Flow
-                d={`M160 ${Number(y) + 23} C 228 ${Number(y) + 23}, 248 232, 276 240`}
+                d={`M160 ${y + 23} C 228 ${y + 23}, 248 232, 276 240`}
                 color={VIOLET}
                 delay={`${0.12 * i}s`}
                 duration="3.8s"
@@ -198,16 +202,18 @@ export function WelcomeHeroLoop() {
           <text x="520" y="54" className="hero-kicker">
             While the business moves
           </text>
-          {[
-            ["Wait to notice", 88],
-            ["Pull a report", 160],
-            ["Monthly pack", 232],
-            ["Exceptions hide", 304],
-          ].map(([title, y], i) => (
+          {(
+            [
+              ["Wait to notice", 88],
+              ["Pull a report", 160],
+              ["Monthly pack", 232],
+              ["Exceptions hide", 304],
+            ] as const
+          ).map(([title, y], i) => (
             <g key={title}>
-              <Card x={28} y={Number(y)} w={148} title={title} accent={GREEN} />
+              <Card x={28} y={y} w={148} title={title} accent={GREEN} />
               <Flow
-                d={`M176 ${Number(y) + 23} C 236 ${Number(y) + 23}, 256 232, 276 240`}
+                d={`M176 ${y + 23} C 236 ${y + 23}, 256 232, 276 240`}
                 color={GREEN}
                 delay={`${0.18 * i}s`}
                 duration="4s"
