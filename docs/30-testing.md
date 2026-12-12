@@ -405,7 +405,10 @@ cargo test -p orbiteus-auth -p orbiteus-http -- --nocapture
 | Redis cache tile | `orbiteus-http/tests/t03_http.rs` | status component `cache` is `ok` when Redis PINGs; `degraded` when it does not |
 | SPA asset headers | `deploy/` or Playwright live | `/assets/*.js` `immutable`; `/` or `index.html` `no-store` |
 
-## CI jobs (`.gitlab-ci.yml`)
+## CI jobs (`.gitlab-ci.yml` and `.github/workflows/ci.yml`)
+
+GitHub Actions runners are pinned to `ubuntu-24.04`. `ubuntu-latest` is
+Ubuntu 26.04, which Playwright 1.57 cannot install Chromium on.
 
 | Job | Commands | Blocks merge |
 |-----|----------|--------------|

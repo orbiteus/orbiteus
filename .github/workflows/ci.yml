@@ -6,7 +6,7 @@ on:
 
 jobs:
   rust-fmt-clippy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -16,7 +16,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   rust-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -50,7 +50,7 @@ jobs:
       - run: cargo test --workspace
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -70,7 +70,7 @@ jobs:
       - run: pnpm --dir orbiteus-web test:e2e
 
   e2e-live:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +104,7 @@ jobs:
         run: docker compose down -v
 
   docs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check_docs.py

@@ -307,21 +307,31 @@ async fn eleventh_login_per_minute_is_429() {
     let hash = hash_sync("correct-horse").expect("hash");
     let email = format!("rl-{}@acme.test", new_id());
     seed_user(&state.sqlx, &email, &hash, true).await;
-    let mut app = router(state);
+    let app = router(state);
     let mut last = StatusCode::OK;
     let mut last_json = serde_json::Value::Null;
+    let b = new_id().as_bytes();
+    let ip = format!("10.{}.{}.{}", b[13], b[14], b[15].max(1));
     for _ in 0..11 {
-        let (status, _, json, next) = json_post(
-            app,
-            "/api/v2/auth/login",
-            serde_json::json!({"email": email, "password": "wrong-password"}),
-            "",
-            None,
-        )
-        .await;
-        last = status;
-        last_json = json;
-        app = next;
+        let req = Request::builder()
+            .method("POST")
+            .uri("/api/v2/auth/login")
+            .header(header::CONTENT_TYPE, "application/json")
+            .header("x-forwarded-for", &ip)
+            .body(Body::from(
+                serde_json::to_vec(&serde_json::json!({
+                    "email": email,
+                    "password": "wrong-password"
+                }))
+                .expect("body"),
+            ))
+            .expect("req");
+        let res = app.clone().oneshot(req).await.expect("oneshot");
+        last = res.status();
+        let bytes = axum::body::to_bytes(res.into_body(), 64 * 1024)
+            .await
+            .expect("bytes");
+        last_json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
     }
     assert_eq!(last, StatusCode::TOO_MANY_REQUESTS, "{last_json}");
     assert_eq!(last_json["code"], "rate_limit.exceeded");

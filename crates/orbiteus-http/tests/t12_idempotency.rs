@@ -74,7 +74,12 @@ async fn app(rate: bool) -> (axum::Router, sqlx::PgPool) {
     )
 }
 
-async fn login(app: axum::Router, email: &str) -> (String, String, axum::Router) {
+fn unique_ip() -> String {
+    let b = new_id().as_bytes();
+    format!("10.{}.{}.{}", b[13], b[14], b[15].max(1))
+}
+
+async fn login(app: axum::Router, email: &str, ip: &str) -> (String, String, axum::Router) {
     let res = app
         .clone()
         .oneshot(
@@ -82,6 +87,7 @@ async fn login(app: axum::Router, email: &str) -> (String, String, axum::Router)
                 .method("POST")
                 .uri("/api/v2/auth/login")
                 .header(header::CONTENT_TYPE, "application/json")
+                .header("x-forwarded-for", ip)
                 .body(Body::from(
                     serde_json::to_vec(&serde_json::json!({
                         "email": email,
@@ -138,7 +144,7 @@ async fn idempotency_replay_conflict_and_in_progress() {
     .execute(&pool)
     .await
     .unwrap();
-    let (cookies, csrf, app) = login(app, &email).await;
+    let (cookies, csrf, app) = login(app, &email, &unique_ip()).await;
     let key = format!("k-{}", new_id());
     let body = serde_json::json!({"number": format!("IDEM-{}", new_id().as_simple())});
     let mk = |body: &serde_json::Value, key: &str| {
@@ -238,7 +244,7 @@ async fn idempotency_parallel_same_key_one_create() {
     .execute(&pool)
     .await
     .unwrap();
-    let (cookies, csrf, app) = login(app, &email).await;
+    let (cookies, csrf, app) = login(app, &email, &unique_ip()).await;
     let key = format!("par-{}", new_id());
     let body = serde_json::json!({"number": format!("PAR-{}", new_id().as_simple())});
     let mk = || {
@@ -276,6 +282,7 @@ async fn idempotency_parallel_same_key_one_create() {
 #[tokio::test]
 async fn unauthenticated_rate_limit_returns_429() {
     let (app, _) = app(true).await;
+    let ip = unique_ip();
     let mut last = StatusCode::OK;
     for _ in 0..121 {
         let res = app
@@ -283,6 +290,7 @@ async fn unauthenticated_rate_limit_returns_429() {
             .oneshot(
                 Request::builder()
                     .uri("/api/v2/openapi.json")
+                    .header("x-forwarded-for", &ip)
                     .body(Body::empty())
                     .unwrap(),
             )
@@ -323,7 +331,8 @@ async fn pat_uses_user_bucket_not_ip() {
     .execute(&pool)
     .await
     .unwrap();
-    let (cookies, csrf, app) = login(app, &email).await;
+    let ip = unique_ip();
+    let (cookies, csrf, app) = login(app, &email, &ip).await;
     let res = app
         .clone()
         .oneshot(
@@ -333,6 +342,7 @@ async fn pat_uses_user_bucket_not_ip() {
                 .header(header::CONTENT_TYPE, "application/json")
                 .header(header::COOKIE, &cookies)
                 .header("x-csrf-token", &csrf)
+                .header("x-forwarded-for", &ip)
                 .body(Body::from(
                     serde_json::to_vec(&serde_json::json!({"name": "ci", "expires_in_days": 90}))
                         .unwrap(),
@@ -353,6 +363,7 @@ async fn pat_uses_user_bucket_not_ip() {
                 Request::builder()
                     .uri("/api/v2/auth/me")
                     .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                    .header("x-forwarded-for", &ip)
                     .body(Body::empty())
                     .unwrap(),
             )
