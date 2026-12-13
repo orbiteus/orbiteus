@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const SCREENS: { href: string; heading: string | RegExp }[] = [
-  { href: "/", heading: "Dashboard" },
+  { href: "/home", heading: "Dashboard" },
   { href: "/settings/security", heading: "Security" },
   { href: "/settings/languages", heading: "Languages" },
   { href: "/assistant", heading: "Agent Console" },

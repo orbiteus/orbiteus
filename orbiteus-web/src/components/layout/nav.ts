@@ -56,7 +56,7 @@ export const SYSTEM_NAV: NavGroup = {
   ],
 };
 
-export const DASHBOARD_ITEM: NavItem = { label: "Dashboard", href: "/" };
+export const DASHBOARD_ITEM: NavItem = { label: "Dashboard", href: "/home" };
 
 /** Every rail href (dashboard + SYSTEM). Must be unique. */
 export const NAV_HREFS: string[] = [
@@ -67,7 +67,7 @@ export const NAV_HREFS: string[] = [
 /** Longest matching rail href wins so `/agents/runs` is not also `/agents`. */
 export function navHrefActive(pathname: string, href: string, catalog: string[] = NAV_HREFS): boolean {
   const hits = catalog.filter(
-    (h) => pathname === h || (h !== "/" && pathname.startsWith(`${h}/`)),
+    (h) => pathname === h || (h !== "/home" && pathname.startsWith(`${h}/`)),
   );
   hits.sort((a, b) => b.length - a.length);
   return hits[0] === href;
@@ -75,7 +75,7 @@ export function navHrefActive(pathname: string, href: string, catalog: string[] 
 
 /** i18n keys for chrome labels (English `label` stays the IA SSOT). */
 export const NAV_I18N: Record<string, string> = {
-  "/": "nav.dashboard",
+  "/home": "nav.dashboard",
   "/admin/ai": "nav.aiIntegration",
   "/assistant": "nav.agentConsole",
   "/agents": "nav.agents",

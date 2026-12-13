@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -42,8 +43,20 @@ import { isAdmin, useMe } from "@/lib/auth";
 function AdminOnly({ children }: { children: ReactNode }) {
   const me = useMe();
   if (me.isLoading) return null;
-  if (!isAdmin(me.data)) return <Navigate to="/" replace />;
+  if (!isAdmin(me.data)) return <Navigate to="/home" replace />;
   return children;
+}
+
+function PublicHome() {
+  const me = useMe();
+  const { t } = useTranslation();
+  if (me.isLoading) {
+    return <p className="p-8 text-sm text-zinc-500">{t("loading")}</p>;
+  }
+  if (me.data) {
+    return <Navigate to="/home" replace />;
+  }
+  return <WelcomePage />;
 }
 
 export function App() {
@@ -54,10 +67,11 @@ export function App() {
       <Route path="/reset/:token" element={<ResetPasswordPage />} />
       <Route path="/s/:token" element={<ShareLandingPage />} />
       <Route path="/portal" element={<PortalPage />} />
-      <Route path="/welcome" element={<WelcomePage />} />
+      <Route path="/" element={<PublicHome />} />
+      <Route path="/welcome" element={<Navigate to="/" replace />} />
       <Route path="/oauth/consent" element={<ConsentPage />} />
       <Route element={<AppShell />}>
-        <Route path="/" element={<DashboardPage />} />
+        <Route path="/home" element={<DashboardPage />} />
         <Route path="/settings/security" element={<SecurityPage />} />
         <Route path="/settings/languages" element={<LanguagesPage />} />
         <Route path="/assistant" element={<AssistantPage />} />

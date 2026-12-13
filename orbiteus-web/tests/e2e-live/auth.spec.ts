@@ -19,5 +19,6 @@ test("bootstrap admin signs in to dashboard and logs out", async ({ page }) => {
   await page.getByRole("button", { name: /log out/i }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("heading", { name: /^why$/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });

@@ -44,10 +44,10 @@ SYSTEM
     Knowledge                     →  /knowledge
 ```
 
-Also shipped (not in the rail): `/login`, `/welcome`,
+Also shipped (not in the rail): `/login`, public hub `/` (`/welcome` redirects here),
 `/forgot-password`, `/reset/:token`, ⌘K.
 
-Dashboard (`/`): tiles **Companies**, **Users**, **Modules**; assistant
+Dashboard (`/home`): tiles **Companies**, **Users**, **Modules**; assistant
 empty state; Quick links to those three. Companies tile →
 `/admin/companies` (`base.company`).
 
@@ -71,7 +71,7 @@ the dashboard screenshot and is not required.
 
 | Job | Page |
 |-----|------|
-| Dashboard tiles + quick links | `/` |
+| Dashboard tiles + quick links | `/home` |
 | Companies | `/admin/companies` list + form |
 | Users (`/base/user`) | `/admin/users` |
 | Roles | `/admin/roles` |
@@ -109,7 +109,7 @@ remain unlisted routes. There is no inbound or CRM sample module in
 ## Tests
 
 Playwright after bootstrap: sidebar has AI, Settings, Technical with the
-labels above; `/` shows Companies, Users, Modules; `/admin/modules` shows
+labels above; `/home` shows Companies, Users, Modules; `/admin/modules` shows
 Base, Locales, Authentication as core/auto-install; each sidebar href
 renders a dedicated page (not a generic ORM form).
 

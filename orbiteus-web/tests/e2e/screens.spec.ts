@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const HREFS = [
   "/",
   "/welcome",
+  "/home",
   "/forgot-password",
   "/reset/demo-token",
   "/s/demo-token",
@@ -124,7 +125,7 @@ test("module catalog three core cards", async ({ page }) => {
 });
 
 test("sidebar has SYSTEM AI Settings Technical", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home");
   const nav = page.getByRole("navigation", { name: "Workplace" });
   await expect(nav.getByText("SYSTEM")).toBeVisible();
   await expect(nav.getByText("AI", { exact: true })).toBeVisible();

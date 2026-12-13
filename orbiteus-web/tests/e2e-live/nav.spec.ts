@@ -10,7 +10,7 @@ test("Runs is the only current item on /agents/runs", async ({ page }) => {
 });
 
 test("command palette jumps to Knowledge", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home");
   await page.getByRole("button", { name: /search/i }).click();
   await page.getByRole("textbox", { name: "Search", exact: true }).fill("Knowledge");
   await page.getByRole("button", { name: "Knowledge" }).first().click();

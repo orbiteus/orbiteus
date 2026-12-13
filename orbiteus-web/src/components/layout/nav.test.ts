@@ -2,7 +2,7 @@ import { DASHBOARD_ITEM, NAV_HREFS, SYSTEM_NAV, navHrefActive } from "./nav";
 
 describe("SYSTEM nav IA", () => {
   it("matches Settings and Technical, keeping the AI section", () => {
-    expect(DASHBOARD_ITEM.href).toBe("/");
+    expect(DASHBOARD_ITEM.href).toBe("/home");
     const labels = SYSTEM_NAV.children.map((c) => c.label);
     expect(labels).toEqual(["AI", "Settings", "Technical"]);
     const hrefs = SYSTEM_NAV.children.flatMap((c) => c.items.map((i) => i.href));
@@ -44,7 +44,7 @@ describe("SYSTEM nav IA", () => {
     expect(navHrefActive("/agents/confirms", "/agents")).toBe(false);
     expect(navHrefActive("/agents/night", "/agents")).toBe(true);
     expect(navHrefActive("/admin/users/abc", "/admin/users")).toBe(true);
-    expect(navHrefActive("/", "/")).toBe(true);
-    expect(navHrefActive("/agents", "/")).toBe(false);
+    expect(navHrefActive("/home", "/home")).toBe(true);
+    expect(navHrefActive("/agents", "/home")).toBe(false);
   });
 });

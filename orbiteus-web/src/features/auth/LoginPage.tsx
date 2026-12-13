@@ -26,7 +26,7 @@ export function LoginPage() {
   const [sso, setSso] = useState(false);
   const [ssoLabel, setSsoLabel] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const next = params.get("next") || "/";
+  const next = params.get("next") || "/home";
 
   useEffect(() => {
     if (branding.data) applyBranding(branding.data);

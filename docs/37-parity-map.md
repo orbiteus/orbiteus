@@ -83,7 +83,7 @@ outcome, different mechanism (reason given) · **added in 38** = specified in
 | Technical pages: models, rules, attachments, webhooks | `/admin/objects`, `/admin/roles`, `/admin/attachments`, `/admin/webhooks` | added in 39 (F20) |
 | Backups + restore drill scripts | Runbook — [36](./36-operations-runbook.md) | same |
 | Health, metrics, JSON logs | Same — [29](./29-errors-observability.md) | same |
-| Welcome page | Public `/welcome` route in the SPA | same |
+| Welcome page | Public `/` hub (`/welcome` redirects) | same |
 
 ## Out of scope
 

@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router";
 import { NAV_I18N, SYSTEM_NAV } from "@/components/layout/nav";
 
 const LABELS: Record<string, string> = {
-  "/": "Dashboard",
+  "/home": "Dashboard",
   "/assistant": "Agent Console",
   "/settings/security": "Security",
   "/settings/languages": "Languages",
@@ -53,10 +53,10 @@ export function Breadcrumbs() {
     NAV_I18N[href] ? t(NAV_I18N[href]) : fallback;
   return (
     <nav className="flex items-center gap-2 text-sm text-zinc-500" aria-label="Breadcrumb">
-      <Link to="/" className="hover:text-zinc-900">
+      <Link to="/home" className="hover:text-zinc-900">
         {t("nav.dashboard")}
       </Link>
-      {loc.pathname !== "/"
+      {loc.pathname !== "/home"
         ? trail.map((c) => (
             <span key={c.href} className="flex items-center gap-2">
               <span>/</span>

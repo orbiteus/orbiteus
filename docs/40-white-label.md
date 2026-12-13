@@ -63,7 +63,7 @@ First-install runbook: **init (or edit `app.toml`) before first login**
 
 | Surface | Field |
 |---------|--------|
-| Browser title, login heading, sidebar, `/welcome` | `name`, `logo` / `logo_mark`, `favicon` |
+| Browser title, login heading, sidebar, public hub `/` | `name`, `logo` / `logo_mark`, `favicon` |
 | Transactional mail from-name | `name` (address still `ORB_MAIL_FROM`) |
 | OpenAPI `info.title` | `name` |
 | MCP `serverInfo.name` | `slug` (stable for clients); `title`/`instructions` may use `name` |

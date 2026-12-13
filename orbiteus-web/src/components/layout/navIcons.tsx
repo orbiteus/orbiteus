@@ -35,7 +35,7 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
 };
 
 export const HREF_ICONS: Record<string, LucideIcon> = {
-  "/": LayoutDashboard,
+  "/home": LayoutDashboard,
   "/knowledge": ClipboardList,
   "/admin/ai": Sparkles,
   "/assistant": Bot,

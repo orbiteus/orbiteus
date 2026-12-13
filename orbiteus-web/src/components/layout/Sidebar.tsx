@@ -118,7 +118,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto p-2" aria-label="Workplace">
         <Leaf
           href={DASHBOARD_ITEM.href}
-          label={labelFor("/", t("nav.dashboard"))}
+          label={labelFor(DASHBOARD_ITEM.href, t("nav.dashboard"))}
           compact={!open}
           pathname={loc.pathname}
         />

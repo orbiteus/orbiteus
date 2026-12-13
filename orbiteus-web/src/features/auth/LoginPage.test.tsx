@@ -84,10 +84,10 @@ describe("LoginPage", () => {
     } as never);
     render(
       <QueryClientProvider client={qc}>
-        <MemoryRouter initialEntries={["/login?next=/"]}>
+        <MemoryRouter initialEntries={["/login?next=/home"]}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<h1>Dashboard</h1>} />
+            <Route path="/home" element={<h1>Dashboard</h1>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>,

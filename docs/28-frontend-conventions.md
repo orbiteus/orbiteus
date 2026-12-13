@@ -176,10 +176,10 @@ Rules: keys start with `[module, object, …]`; invalidate by prefix; never
 ## Routes — `src/app/App.tsx`
 
 Vite SPA: `<Routes>` / `<Route>` (React Router). This list must match
-[06-frontend.md](./06-frontend.md). Example: `/login`, `/`, `/admin/companies`,
+[06-frontend.md](./06-frontend.md). Example: `/login`, `/`, `/home`, `/admin/companies`,
 `/admin/*`, `/portal`.
 Admin routes are hidden in `nav.ts` and guarded in the page (redirect to
-`/` with a toast) unless `me.is_superadmin` or `me.roles` contains
+`/home` with a toast) unless `me.is_superadmin` or `me.roles` contains
 `kernel.admin`; the server enforces it anyway.
 
 Login page: call `GET /api/v2/auth/oidc/config`; when `enabled`, show a

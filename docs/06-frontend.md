@@ -58,7 +58,8 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | Route | Purpose |
 |-------|---------|
 | `/login` | Email + password, TOTP, SSO; optional public demo account card |
-| `/` | Home: recent action runs, shortcuts |
+| `/` | Public welcome hub (login CTA, looping diagrams, README copy including Why) |
+| `/home` | Workplace dashboard: recent action runs, shortcuts |
 | `/admin/users` | Users (roles, companies) |
 | `/admin/companies` | `base.company` (dashboard tile) |
 | `/admin/tokens` | PATs |
@@ -75,7 +76,7 @@ at GA — full table in [43-core-ship-set.md](./43-core-ship-set.md)
 | `/assistant` | Agent console ([39 F10](./39-parity-features-product.md#f10--agents-agent-runs-chat), [47](./47-ai-surface.md)) |
 | `/admin/ai` | Connect: BYOK + MCP URL + budget ([47](./47-ai-surface.md)) |
 | `/forgot-password`, `/reset/:token` | Password reset |
-| `/welcome` | Public demo hub (login CTA, looping diagrams, README copy including Why) |
+| `/welcome` | Redirects to `/` |
 | `/s/:token`, `/portal` | Partner portal (F11) |
 | `/admin/objects`, `/admin/roles`, `/admin/modules`, `/admin/schedules`, `/admin/webhooks`, `/admin/attachments`, `/admin/sequences`, `/admin/ai`, `/admin/agents`, `/admin/agent-runs`, `/admin/mail`, `/admin/branding` | Technical + AI admin (F20) |
 
