@@ -24,7 +24,7 @@
   ![attention](https://img.shields.io/badge/machine%20attention-fcc419)
 </div>
 
-**Contents:** [What it is](#what-it-is) · [What you can build](#what-you-can-build) · [How to use it](#how-to-use-it) · [Screenshots](#screenshots) · [Engine matrix](#engine-matrix) · [Capabilities](#capabilities-proof-not-philosophy) · [Architecture](#architecture-at-a-glance) · [What ships](#what-ships-in-the-box-summary) · [Run](#run-docker) · [Tests](#tests) · [Docs](#docs) · [For engineers](#for-engineers-stack--modules) · [Documentation map](#documentation-map) · [Contributing](#contributing) · [Versioning](#versioning) · [License](#license)
+**Contents:** [What it is](#what-it-is) · [Why](#why) · [What you can build](#what-you-can-build) · [How to use it](#how-to-use-it) · [Screenshots](#screenshots) · [Engine matrix](#engine-matrix) · [Capabilities](#capabilities-proof-not-philosophy) · [Architecture](#architecture-at-a-glance) · [What ships](#what-ships-in-the-box-summary) · [Run](#run-docker) · [Tests](#tests) · [Docs](#docs) · [For engineers](#for-engineers-stack--modules) · [Documentation map](#documentation-map) · [Contributing](#contributing) · [Versioning](#versioning) · [License](#license)
 
 <br /><br />
 
@@ -39,6 +39,14 @@
 Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a **single source of truth** for the firm, or a **machine attention** platform — shipped in **days, not months**. The backend is **100% Rust**, the fastest language class in the market (in published tests on the order of **24× Python**), so the engine is built to **process billions of records** and to sit among the **most performant and most secure** stacks you can put under a company. **You do not need to know Rust.** Light teams add **business logic**; login, permissions, audit, and the AI workplace are already there. AI is how people run what you build — agents on every module, same rules as staff. You start with **80% of the job done**.
 
 > **AI agents** building on this repo: read [`docs/pre-prompt.md`](docs/pre-prompt.md) first.
+
+## Why
+
+Coding agents made rewriting cheap. Software should be built with **state-of-the-art** technology.
+
+**Rust** is the fastest and most secure language for this job. With AI on the team you can ship small tools and the largest systems — including the ones the largest firms run.
+
+**React** is the most flexible frontend. The same stack covers the smallest screens and the most powerful workplaces.
 
 ## What you can build
 
