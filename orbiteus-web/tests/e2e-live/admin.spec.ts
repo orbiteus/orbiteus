@@ -9,7 +9,7 @@ test("PAT is shown once from the tokens screen", async ({ page }) => {
   await page.getByLabel("Name").fill(name);
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText(/will not be shown again/i)).toBeVisible();
-  await expect(page.getByText(/orb_pat_[A-Za-z0-9_]{20,}/)).toBeVisible();
+  await expect(page.getByText(/orb_pat_[A-Za-z0-9_-]{20,}/)).toBeVisible();
 });
 
 test("create a webhook subscriber", async ({ page }) => {
