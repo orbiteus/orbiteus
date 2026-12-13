@@ -209,28 +209,28 @@ export function WelcomePage() {
               {t("welcome.contents")}
             </p>
             <h2 className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.whatItIs")}</h2>
-            <div className="mt-6 max-w-3xl rounded-md border border-blue-200 border-l-4 border-l-[#2563eb] bg-[#eff6ff] px-4 py-3">
-              <ul className="list-disc space-y-2 pl-5 text-base font-semibold leading-snug text-[#2563eb]">
+            <div className="mt-4 max-w-xl rounded-md border border-blue-200 border-l-4 border-l-[#2563eb] bg-[#eff6ff] px-3 py-2">
+              <ul className="list-disc space-y-0.5 pl-4 text-xs font-medium leading-snug text-[#2563eb]">
                 <li>{t("welcome.whatItIsPoint1")}</li>
                 <li>{t("welcome.whatItIsPoint2")}</li>
                 <li>{t("welcome.whatItIsPoint3")}</li>
               </ul>
             </div>
-            <p className="mt-8 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
+            <p className="mt-5 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
           </div>
         </section>
 
         <section id="why" className="py-12">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.why")}</h2>
-            <div className="mt-6 max-w-3xl rounded-md border border-violet-200 border-l-4 border-l-[#6200ff] bg-[#f5f3ff] px-4 py-3">
-              <ul className="list-disc space-y-2 pl-5 text-base font-semibold leading-snug text-[#6200ff]">
+            <div className="mt-4 max-w-xl rounded-md border border-violet-200 border-l-4 border-l-[#6200ff] bg-[#f5f3ff] px-3 py-2">
+              <ul className="list-disc space-y-0.5 pl-4 text-xs font-medium leading-snug text-[#6200ff]">
                 <li>{t("welcome.whyPoint1")}</li>
                 <li>{t("welcome.whyPoint2")}</li>
                 <li>{t("welcome.whyPoint3")}</li>
               </ul>
             </div>
-            <p className="mt-8 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyLead")}</p>
+            <p className="mt-5 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyLead")}</p>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyRust")}</p>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyReact")}</p>
           </div>

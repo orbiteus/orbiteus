@@ -37,9 +37,13 @@
 ## What it is
 
 > [!NOTE]
-> - **A framework for building high-performance, secure applications**
-> - **An engine for a single source of truth — one database that unifies data that was never integrated**
-> - **An AI Machine Attention platform that moves company management and operations from people onto the system**
+> <small>
+>
+> - High-performance, secure application framework
+> - Single source of truth: one database for data that was never integrated
+> - AI Machine Attention — management and operations move from people onto the system
+>
+> </small>
 
 Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a **single source of truth** for the firm, or a **machine attention** platform — shipped in **days, not months**. The backend is **100% Rust**, the fastest language class in the market (in published tests on the order of **24× Python**), so the engine is built to **process billions of records** and to sit among the **most performant and most secure** stacks you can put under a company. **You do not need to know Rust.** Light teams add **business logic**; login, permissions, audit, and the AI workplace are already there. AI is how people run what you build — agents on every module, same rules as staff. You start with **80% of the job done**.
 
@@ -48,9 +52,13 @@ Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a
 ## Why
 
 > [!IMPORTANT]
-> - **Safest & fastest stack in the world**
-> - **No need to know Rust to build apps with it**
-> - **Most complete Rust stack in the world. Build apps in days, not months.**
+> <small>
+>
+> - Safest & fastest stack in the world
+> - No need to know Rust
+> - Most complete Rust stack — apps in days, not months
+>
+> </small>
 
 Coding agents made writing code cheap. Software should be built with **state-of-the-art** technology.
 

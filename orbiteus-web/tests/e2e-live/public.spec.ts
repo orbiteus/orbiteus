@@ -12,7 +12,7 @@ test("welcome hub is public", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText(/high-performance, secure applications/i)).toBeVisible();
+  await expect(page.getByText(/high-performance, secure application framework/i)).toBeVisible();
   await expect(page.getByRole("link", { name: /login to demo/i }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /^why$/i })).toBeVisible();
   await expect(page.getByText(/safest & fastest stack/i)).toBeVisible();
