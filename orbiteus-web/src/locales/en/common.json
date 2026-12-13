@@ -101,7 +101,7 @@
     "whatItIs": "What it is",
     "whatItIsPoint1": "High-performance, secure application framework",
     "whatItIsPoint2": "Single source of truth: one database for data that was never integrated",
-    "whatItIsPoint3": "AI Machine Attention — management and operations move from people onto the system",
+    "whatItIsPoint3": "An AI Machine Attention platform that moves operations from people onto the system",
     "whatItIsBody": "Orbiteus is the engine for AI-native business systems: custom ERP and CRM, a single source of truth for the firm, or a machine attention platform — shipped in days, not months. The backend is 100% Rust. You do not need to know Rust. Light teams add business logic; login, permissions, audit, and the AI workplace are already there. You start with 80% of the job done.",
     "why": "Why",
     "whyPoint1": "Safest & fastest stack in the world",

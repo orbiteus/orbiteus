@@ -41,7 +41,7 @@
 >
 > - High-performance, secure application framework
 > - Single source of truth: one database for data that was never integrated
-> - AI Machine Attention — management and operations move from people onto the system
+> - An AI Machine Attention platform that moves operations from people onto the system
 >
 > </small>
 
