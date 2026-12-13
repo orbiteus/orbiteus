@@ -209,7 +209,12 @@ export function WelcomePage() {
               {t("welcome.contents")}
             </p>
             <h2 className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.whatItIs")}</h2>
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
+            <ul className="mt-6 max-w-3xl list-disc space-y-3 pl-5 text-lg font-semibold tracking-tight text-[#2563eb]">
+              <li>{t("welcome.whatItIsPoint1")}</li>
+              <li>{t("welcome.whatItIsPoint2")}</li>
+              <li>{t("welcome.whatItIsPoint3")}</li>
+            </ul>
+            <p className="mt-8 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whatItIsBody")}</p>
           </div>
         </section>
 
