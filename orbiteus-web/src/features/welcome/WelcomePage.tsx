@@ -10,6 +10,7 @@ const SITE = "https://orbiteus.com";
 
 const TOC = [
   ["what-it-is", "What it is"],
+  ["why", "Why"],
   ["what-you-can-build", "What you can build"],
   ["how-to-use-it", "How to use it"],
   ["screenshots", "Screenshots"],
@@ -212,7 +213,16 @@ export function WelcomePage() {
           </div>
         </section>
 
-        <section id="what-you-can-build" className="py-12">
+        <section id="why" className="py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 className="max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.why")}</h2>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyLead")}</p>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyRust")}</p>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyReact")}</p>
+          </div>
+        </section>
+
+        <section id="what-you-can-build" className="border-t border-zinc-100 py-12">
           <div className="mx-auto max-w-6xl space-y-12 px-4">
             <div className="max-w-3xl">
               <h2 className="text-3xl font-semibold tracking-tight">{t("welcome.whatYouCanBuild")}</h2>

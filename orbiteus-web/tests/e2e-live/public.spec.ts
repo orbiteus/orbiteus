@@ -12,6 +12,7 @@ test("welcome hub is public", async ({ page }) => {
   await page.goto("/welcome");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: /login to demo/i }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^why$/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /what you can build/i })).toBeVisible();
 });
 
