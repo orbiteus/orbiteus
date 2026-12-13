@@ -92,6 +92,8 @@ pnpm --dir orbiteus-web build
 
   Credentials default to `ORB_BOOTSTRAP_*` (`admin@example.com` /
   `change-me-in-dev-16chars`). Override with `E2E_EMAIL` / `E2E_PASSWORD`.
+  CI live compose sets `ORB_DEMO_HINT=true` so `/login` shows that bootstrap
+  account; `.env.example` stays `false` for production installs.
 
 ## T02 — store / migrations (run after the card)
 

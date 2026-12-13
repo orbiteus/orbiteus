@@ -83,6 +83,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: orbiteus-web/pnpm-lock.yaml
       - run: cp .env.example .env
+      - run: |
+          grep -q '^ORB_DEMO_HINT=' .env \
+            && sed -i 's/^ORB_DEMO_HINT=.*/ORB_DEMO_HINT=true/' .env \
+            || echo 'ORB_DEMO_HINT=true' >> .env
       - run: ./scripts/compose-host-env.sh
       - run: docker compose --env-file .env.host up --build -d
       - name: Wait for engine

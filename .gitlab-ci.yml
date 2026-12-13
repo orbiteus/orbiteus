@@ -143,6 +143,7 @@ e2e-live:
     - npm i -g pnpm@9.15.9
   script:
     - cp .env.example .env
+    - grep -q '^ORB_DEMO_HINT=' .env && sed -i 's/^ORB_DEMO_HINT=.*/ORB_DEMO_HINT=true/' .env || echo 'ORB_DEMO_HINT=true' >> .env
     - ./scripts/compose-host-env.sh
     - docker compose --env-file .env.host up --build -d
     - |

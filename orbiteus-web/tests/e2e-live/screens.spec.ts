@@ -12,7 +12,7 @@ const SCREENS: { href: string; heading: string | RegExp }[] = [
   { href: "/admin/companies", heading: "Companies" },
   { href: "/admin/companies/new", heading: /Create Companies/ },
   { href: "/admin/users", heading: "Users" },
-  { href: "/admin/users/new", heading: "Create User" },
+  { href: "/admin/users/new", heading: "Create user" },
   { href: "/admin/modules", heading: "Module catalog" },
   { href: "/admin/audit", heading: "Audit log" },
   { href: "/admin/system", heading: "System status" },

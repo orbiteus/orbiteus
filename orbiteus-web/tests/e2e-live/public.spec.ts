@@ -1,15 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_EMAIL } from "./helpers";
+
 test("login shows the demo account", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByText(/demo account/i)).toBeVisible();
-  await expect(page.getByText(/admin@demo\.orbiteus\.com/i)).toBeVisible();
+  await expect(page.getByText(E2E_EMAIL)).toBeVisible();
 });
 
 test("welcome hub is public", async ({ page }) => {
   await page.goto("/welcome");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: /login to demo/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /login to demo/i }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /what you can build/i })).toBeVisible();
 });
 

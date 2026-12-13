@@ -114,15 +114,11 @@ fn v4_blocked(ip: Ipv4Addr, mode: SsrfMode) -> bool {
     if ip.is_loopback() {
         return mode == SsrfMode::Strict;
     }
-    if o[0] == 10
+    o[0] == 10
         || (o[0] == 172 && (16..=31).contains(&o[1]))
         || (o[0] == 192 && o[1] == 168)
         || o[0] == 0
         || o[0] >= 224
-    {
-        return true;
-    }
-    false
 }
 
 fn v6_blocked(ip: Ipv6Addr, mode: SsrfMode) -> bool {
@@ -134,10 +130,7 @@ fn v6_blocked(ip: Ipv6Addr, mode: SsrfMode) -> bool {
     }
     let s = ip.segments();
     // fe80::/10 link-local, fc00::/7 unique local
-    if (s[0] & 0xffc0) == 0xfe80 || (s[0] & 0xfe00) == 0xfc00 {
-        return true;
-    }
-    false
+    (s[0] & 0xffc0) == 0xfe80 || (s[0] & 0xfe00) == 0xfc00
 }
 
 #[cfg(test)]
