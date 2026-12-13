@@ -36,9 +36,10 @@
 
 ## What it is
 
-- <b><font color="#2563eb">A framework for building high-performance, secure applications</font></b>
-- <b><font color="#2563eb">An engine for a single source of truth — one database that unifies data that was never integrated</font></b>
-- <b><font color="#2563eb">An AI Machine Attention platform that moves company management and operations from people onto the system</font></b>
+> [!NOTE]
+> - **A framework for building high-performance, secure applications**
+> - **An engine for a single source of truth — one database that unifies data that was never integrated**
+> - **An AI Machine Attention platform that moves company management and operations from people onto the system**
 
 Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a **single source of truth** for the firm, or a **machine attention** platform — shipped in **days, not months**. The backend is **100% Rust**, the fastest language class in the market (in published tests on the order of **24× Python**), so the engine is built to **process billions of records** and to sit among the **most performant and most secure** stacks you can put under a company. **You do not need to know Rust.** Light teams add **business logic**; login, permissions, audit, and the AI workplace are already there. AI is how people run what you build — agents on every module, same rules as staff. You start with **80% of the job done**.
 
@@ -46,9 +47,10 @@ Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a
 
 ## Why
 
-- <b><font color="#6200ff">Safest &amp; fastest stack in the world</font></b>
-- <b><font color="#6200ff">No need to know Rust to build apps with it</font></b>
-- <b><font color="#6200ff">Most complete Rust stack in the world. Build apps in days, not months.</font></b>
+> [!IMPORTANT]
+> - **Safest & fastest stack in the world**
+> - **No need to know Rust to build apps with it**
+> - **Most complete Rust stack in the world. Build apps in days, not months.**
 
 Coding agents made writing code cheap. Software should be built with **state-of-the-art** technology.
 
