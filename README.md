@@ -42,7 +42,7 @@ Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a
 
 ## Why
 
-Coding agents made rewriting cheap. Software should be built with **state-of-the-art** technology.
+Coding agents made writing code cheap. Software should be built with **state-of-the-art** technology.
 
 **Rust** is the fastest and most secure language for this job. With AI on the team you can ship small tools and the largest systems — including the ones the largest firms run.
 
