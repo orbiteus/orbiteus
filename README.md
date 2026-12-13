@@ -42,6 +42,10 @@ Orbiteus is the engine for **AI-native business systems**: custom ERP and CRM, a
 
 ## Why
 
+- <b><font color="#6200ff">Safest &amp; fastest stack in the world</font></b>
+- <b><font color="#6200ff">No need to know Rust to build apps with it</font></b>
+- <b><font color="#6200ff">Most complete Rust stack in the world. Build apps in days, not months.</font></b>
+
 Coding agents made writing code cheap. Software should be built with **state-of-the-art** technology.
 
 **Rust** is the fastest and most secure language for this job. With AI on the team you can ship small tools and the largest systems — including the ones the largest firms run.

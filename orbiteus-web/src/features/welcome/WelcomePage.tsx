@@ -216,7 +216,12 @@ export function WelcomePage() {
         <section id="why" className="py-12">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="max-w-3xl text-2xl font-semibold tracking-tight">{t("welcome.why")}</h2>
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyLead")}</p>
+            <ul className="mt-6 max-w-3xl list-disc space-y-3 pl-5 text-lg font-semibold tracking-tight text-[#6200ff]">
+              <li>{t("welcome.whyPoint1")}</li>
+              <li>{t("welcome.whyPoint2")}</li>
+              <li>{t("welcome.whyPoint3")}</li>
+            </ul>
+            <p className="mt-8 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyLead")}</p>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyRust")}</p>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">{t("welcome.whyReact")}</p>
           </div>
