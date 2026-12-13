@@ -80,7 +80,11 @@ crate). **No Python runtime, no `runtime = "python"`, no extra Python process**
 16. **Core workplace.** v2.0.0 ships the workplace in
     [43-core-ship-set.md](./43-core-ship-set.md) (ADR-0039). Do not ship a
     hollow kernel.
-17. **Post-quantum TLS.** Production public HTTPS prefers hybrid
+17. **Build cache.** Cargo `target/` is capped (`ORB_BUILD_CACHE_MAX_GB`,
+    default **3**, `0` disables). `orbiteusd check`/`serve`/`migrate`/`worker`
+    prune automatically. Slim debuginfo lives in `.cargo/config.toml`. Do not
+    treat Postgres/uploads as this cap. Override via `.env` / compose.
+18. **Post-quantum TLS.** Production public HTTPS prefers hybrid
     **`X25519MLKEM768`** (ADR-0040, [45-pqc.md](./45-pqc.md)). rustls
     uses **aws-lc-rs**, not `ring`. Do not invent Kyber/Dilithium. JWT
     stays HS256; secrets at rest stay AES-256-GCM.

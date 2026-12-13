@@ -11,7 +11,7 @@
   <!-- LOCKED: README hero tagline — do not edit the following bold line without product-owner approval -->
   **This is the fastest and most secure development engine on the market. Build custom ERP, CRM & Business Tools, Single source of truth or machine attention platform - in days not months. Start with 80% of the job done.**
 
-  ![version](https://img.shields.io/badge/version-v2.0.0-4c6ef5)
+  ![version](https://img.shields.io/badge/version-v2.0.1-4c6ef5)
   ![license](https://img.shields.io/badge/license-MIT-40c057)
   ![PRs](https://img.shields.io/badge/PRs-welcome-be4bdb)
   ![backend](https://img.shields.io/badge/backend-100%25%20Rust-ffa94d)
@@ -294,7 +294,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md). One chang
 
 ## Versioning
 
-Semantic versioning. Current line: **v2.0.0**. History: [`CHANGELOG.md`](CHANGELOG.md). Tags on `main`.
+Semantic versioning. Current line: **v2.0.1**. History: [`CHANGELOG.md`](CHANGELOG.md). Tags on `main`.
 
 ## License
 

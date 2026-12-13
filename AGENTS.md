@@ -32,7 +32,9 @@ New components need an ADR against existing alternatives.
 ## Tests
 
 Every production change includes a matching test. CI green on every MR.
-[`docs/30-testing.md`](./docs/30-testing.md).
+[`docs/30-testing.md`](./docs/30-testing.md). `target/` is capped at
+`ORB_BUILD_CACHE_MAX_GB` (default 3); `orbiteusd` prunes on check/serve/migrate.
+`ORB_BUILD_CACHE_MAX_GB=0` or `ORB_BUILD_CACHE_AUTO=false` leaves cache alone.
 
 ## Documentation
 

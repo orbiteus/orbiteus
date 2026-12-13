@@ -35,6 +35,12 @@ enum Command {
     Migrate,
     /// Validate modules (TOML + object tables).
     Check,
+    /// Drop Cargo `target/` layers when they exceed `ORB_BUILD_CACHE_MAX_GB`.
+    PruneBuildCache {
+        /// Override `target/` (default: workspace `target/` or `CARGO_TARGET_DIR`).
+        #[arg(long)]
+        target_dir: Option<std::path::PathBuf>,
+    },
     /// Serve HTTP + background loops.
     Serve,
     /// Create a tenant.
@@ -133,12 +139,28 @@ async fn main() -> anyhow::Result<()> {
         Command::Migrate => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             serve::init_tracing(&cfg);
+            orbiteusd::build_cache::maybe_prune_lifecycle();
             serve::migrate(&cfg).await
         }
-        Command::Check => orbiteusd::modules_check::run().await,
+        Command::Check => {
+            orbiteusd::build_cache::maybe_prune_lifecycle();
+            orbiteusd::modules_check::run().await
+        }
+        Command::PruneBuildCache { target_dir } => {
+            let report = orbiteusd::build_cache::run(target_dir.as_deref())?;
+            println!(
+                "build-cache: {} → {} bytes",
+                report.before_bytes, report.after_bytes
+            );
+            for a in report.actions {
+                println!("  {a}");
+            }
+            Ok(())
+        }
         Command::Serve => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             serve::init_tracing(&cfg);
+            orbiteusd::build_cache::maybe_prune_lifecycle();
             serve::run(cfg).await
         }
         Command::CreateTenant { slug, name } => {
@@ -160,6 +182,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Worker => {
             let cfg = orbiteus_core::Config::from_env().context("config")?;
             serve::init_tracing(&cfg);
+            orbiteusd::build_cache::maybe_prune_lifecycle();
             orbiteusd::worker::run(cfg).await
         }
         Command::RotateSecrets => {

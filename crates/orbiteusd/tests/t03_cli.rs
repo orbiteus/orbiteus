@@ -215,9 +215,39 @@ async fn bootstrap_concurrent_replicas_one_admin(pool: PgPool) {
 }
 
 #[test]
+fn prune_build_cache_reports_bytes() {
+    let dir = tempfile::tempdir().expect("tmp");
+    let target = dir.path().join("target");
+    std::fs::create_dir_all(target.join("debug")).expect("debug");
+    std::fs::write(
+        target.join("CACHEDIR.TAG"),
+        "Signature: 8a477f597d28d172789f06886806bc55\n# created by cargo\n",
+    )
+    .expect("tag");
+    std::fs::write(target.join("debug/stub"), [0u8; 32]).expect("stub");
+    let out = Command::new(bin())
+        .args([
+            "prune-build-cache",
+            "--target-dir",
+            target.to_str().expect("utf8"),
+        ])
+        .env("ORB_BUILD_CACHE_MAX_GB", "3")
+        .output()
+        .expect("run");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("build-cache:"), "{stdout}");
+}
+
+#[test]
 fn check_subcommand_ok() {
     let out = Command::new(bin())
         .arg("check")
+        .env("ORB_BUILD_CACHE_MAX_GB", "0")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .output()

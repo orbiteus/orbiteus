@@ -44,6 +44,12 @@ Vite `dist/` + reverse proxy), `orbiteusd`, `orbiteusd worker`,
 Start order: `db`, `redis` healthy ⇒ `orbiteusd migrate` (one-shot service
 `migrate` using the same image) ⇒ `orbiteusd serve` ⇒ `nginx`.
 
+Kernel image builds keep Cargo `registry` + `target/` in BuildKit cache
+mounts (not copied into the final distroless/slim image). On a laptop,
+`target/` is capped at `ORB_BUILD_CACHE_MAX_GB` (default **3**, compose /
+`.env`; `0` disables). `orbiteusd check`/`serve`/`migrate`/`worker` prune
+when over the cap. This is compiler cache only — not `pgdata` or `files`.
+
 Volumes: `pgdata` (Postgres), `files` mounted at `ORB_FILES_PATH` in
 `orbiteusd` (knowledge uploads). Both are in the backup scope
 ([36-operations-runbook.md](./36-operations-runbook.md)).

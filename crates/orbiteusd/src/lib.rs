@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bootstrap;
+pub mod build_cache;
 pub mod import_v1;
 pub mod init;
 pub mod knowledge_cli;

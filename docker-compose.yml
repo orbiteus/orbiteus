@@ -96,6 +96,8 @@ services:
       ORB_MODULES_PATH: /usr/share/orbiteus/modules
       ORB_APP_TOML: /app/app.toml
       ORB_MIGRATIONS_PATH: /usr/share/orbiteus/migrations
+      ORB_BUILD_CACHE_MAX_GB: ${ORB_BUILD_CACHE_MAX_GB:-3}
+      ORB_BUILD_CACHE_AUTO: ${ORB_BUILD_CACHE_AUTO:-true}
     depends_on:
       db:
         condition: service_healthy
@@ -131,6 +133,8 @@ services:
       ORB_RATE_LIMIT_LOGIN_IP: ${ORB_RATE_LIMIT_LOGIN_IP:-30}
       ORB_RATE_LIMIT_MCP_USER: ${ORB_RATE_LIMIT_MCP_USER:-120}
       ORB_RATE_LIMIT_WINDOW_SECS: ${ORB_RATE_LIMIT_WINDOW_SECS:-60}
+      ORB_BUILD_CACHE_MAX_GB: ${ORB_BUILD_CACHE_MAX_GB:-3}
+      ORB_BUILD_CACHE_AUTO: ${ORB_BUILD_CACHE_AUTO:-true}
     mem_limit: ${ORB_KERNEL_MEM:-2g}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -170,6 +174,8 @@ services:
       ORB_DATABASE_MAX_CONNECTIONS: ${ORB_DATABASE_MAX_CONNECTIONS:-32}
       TOKIO_WORKER_THREADS: ${HOST_NCPU:-8}
       ORB_DATABASE_SEA_MAX_CONNECTIONS: ${ORB_DATABASE_SEA_MAX_CONNECTIONS:-8}
+      ORB_BUILD_CACHE_MAX_GB: ${ORB_BUILD_CACHE_MAX_GB:-3}
+      ORB_BUILD_CACHE_AUTO: ${ORB_BUILD_CACHE_AUTO:-true}
     mem_limit: ${ORB_WORKER_MEM:-512m}
     volumes:
       - files:/data/files
@@ -236,6 +242,8 @@ services:
       ORB_DATABASE_URL: postgres://orbiteus:orbiteus@db:5432/orbiteus
       ORB_REDIS_URL: redis://:${REDIS_PASSWORD:-change-me-redis-in-dev-16}@redis:6379/0
       ORB_FILES_PATH: /data/files
+      ORB_BUILD_CACHE_MAX_GB: ${ORB_BUILD_CACHE_MAX_GB:-3}
+      ORB_BUILD_CACHE_AUTO: ${ORB_BUILD_CACHE_AUTO:-true}
     volumes:
       - files:/data/files
     depends_on:

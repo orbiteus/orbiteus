@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.0.1 — 2026-12-14
+
+Cap Cargo `target/` so debug artefacts cannot fill a laptop disk. Slim
+dev/test debuginfo (`.cargo/config.toml`). Default
+`ORB_BUILD_CACHE_MAX_GB=3` (`0` disables); `ORB_BUILD_CACHE_AUTO` and
+compose interpolation. `orbiteusd check`/`serve`/`migrate`/`worker` prune
+when over the cap. Does not touch Postgres or uploads.
+
 ## 2.0.0 — 2026-12-10
 
 General availability of the 2.0 line. Rust kernel + Vite SPA.

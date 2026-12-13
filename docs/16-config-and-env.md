@@ -55,6 +55,8 @@ variables abort startup with a clear message.
 | `ORB_BOOTSTRAP_TENANT_SLUG` | no | `default` | Tenant for bootstrap admin |
 | `ORB_DEMO_HINT` | no | `false` | If `true`, public `/api/v2/branding` includes bootstrap email/password for the login card. Demo hosts only. |
 | `ORB_FILES_PATH` | no | `/data/files` | Volume for uploaded files ([35](./35-knowledge-layer.md)) |
+| `ORB_BUILD_CACHE_MAX_GB` | no | `3` | Cap for Cargo `target/` only (GiB), not application data. `0` disables prune. Compose interpolates `${ORB_BUILD_CACHE_MAX_GB:-3}`. Layers: incremental, then `target/debug`, then whole `target/`. Slim debuginfo: `.cargo/config.toml`. |
+| `ORB_BUILD_CACHE_AUTO` | no | `true` | `false`/`0` skips automatic prune on `check`/`serve`/`migrate`/`worker`. CLI `prune-build-cache` still honours the cap. |
 | `ORB_FILES_MAX_BYTES` | no | `26214400` | Max upload size (25 MiB) |
 | `ORB_EMBEDDINGS_URL` | no | empty | OpenAI-compatible base URL, e.g. `https://api.openai.com/v1`; empty ⇒ full-text search only |
 | `ORB_EMBEDDINGS_MODEL` | if URL | — | e.g. `text-embedding-3-small`, `bge-m3` |

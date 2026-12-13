@@ -131,7 +131,7 @@ and the Node license script. Redis image is pinned to **7.2-alpine**
 | Artifact | Version | Date |
 |----------|---------|------|
 | Rust stable | 1.100.1 | 2026-12-07 |
-| Workspace `orbiteusd` | **2.0.0** (`CHANGELOG`) | 2026-12-10 |
+| Workspace `orbiteusd` | **2.0.1** (`CHANGELOG`) | 2026-12-14 |
 | `axum` (one version; `utoipa-axum` 0.3 + `axum-extra` 0.12 + `rmcp` 3.12) | 0.8.9 | 2026-12-07 |
 | `sqlx` | 0.9 | 2026-12-07 |
 | `sea-orm` | 2.0 | 2026-12-07 |

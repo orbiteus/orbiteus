@@ -1,0 +1,13 @@
+# Keep laptop `target/` small. Full debuginfo on every integration-test
+# binary is what filled 80GB for a non-technical builder.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.test.package."*"]
+debug = false

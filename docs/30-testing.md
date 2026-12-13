@@ -16,6 +16,7 @@ export ORB_REDIS_URL=redis://localhost:6380/0
 | Kind | Where | Tool |
 |------|-------|------|
 | Unit | `#[cfg(test)] mod tests` in the same file | `cargo test` |
+| Build cache cap | `crates/orbiteusd/src/build_cache.rs` | over-cap `target/` drops incremental then `debug` |
 | Integration (DB) | `crates/<crate>/tests/*.rs` | `#[sqlx::test]` — fresh database per test |
 | HTTP | `crates/orbiteus-http/tests/*.rs` | build `Router`, call with `tower::ServiceExt::oneshot` |
 | MCP | `crates/orbiteus-http/tests/t17_mcp.rs` | Streamable HTTP `/mcp` via `tower::ServiceExt` (PAT) |

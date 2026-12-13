@@ -29,6 +29,7 @@ async fn check_ok_empty_modules_without_db() {
     let dir = tempfile::tempdir().expect("tmp");
     let out = Command::new(bin())
         .env("ORB_MODULES_PATH", dir.path())
+        .env("ORB_BUILD_CACHE_MAX_GB", "0")
         .env_remove("DATABASE_URL")
         .env_remove("ORB_DATABASE_URL")
         .arg("check")
@@ -77,6 +78,7 @@ fn check_lists_compiled_module_handlers() {
     let dir = tempfile::tempdir().expect("tmp");
     let out = Command::new(bin())
         .env("ORB_MODULES_PATH", dir.path())
+        .env("ORB_BUILD_CACHE_MAX_GB", "0")
         .env_remove("DATABASE_URL")
         .env_remove("ORB_DATABASE_URL")
         .arg("check")

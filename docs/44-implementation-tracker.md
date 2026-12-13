@@ -75,7 +75,7 @@ Progress: count `[x]` / total `[ ]` in this file before a release cut.
 
 ## T03 — `orbiteusd` binary  · spec 04, 19, 29, 40
 
-- [x] **T03.1** CLI: `init`, `serve`, `migrate`, `check`, `create-tenant`, `list-tenants`, `create-admin`
+- [x] **T03.1** CLI: `init`, `serve`, `migrate`, `check`, `create-tenant`, `list-tenants`, `create-admin`, `prune-build-cache`
 - [x] **T03.2** `init --name` writes `app.toml`; second run needs `--force`
 - [x] **T03.3** Axum: request-id, `/health/live`, `/health/ready`, `/metrics`
 - [x] **T03.4** `/api/v2/system/status` engine tiles (no Python, no Next.js)
